@@ -622,8 +622,10 @@ Linked views:
   out; a single-file evening is matched to its neighbours as file 1 or file 2. 5-min
   bins, 2 or 1 min when zoomed in.
 - **Season overview:** all sites pooled, events per hour each week, and the number of
-  sites recording. For each site: the recording period and the first and last
-  detection. A hollow dot is within 3 days of the start or end of recording.
+  sites recording. Per site, two views: **Detections** (the recording period, one dot per
+  evening with detections, sized by their number, and the total) or **Curve** (detections
+  per hour recorded, 7-day rolling, one square-root scale for all sites, so sparse sites
+  stay flat). A ring marks a first or last detection within 3 days of the recording's edges.
 - **Weekly heatmap:** events per hour, by site and week.
 
 Each view has **SVG / PNG / CSV** buttons (map exports embed the base-map tiles, © IGN).
