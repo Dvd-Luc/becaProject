@@ -598,6 +598,14 @@ Data, d3, d3-tile, the département outlines and the audio examples are inlined.
 - **Thresholds:** the viewer picks the threshold per class (0.5 / 0.7 / 0.9; ● marks the
   survey thresholds). Every view is recomputed, and the audited precision at that
   threshold is shown for heldout sites (train in smaller type).
+- **Reliability:** a "How reliable" panel shows precision by score bin (heldout and train
+  sites, with CIs), precision per site at the chosen threshold, and what the false detections
+  were. Per site, its own audit verdicts are pulled toward the class × bin value (2
+  pseudo-verdicts), so a site with few verdicts isn't over-trusted. ✕ marks a site where a
+  detection is more likely false than true (≥ 3 verdicts). The map has an **All detections / Likely true**
+  switch: "likely true" counts each detection for the audited precision at its site and score. The site card and the tiles give
+  corrected counts with 95 % intervals ("≈ 46 true [39–51]"). These rely on the audit, so
+  rebuild the page as you judge.
 - **Audio:** one 8 s example per site × class, with a spectrogram, in the site card.
   "Verified" means you judged that event correct. Clips are cut from the audit
   snippets (no drive needed) and cached in `results/survey/viz/audio_gen<K>/`.
