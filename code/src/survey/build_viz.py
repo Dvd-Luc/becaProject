@@ -31,6 +31,17 @@ audit and presence queues: an event judged correct ("verified") first, then at o
 the survey threshold, then the current generation, then the highest score. The MP3s are
 cached next to the page (audio_gen<K>/). The audio holds no position.
 
+Reliability: per site x class x max_conf bin, the precision of the detections from the
+random audit verdicts of the current generation (presence checks left out, Unsure left
+out), as a Beta posterior centred on the audit's population-weighted precision of that
+class x bin (audit_full_gen<K>.csv) with PRIOR_STRENGTH (2) pseudo-verdicts, so a site
+with few verdicts is pulled toward it. Corrected events = sum over the bins at or above
+a threshold of events x precision, with a 95 % interval from N_DRAWS seeded draws
+(review.seed); precomputed for each threshold offered. A site is flagged "mostly false"
+when its precision is below 0.5 with at least MIN_JUDGED_FLAG (3) verdicts. The page
+shows a "How reliable" panel (precision by bin, train vs heldout; per-site precision;
+what the false detections were) and a raw / corrected switch for the map.
+
 The page works on phones: filters in a drawer, a sticky section bar, tap tooltips,
 +/- buttons to zoom the charts, a presence table with a fixed name column.
 
@@ -79,7 +90,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from audit_events import generation_queues
+from audit_events import bin_names, bin_of, generation_queues
 from detect import post
 from detect_drive import KEYS
 from review import load_judgments
@@ -94,6 +105,9 @@ NEIGHBOUR_DAYS = 3              # single-file evenings: compared with the evenin
 MATCH_MIN = 20                  # ...whose first file starts within this many minutes
 EXAMPLE_S = 8.0                 # audio example length, from 1 s before the event
 EXAMPLE_RATE = 16000            # Hz: keeps sound up to 8 kHz (drumming, song, calls)
+PRIOR_STRENGTH = 2.0            # pseudo-verdicts of the class x bin precision added to each site x class x bin
+N_DRAWS = 2000                  # Monte Carlo draws for the corrected counts
+MIN_JUDGED_FLAG = 3             # a site is flagged 'mostly false' with precision < 0.5 and this many verdicts
 
 
 def read_dicts(path):
@@ -360,6 +374,10 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
           + ("" if dry_run else f", {size:.1f} MB in the page"))
 
     choices = sorted(set(cfg["review"]["audit_bins"][:-1]) | set(floors.values()))
+    rel_rows, rel_totals = reliability(cfg, events, site_index, order, choices)
+    confusion_path = Path("results/survey") / f"audit_full_gen{gen}_confusion.csv"
+    confusion = ([[row["predicted"], row["verdict"], int(row["judged"]), float(row["est_events"])]
+                  for row in read_dicts(confusion_path)] if confusion_path.exists() else [])
     return {"meta": {"gen": gen, "built": datetime.now().strftime("%Y-%m-%d %H:%M"),
                      "drives": sorted({row["drive"] for row in site_rows}),
                      "hours": round(sum(row["hours"] for row in site_rows), 1),
@@ -368,7 +386,114 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
                      "audit": audit_bins(cfg), "presence_labels": sorted(presence_labels),
                      "example_s": EXAMPLE_S},
             "classes": order, "sites": site_rows, "evenings": evenings, "events": event_rows,
-            "examples": example_rows}
+            "examples": example_rows, "reliability": rel_rows, "reliability_totals": rel_totals,
+            "confusion": confusion}
+
+
+def reliability(cfg, events, site_index, order, choices):
+    """Precision per site x class x bin (shrunk toward the pooled value) and corrected event counts.
+
+    Only the random audit verdicts of the current generation are used (presence verdicts
+    were chosen by score); Unsure is left out. Per site x class x max_conf bin, precision
+    has a Beta posterior: prior = the audit's population-weighted precision of that class x
+    bin (audit_full_gen<K>.csv) with PRIOR_STRENGTH pseudo-verdicts, data = the site's own verdicts. Corrected events at a
+    threshold = sum over the bins at or above it of events x precision; bins never
+    audited (e.g. Call below 0.9) are counted as they are and flagged. 95 % intervals
+    from N_DRAWS seeded draws of the bin posteriors.
+
+    Args:
+        cfg (dict): The whole project config.
+        events (list[dict]): Events at the base floor (site, label, max_conf).
+        site_index (dict[str, int]): site -> index in the page.
+        order (list[str]): Classes in page order.
+        choices (list[float]): Thresholds offered in the page.
+
+    Returns:
+        tuple[dict, dict]: ({threshold: [[site, cls, raw, corrected, low, high, judged,
+            correct, precision, p_low, p_high, unaudited_events], ...]}, {threshold:
+            {label: [raw, corrected, low, high]}}).
+    """
+    bins = cfg["review"]["audit_bins"]
+    names = bin_names(bins)
+    gen = cfg["drive_detection"]["gen"]
+    counts = Counter()                                   # (site, label, bin) -> events
+    for event in events:
+        b = bin_of(event["max_conf"], bins)
+        if b is not None and event["site"] in site_index:
+            counts[(event["site"], event["label"], b)] += 1
+    judged, correct = Counter(), Counter()
+    for name, queue_gen, queue_path, judgments_path in generation_queues(cfg):
+        if queue_gen != gen or not name.startswith("audit"):
+            continue
+        verdicts = load_judgments(judgments_path)
+        for row in read_dicts(queue_path):
+            verdict = verdicts.get(row["item_id"])
+            b = bin_of(float(row["max_conf"]), bins)
+            if verdict in (None, "Unsure") or b is None:
+                continue
+            judged[(row["site"], row["predicted"], b)] += 1
+            correct[(row["site"], row["predicted"], b)] += verdict == row["predicted"]
+    # prior centre: the audit's population-weighted precision of the class x bin (audit_events.py report),
+    # else the share correct over all sites; None = bin never audited
+    report = Path("results/survey") / f"audit_full_gen{gen}.csv"
+    weighted = ({(row["label"], row["bin"]): float(row["precision"]) for row in read_dicts(report)
+                 if row["scope"] == "class|bin" and row["precision"] not in ("nan", "")} if report.exists() else {})
+    pooled = {}
+    for label in order:
+        for b in range(len(names)):
+            n = sum(v for (s, lab, bb), v in judged.items() if lab == label and bb == b)
+            c = sum(v for (s, lab, bb), v in correct.items() if lab == label and bb == b)
+            p0 = weighted.get((label, names[b]), (c + 0.5) / (n + 1) if n else None)
+            pooled[(label, b)] = None if p0 is None or not n else min(max(p0, 0.01), 0.99)
+    rng = np.random.default_rng(cfg["review"]["seed"])
+    rows, totals = {}, {}
+    for t in choices:
+        key = f"{t:g}"
+        rows[key], total_draws, total_raw, total_mean = [], defaultdict(lambda: np.zeros(N_DRAWS)), Counter(), Counter()
+        for (site, label) in sorted({(s, lab) for (s, lab, _b) in counts}):
+            use = [b for b in range(len(names)) if bins[b] >= t - 1e-9 and counts[(site, label, b)]]
+            raw = sum(counts[(site, label, b)] for b in use)
+            if not raw:
+                continue
+            draws, mean, unaudited, n_j, n_c = np.zeros(N_DRAWS), 0.0, 0, 0, 0
+            for b in use:
+                k = counts[(site, label, b)]
+                if pooled[(label, b)] is None:
+                    unaudited += k
+                    draws += k
+                    mean += k
+                    continue
+                n, c = judged[(site, label, b)], correct[(site, label, b)]
+                alpha = PRIOR_STRENGTH * pooled[(label, b)] + c
+                beta = PRIOR_STRENGTH * (1 - pooled[(label, b)]) + n - c
+                draws += k * rng.beta(alpha, beta, N_DRAWS)
+                mean += k * alpha / (alpha + beta)
+                n_j += n
+                n_c += c
+            low, high = np.percentile(draws, [2.5, 97.5])
+            audited = raw - unaudited
+            p_mean = (mean - unaudited) / audited if audited else None
+            p_low, p_high = (np.percentile((draws - unaudited) / audited, [2.5, 97.5]) if audited else (None, None))
+            rows[key].append([site_index[site], order.index(label), raw, round(mean, 1), round(float(low), 1),
+                              round(float(high), 1), n_j, n_c, None if p_mean is None else round(p_mean, 3),
+                              None if p_low is None else round(float(p_low), 3),
+                              None if p_high is None else round(float(p_high), 3), unaudited])
+            total_draws[label] += draws
+            total_raw[label] += raw
+            total_mean[label] += mean
+        totals[key] = {label: [total_raw[label], round(total_mean[label], 1),
+                               round(float(np.percentile(total_draws[label], 2.5)), 1),
+                               round(float(np.percentile(total_draws[label], 97.5)), 1)] for label in total_raw}
+    floors = {label: floor_of(cfg, label) for label in order}
+    flagged = Counter(order[r[1]] for t in choices for r in rows[f"{t:g}"]
+                      if t == floors[order[r[1]]] and r[8] is not None and r[8] < 0.5 and r[6] >= MIN_JUDGED_FLAG)
+    print("corrected events at the survey thresholds (audit-based, 95 % interval): " + "; ".join(
+        f"{label} {totals[f'{floors[label]:g}'][label][0]} raw -> {totals[f'{floors[label]:g}'][label][1]:.0f} "
+        f"[{totals[f'{floors[label]:g}'][label][2]:.0f}, {totals[f'{floors[label]:g}'][label][3]:.0f}]"
+        for label in order if label in totals[f"{floors[label]:g}"]))
+    print(f"sites flagged 'mostly false' (precision < 0.5, >= {MIN_JUDGED_FLAG} verdicts) at the survey thresholds: "
+          f"{dict(flagged) or 'none'}")
+    return rows, totals
 
 
 def audit_bins(cfg):
@@ -397,7 +522,8 @@ def audit_bins(cfg):
                 lo, hi = (float(edge) for edge in row["bin"].split("-"))
                 out[split].setdefault(row["label"], []).append(
                     {"lo": lo, "hi": hi, "population": int(row["population"]), "judged": int(row["judged"]),
-                     "precision": value})
+                     "precision": value, "low": None if value is None else float(row["ci_low"]),
+                     "high": None if value is None else float(row["ci_high"])})
             elif row["scope"] in ("kept", "class") and value is not None:
                 if row["scope"] == "class" and out["survey"][split].get(row["label"], {}).get("scope") == "kept":
                     continue

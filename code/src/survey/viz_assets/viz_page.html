@@ -104,6 +104,12 @@ details.bydept { font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
 details.bydept summary, details.about summary { cursor: pointer; color: var(--ink-2); }
 details.bydept div { display: grid; gap: 2px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 details.about { margin: 6px 0 30px; font-size: 12px; }
+.rel-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px; align-items: start; }
+@media (max-width: 900px) { .rel-grid { grid-template-columns: minmax(0, 1fr); } }
+.ctable { border-collapse: collapse; font-size: 12px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+.ctable th, .ctable td { padding: 3px 10px; text-align: right; border-bottom: 1px solid var(--line); }
+.ctable th:first-child, .ctable td:first-child, .ctable th:nth-child(2), .ctable td:nth-child(2) { text-align: left; }
+.ctable caption { text-align: left; font-weight: 600; color: var(--ink); padding-bottom: 4px; }
 .tools { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 .tools button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink-2);
                 border-radius: 4px; padding: 2px 8px; cursor: pointer; }
@@ -197,7 +203,7 @@ body { overflow-x: hidden; }
 <nav class="bar" aria-label="Sections"><div class="wrap">
   <div class="chips">
     <a href="#p-map">Map</a><a href="#p-site">Site</a><a href="#p-presence">Presence</a>
-    <a href="#p-overview">Season</a><a href="#p-night">Sunset</a><a href="#p-heat">Weekly</a>
+    <a href="#p-rel">Reliability</a><a href="#p-overview">Season</a><a href="#p-night">Sunset</a><a href="#p-heat">Weekly</a>
   </div>
   <button type="button" id="filters-btn" aria-controls="controls" aria-expanded="false">Filters</button>
 </div></nav>
@@ -217,8 +223,11 @@ body { overflow-x: hidden; }
   <div class="grid">
     <section class="panel" id="p-map">
       <div class="panel-head"><div class="title"><h2 id="map-title">Detections per hour</h2><button type="button" class="info-btn" aria-controls="map-info" aria-expanded="false" aria-label="About this panel">i</button></div>
-        <div class="tools" data-panel="map"><label for="basemap" class="warn">base map</label><select id="basemap"></select></div></div>
-      <p class="sub" id="map-info" hidden>Bubble area = events per hour recorded, at the chosen thresholds. Fill = presence status from
+        <div class="tools" data-panel="map"><div class="seg" id="rate-mode"></div><label for="basemap" class="warn">base map</label><select id="basemap"></select></div></div>
+      <p class="sub" id="map-info" hidden>Bubble area = detections per hour recorded, at the chosen thresholds. <b>All detections</b> counts
+        every detection. <b>Likely true</b> discounts the ones that are probably wrong: each detection counts for the share of detections
+        judged correct in the blind audit at that site and score (see How reliable), e.g. a site where 2 of 5 checked detections were
+        right counts about half of its detections. ✕ = at this site, a detection is more likely wrong than right. Fill = presence status from
         your verdicts: <b>confirmed</b> = at least one detection judged correct; <b>judged wrong</b> = every detection judged there was
         another sound (not proof of absence); <b>not judged yet</b>; <b>not checked</b> = Call is not in the presence check;
         <b>none detected</b> at this threshold. Scroll or pinch to zoom, drag to pan, tap a site to open it. Base maps come from IGN
@@ -253,6 +262,19 @@ body { overflow-x: hidden; }
       <p class="sub" id="night-info" hidden>Events per time bin (5 min; 2 and 1 min when zoomed in). Recording starts at sunset (0) and
         lasts 2 h; time is read from the recorders' schedule, not their clock. "All sites" follows the département filter.</p>
       <div id="night"></div>
+    </section>
+
+    <section class="panel wide" id="p-rel">
+      <div class="panel-head"><div class="title"><h2 id="rel-title">How reliable</h2><button type="button" class="info-btn" aria-controls="rel-info" aria-expanded="false" aria-label="About this panel">i</button></div>
+        <div class="tools" data-panel="rel"></div></div>
+      <p class="sub" id="rel-info" hidden>Precision = share of detections judged correct in the blind audit (random draws per site and
+        score bin; presence checks left out). <b>Left</b>: by score bin, heldout sites (filled, the honest estimate) and train sites
+        (hollow), 95 % intervals; shaded bins are kept at the chosen threshold. <b>Right</b>: per site, at the chosen threshold, each
+        site's own verdicts pulled toward the class × bin value (2 pseudo-verdicts), so a site with few verdicts is not over-trusted;
+        ✕ = more likely false than true (≥ 3 verdicts). <b>Corrected counts</b> = detections × precision, summed over score bins, with
+        95 % intervals; they rely on the audit. <b>Below</b>: what the false detections were.</p>
+      <div class="rel-grid"><div><div id="rel-bins"></div><div class="legend" id="rel-bins-legend"></div></div><div><div id="rel-sites"></div><div class="legend" id="rel-sites-legend"></div></div></div>
+      <div class="scroll" id="rel-confusion"></div>
     </section>
 
     <section class="panel wide" id="p-overview">
@@ -299,7 +321,7 @@ const DEPTS = /*__DEPTS__*/;
   const coarse = matchMedia("(pointer: coarse)").matches;
   const narrow = () => matchMedia("(max-width: 700px)").matches;
   const state = {cls: Math.max(0, CLASSES.indexOf("Drumming")), thr: {...meta.floors}, dept: "All", basemap: "off",
-                 site: null, presenceMode: "status", nightScope: "all", overviewMode: "dots", seasonT: d3.zoomIdentity, nightT: d3.zoomIdentity};
+                 site: null, presenceMode: "status", nightScope: "all", overviewMode: "dots", rateMode: "raw", seasonT: d3.zoomIdentity, nightT: d3.zoomIdentity};
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const classColor = (i) => i < 0 ? css("--call-all") : css("--c" + i);
   const f2 = d3.format(".2f"), fInt = d3.format(",");
@@ -339,10 +361,23 @@ const DEPTS = /*__DEPTS__*/;
     });
   }
   const evCount = (site, date, cls) => { const v = eveCounts.get(`${site}|${date}`); return v ? (cls < 0 ? d3.sum(v) : v[cls]) : 0; };
+  // precision-corrected counts, precomputed per threshold: [site, cls, raw, corrected, low, high, judged, correct, p, p_low, p_high, unaudited]
+  const relMap = new Map();
+  Object.entries(DATA.reliability || {}).forEach(([thr, rows]) => rows.forEach(r => relMap.set(`${thr}|${r[0]}|${r[1]}`,
+    {raw: r[2], corr: r[3], low: r[4], high: r[5], judged: r[6], correct: r[7], p: r[8], pLow: r[9], pHigh: r[10], unaudited: r[11]})));
+  const relOf = (site, cls) => relMap.get(`${String(state.thr[CLASSES[cls]])}|${site}|${cls}`);
+  const mostlyFalse = (site, cls) => { const r = cls >= 0 && relOf(site, cls); return !!r && r.p !== null && r.judged >= 3 && r.p < 0.5; };
+  function corrected(site, cls) {               // corrected events (raw when the threshold has no reliability rows)
+    if (cls < 0) return d3.sum(CLASSES, (_, j) => corrected(site, j));
+    const r = relOf(site, cls);
+    return r ? r.corr : siteCounts[site][cls];
+  }
   function rate(site, cls) {
-    const n = cls < 0 ? d3.sum(siteCounts[site]) : siteCounts[site][cls];
+    const n = state.rateMode === "corrected" ? corrected(site, cls) : cls < 0 ? d3.sum(siteCounts[site]) : siteCounts[site][cls];
     return SITES[site].hours ? n / SITES[site].hours : 0;
   }
+  const fCount = (v) => v < 10 ? d3.format(".1f")(v) : d3.format(",.0f")(v);
+  const corrText = (r) => r ? `≈ ${fCount(r.corr)} true [${fCount(r.low)}–${fCount(r.high)}]` + (r.unaudited ? " (part not audited)" : "") : "";
   function status(site, cls) {
     if (cls >= 0) return siteCounts[site][cls] ? SITES[site].status[cls] : "none";
     const st = CLASSES.map((_, j) => status(site, j));
@@ -379,7 +414,9 @@ const DEPTS = /*__DEPTS__*/;
       const n = d3.sum(siteCounts, s => s[j]);
       const held = precisionAt(c, state.thr[c], "heldout"), train = precisionAt(c, state.thr[c], "train");
       const p = held ? `precision ${f2(held.value)} (heldout)` + (train ? ` · ${f2(train.value)} train` : "") : "precision not audited at this threshold";
-      tile(`${c} · score ≥ ${state.thr[c]}`, fInt(n), `${p} · ${d3.sum(siteCounts, s => s[j] > 0)} sites`, classColor(j));
+      const tot = ((DATA.reliability_totals || {})[String(state.thr[c])] || {})[c];
+      tile(`${c} · score ≥ ${state.thr[c]}`, fInt(n), (tot ? `${corrText({corr: tot[1], low: tot[2], high: tot[3]})} · ` : "") +
+           `${p} · ${d3.sum(siteCounts, s => s[j] > 0)} sites`, classColor(j));
     });
   }
   document.getElementById("footnote").textContent =
@@ -395,6 +432,7 @@ const DEPTS = /*__DEPTS__*/;
     items.forEach(it => {
       const b = document.createElement("button"); b.type = "button";
       b.setAttribute("aria-pressed", String(it.value === current()));
+      if (it.title) b.title = it.title;
       if (it.color) { const s = document.createElement("span"); s.className = "swatch"; s.style.background = it.color; b.append(s); }
       b.append(document.createTextNode(it.label));
       b.addEventListener("click", () => { onPick(it.value); el.querySelectorAll("button").forEach((x, j) =>
@@ -426,13 +464,17 @@ const DEPTS = /*__DEPTS__*/;
   }
   function thresholdsChanged() { recompute(); renderThresholds(); renderKpis(); renderAll(); }
   segmented(document.getElementById("depts"), ["All"].concat(depts).map(r => ({label: r, value: r})),
-    () => state.dept, v => { state.dept = v; zoomToDept(); renderPresence(); renderNight(); renderOverview(); renderHeat(); });
+    () => state.dept, v => { state.dept = v; zoomToDept(); renderPresence(); renderNight(); renderReliability(); renderOverview(); renderHeat(); });
   const siteSelect = document.getElementById("site");
   const none = document.createElement("option"); none.value = ""; none.textContent = "— tap a bubble or pick —"; siteSelect.append(none);
   siteOrder.forEach(i => { const o = document.createElement("option"); o.value = i; o.textContent = `${SITES[i].short} (${SITES[i].dept_name})`; siteSelect.append(o); });
   siteSelect.addEventListener("change", () => selectSite(siteSelect.value === "" ? null : +siteSelect.value));
   segmented(document.getElementById("presence-mode"), [{label: "Status", value: "status"}, {label: "By month", value: "month"}],
     () => state.presenceMode, v => { state.presenceMode = v; renderPresence(); });
+  segmented(document.getElementById("rate-mode"), [
+      {label: "All detections", value: "raw", title: "Bubbles = every detection at the chosen thresholds, per hour recorded"},
+      {label: "Likely true", value: "corrected", title: "Bubbles = detections × the precision measured in the blind audit at this site and score: an estimate of true detections per hour"}],
+    () => state.rateMode, v => { state.rateMode = v; renderMarks(); });
   segmented(document.getElementById("overview-mode"), [{label: "Detections", value: "dots"}, {label: "Curve", value: "curve"}],
     () => state.overviewMode, v => { state.overviewMode = v; renderOverview(); });
   segmented(document.getElementById("night-scope"), [{label: "All sites", value: "all"}, {label: "Selected site", value: "site"}],
@@ -595,20 +637,36 @@ const DEPTS = /*__DEPTS__*/;
       .each(function (i) { statusStyle(d3.select(this), cls, status(i, cls)); })
       .style("cursor", "pointer"), i => {
         const s = SITES[i];
-        return [{label: `${s.short} · ${s.dept_name} · ${s.split}`}, {value: f2(rates[i]), label: `${className(cls)} events / h`},
-                {value: d3.format(",.0f")(s.hours), label: "hours recorded"}]
-          .concat(CLASSES.map((c, j) => ({color: classColor(j), value: fInt(siteCounts[i][j]), label: `${c} · ${STATUS_TEXT[status(i, j)]}`})));
+        const rows = [{label: `${s.short} · ${s.dept_name} · ${s.split}`},
+                      {value: fRate(rates[i]), label: `${className(cls)} events / h (${state.rateMode})`},
+                      {value: d3.format(",.0f")(s.hours), label: "hours recorded"}];
+        CLASSES.forEach((c, j) => {
+          const r = relOf(i, j);
+          rows.push({color: classColor(j), value: fInt(siteCounts[i][j]), label: `${c} · ${STATUS_SHORT[status(i, j)]}${r ? " · " + corrText(r) : ""}` +
+                     (r && r.judged ? ` · ${r.correct}/${r.judged} judged correct` : "") + (mostlyFalse(i, j) ? " · ✕ mostly false" : "")});
+        });
+        return rows;
       })
       .on("click", (e, i) => selectSite(i, true));
     marksG.selectAll("circle").filter(i => i === state.site).raise().attr("stroke", "var(--ink)").attr("stroke-width", 2.2).attr("stroke-dasharray", null);
+    marksG.selectAll("text.false").data(cls >= 0 ? d3.range(SITES.length).filter(i => mostlyFalse(i, cls)) : [], i => i).join("text")
+      .attr("class", "false").attr("x", i => SITES[i].x).attr("y", i => SITES[i].y).attr("text-anchor", "middle").attr("dy", "0.35em")
+      .attr("font-size", 12).attr("font-weight", 700).style("fill", "var(--ink)").style("pointer-events", "none")
+      .attr("paint-order", "stroke").attr("stroke", "var(--surface)").attr("stroke-width", 2.5).text("✕");
     labelG.selectAll("text").data(state.site === null ? [] : [state.site]).join("text")
       .attr("x", i => SITES[i].x + (r(rates[i]) || 3) + 4).attr("y", i => SITES[i].y + 4)
       .attr("font-size", 12).attr("font-weight", 600).style("fill", "var(--ink)")
       .attr("paint-order", "stroke").attr("stroke", "var(--surface)").attr("stroke-width", 3).text(i => SITES[i].short);
-    document.getElementById("map-title").textContent = `${className(cls)}: events per hour`;
+    const corr = state.rateMode === "corrected";
+    document.getElementById("map-title").textContent = `${className(cls)}: ${corr ? "likely true detections" : "detections"} per hour`;
     const leg = document.getElementById("map-legend"); statusLegend(leg, cls);
-    const note = document.createElement("span"); note.className = "item"; note.textContent = `largest bubble = ${f2(d3.max(rates) || 0)} events/h`;
+    const note = document.createElement("span"); note.className = "item";
+    note.textContent = (corr ? "Bubble = estimated true detections per hour (detections × audited precision)" : "Bubble = detections per hour recorded") +
+      ` · largest = ${f2(d3.max(rates) || 0)}/h`;
     leg.append(note);
+    if (cls >= 0 && d3.range(SITES.length).some(i => mostlyFalse(i, cls))) {
+      const x = document.createElement("span"); x.className = "item"; x.textContent = "✕ = detections here are more likely wrong than right"; leg.append(x);
+    }
   }
 
   // ---------------------------------------------------------------- site card, audio examples, season of the site
@@ -728,7 +786,10 @@ const DEPTS = /*__DEPTS__*/;
     document.getElementById("site-title").textContent = s.short;
     const nEve = (eveningsBySite.get(i) || []).length;
     [["Département", s.dept_name], ["Drive · split", `${s.drive} · ${s.split}`], ["Recorded", `${d3.format(",.0f")(s.hours)} h over ${nEve} evenings`]]
-      .concat(CLASSES.map((c, j) => [c, `${plural(siteCounts[i][j], "event")} · ${fRate(rate(i, j))}/h · ${STATUS_SHORT[status(i, j)]}`, STATUS_TEXT[status(i, j)]]))
+      .concat(CLASSES.map((c, j) => { const r = relOf(i, j);
+        return [c, `${plural(siteCounts[i][j], "event")}${r ? " · " + corrText(r) : ""} · ${STATUS_SHORT[status(i, j)]}` +
+                (mostlyFalse(i, j) ? " · ✕ mostly false" : ""),
+                STATUS_TEXT[status(i, j)] + (r && r.judged ? ` · ${r.correct}/${r.judged} of the judged detections here were correct` : "")]; }))
       .forEach(([k, v, long]) => { const dt = document.createElement("dt"); dt.textContent = k; const dd = document.createElement("dd"); dd.textContent = v;
                                    if (long) dd.title = long; card.append(dt, dd); });
     renderExamples(i);
@@ -1035,6 +1096,107 @@ const DEPTS = /*__DEPTS__*/;
     });
   }
 
+  // ---------------------------------------------------------------- reliability
+  function renderReliability() {
+    const cls = state.cls < 0 ? 0 : state.cls, label = CLASSES[cls], color = classColor(cls), small = narrow();
+    document.getElementById("rel-title").textContent = `How reliable · ${label} at score ≥ ${state.thr[label]}`;
+    // (1) precision by score bin, train vs heldout
+    const binsEl = document.getElementById("rel-bins"); binsEl.replaceChildren();
+    const W1 = widthOf("rel-bins", 380), rowH = 22, M1 = {l: 64, r: 12, t: 26};
+    const blocks = CLASSES.map(c => ({c, bins: ((meta.audit.heldout || {})[c] || (meta.audit.train || {})[c] || []).map(b => b.lo)}));
+    const H1 = M1.t + d3.sum(blocks, b => 20 + b.bins.length * rowH) + 30;
+    const s1 = d3.select(binsEl).append("svg").attr("viewBox", `0 0 ${W1} ${H1}`).attr("width", W1).attr("height", H1)
+      .attr("role", "img").attr("aria-label", "Precision by score bin, heldout and train sites");
+    s1.append("rect").attr("width", W1).attr("height", H1).attr("fill", "var(--surface)");
+    const x1 = d3.scaleLinear().domain([0, 1]).range([M1.l, W1 - M1.r]);
+    s1.append("text").attr("x", M1.l).attr("y", 12).attr("font-size", 12).attr("font-weight", 600).style("fill", "var(--ink)").text("Precision by score bin");
+    s1.append("g").selectAll("line").data([0, 0.25, 0.5, 0.75, 1]).join("line").attr("x1", d => x1(d)).attr("x2", d => x1(d))
+      .attr("y1", M1.t).attr("y2", H1 - 24).attr("stroke", "var(--line)").attr("stroke-dasharray", d => d === 0.5 ? null : "2 3");
+    let y = M1.t;
+    blocks.forEach(({c}) => {
+      const j = CLASSES.indexOf(c), cc = classColor(j);
+      s1.append("text").attr("x", 4).attr("y", y + 13).attr("font-size", 11.5).attr("font-weight", 650).style("fill", "var(--ink)").text(c);
+      y += 20;
+      const held = (meta.audit.heldout || {})[c] || [], train = (meta.audit.train || {})[c] || [];
+      held.forEach((b, k) => {
+        const yy = y + k * rowH + rowH / 2, kept = b.lo >= state.thr[c] - 1e-9;
+        if (kept) s1.append("rect").attr("x", M1.l - 60).attr("y", yy - rowH / 2 + 1).attr("width", W1 - M1.r - M1.l + 60).attr("height", rowH - 2)
+          .attr("rx", 3).attr("fill", "var(--surface-2)");
+        s1.append("text").attr("x", M1.l - 6).attr("y", yy + 4).attr("text-anchor", "end").attr("font-size", 10).text(`${b.lo}–${b.hi}`);
+        const tb = train[k];
+        [[tb, -4, false], [b, 4, true]].forEach(([d, dy, filled]) => {
+          if (!d || d.precision === null) return;
+          const g = s1.append("g");
+          if (d.low !== null && d.high !== null) g.append("line").attr("x1", x1(d.low)).attr("x2", x1(d.high)).attr("y1", yy + dy).attr("y2", yy + dy).attr("stroke", cc).attr("stroke-width", 1.5);
+          g.append("circle").attr("cx", x1(d.precision)).attr("cy", yy + dy).attr("r", 4).attr("fill", filled ? cc : "var(--surface)").attr("stroke", cc).attr("stroke-width", 1.5);
+          hover(g, () => [{label: `${c} · score ${b.lo}–${b.hi} · ${filled ? "heldout" : "train"} sites`},
+                          {color: cc, value: f2(d.precision), label: `precision [${f2(d.low)}, ${f2(d.high)}]`}, {value: d.judged, label: "verdicts"},
+                          {value: fInt(d.population), label: "detections in this bin"}]);
+        });
+      });
+      y += held.length * rowH;
+    });
+    s1.append("g").attr("transform", `translate(0,${H1 - 22})`).call(d3.axisBottom(x1).tickValues([0, 0.25, 0.5, 0.75, 1]).tickFormat(d3.format(".2~f")).tickSizeOuter(0))
+      .call(g => g.selectAll("line,path").attr("stroke", "var(--line)")).call(g => g.selectAll("text").attr("font-size", 10));
+    // (2) per-site precision at the chosen threshold
+    const sitesEl = document.getElementById("rel-sites"); sitesEl.replaceChildren();
+    const rows = d3.range(SITES.length).filter(inScope).map(i => ({i, r: relOf(i, cls)})).filter(d => d.r && d.r.raw > 0);
+    const judgedRows = rows.filter(d => d.r.judged > 0 && d.r.p !== null).sort((a, b) => d3.ascending(a.r.p, b.r.p) || d3.descending(a.r.raw, b.r.raw));
+    const W2 = widthOf("rel-sites", 520), rH = small ? 26 : 16, M2 = {l: small ? 8 : 190, r: 70, t: 26};
+    const H2 = M2.t + judgedRows.length * rH + 30;
+    const s2 = d3.select(sitesEl).append("svg").attr("viewBox", `0 0 ${W2} ${H2}`).attr("width", W2).attr("height", H2)
+      .attr("role", "img").attr("aria-label", `Precision per site for ${label}`);
+    s2.append("rect").attr("width", W2).attr("height", H2).attr("fill", "var(--surface)");
+    const x2 = d3.scaleLinear().domain([0, 1]).range([M2.l, W2 - M2.r]);
+    s2.append("text").attr("x", small ? 4 : M2.l).attr("y", 12).attr("font-size", 12).attr("font-weight", 600).style("fill", "var(--ink)")
+      .text(`Per site · ${judgedRows.length} judged` + (rows.length > judgedRows.length ? ` · ${rows.length - judgedRows.length} not yet` : ""));
+    s2.append("g").selectAll("line").data([0, 0.25, 0.5, 0.75, 1]).join("line").attr("x1", d => x2(d)).attr("x2", d => x2(d))
+      .attr("y1", M2.t - 4).attr("y2", H2 - 24).attr("stroke", "var(--line)").attr("stroke-dasharray", d => d === 0.5 ? null : "2 3");
+    judgedRows.forEach((d, k) => {
+      const top = M2.t + k * rH, yy = small ? top + 18 : top + rH / 2, g = s2.append("g").style("cursor", "pointer").on("click", () => selectSite(d.i));
+      const flag = mostlyFalse(d.i, cls);
+      const name = g.append("text").attr("font-size", 10.5).attr("font-weight", flag || d.i === state.site ? 700 : null)
+        .style("fill", flag || d.i === state.site ? "var(--ink)" : null).text((flag ? "✕ " : "") + SITES[d.i].short);
+      if (small) name.attr("x", M2.l).attr("y", top + 8); else name.attr("x", M2.l - 8).attr("y", yy + 4).attr("text-anchor", "end");
+      g.append("line").attr("x1", x2(d.r.pLow)).attr("x2", x2(d.r.pHigh)).attr("y1", yy).attr("y2", yy).attr("stroke", color).attr("stroke-width", 1.5);
+      g.append("circle").attr("cx", x2(d.r.p)).attr("cy", yy).attr("r", 4).attr("fill", flag ? "var(--surface)" : color).attr("stroke", color).attr("stroke-width", 1.5);
+      g.append("text").attr("x", W2 - M2.r + 6).attr("y", yy + 4).attr("font-size", 10).style("fill", "var(--ink-2)").text(`${d.r.correct}/${d.r.judged} · ${fInt(d.r.raw)}`);
+      hover(g, () => [{label: `${SITES[d.i].short} · ${SITES[d.i].dept_name} · ${SITES[d.i].split}`},
+                      {color, value: f2(d.r.p), label: `precision [${f2(d.r.pLow)}, ${f2(d.r.pHigh)}]`},
+                      {value: `${d.r.correct}/${d.r.judged}`, label: "judged correct here"},
+                      {value: fInt(d.r.raw), label: `${label} detections · ${corrText(d.r)}`}]);
+    });
+    s2.append("g").attr("transform", `translate(0,${H2 - 22})`).call(d3.axisBottom(x2).tickValues([0, 0.25, 0.5, 0.75, 1]).tickFormat(d3.format(".2~f")).tickSizeOuter(0))
+      .call(g => g.selectAll("line,path").attr("stroke", "var(--line)")).call(g => g.selectAll("text").attr("font-size", 10));
+    if (!small) s2.append("text").attr("x", W2 - M2.r + 6).attr("y", 12).attr("font-size", 10).text("ok/judged · n");
+    sitesEl._rows = rows;
+    // legends (glyph + text), so the charts read without the info text
+    const glyph = (draw) => { const s = d3.create("svg").attr("width", 26).attr("height", 14); draw(s); return s.node(); };
+    const dotCI = (filled) => (s) => { s.append("line").attr("x1", 2).attr("x2", 24).attr("y1", 7).attr("y2", 7).attr("stroke", color).attr("stroke-width", 1.5);
+      s.append("circle").attr("cx", 13).attr("cy", 7).attr("r", 4).attr("fill", filled ? color : "var(--surface)").attr("stroke", color).attr("stroke-width", 1.5); };
+    const legend = (id, items) => { const el = document.getElementById(id); el.replaceChildren();
+      items.forEach(([draw, text]) => { const it = document.createElement("span"); it.className = "item"; if (draw) it.append(glyph(draw)); it.append(document.createTextNode(text)); el.append(it); }); };
+    legend("rel-bins-legend", [[dotCI(true), "heldout sites (the model never learned from them: honest estimate)"], [dotCI(false), "train sites"],
+      [(s) => s.append("line").attr("x1", 2).attr("x2", 24).attr("y1", 7).attr("y2", 7).attr("stroke", "var(--ink-2)").attr("stroke-width", 1.5), "95 % interval"],
+      [(s) => s.append("rect").attr("x", 1).attr("y", 1).attr("width", 24).attr("height", 12).attr("rx", 2).attr("fill", "var(--surface-2)"), `score bins kept at the chosen threshold (${state.thr[label]})`]]);
+    legend("rel-sites-legend", [[dotCI(true), "precision at this site, with its 95 % interval"],
+      [dotCI(false), "✕ mostly false: more likely wrong than right (≥ 3 verdicts)"],
+      [null, "\"3/5 · 42\" = 3 of the 5 judged detections were correct · 42 detections in all"],
+      [null, "few verdicts → pulled toward the class average, so the interval stays wide"]]);
+    // (3) what the false detections were
+    const confEl = document.getElementById("rel-confusion"); confEl.replaceChildren();
+    const conf = (DATA.confusion || []).filter(r => r[0] === label);
+    if (conf.length) {
+      const table = document.createElement("table"); table.className = "ctable";
+      const cap = table.createCaption(); cap.textContent = `What the ${label} detections were (all audited sites, all score bins)`;
+      const head = table.createTHead().insertRow(); ["Predicted", "Judged as", "Verdicts", "Estimated detections"].forEach(h => { const th = document.createElement("th"); th.textContent = h; head.append(th); });
+      const body = table.createTBody();
+      conf.sort((a, b) => d3.descending(a[3], b[3])).forEach(r => { const tr = body.insertRow();
+        [r[0], r[1] === r[0] ? `${r[1]} (correct)` : r[1], fInt(r[2]), fCount(r[3])].forEach(v => { const td = tr.insertCell(); td.textContent = v; }); });
+      confEl.append(table);
+    }
+  }
+
   // ---------------------------------------------------------------- weekly heatmap (fixed labels + scrolling cells)
   function renderHeat() {
     const LW = narrow() ? 132 : 210, maxChars = Math.floor((LW - 14) / 5.7);
@@ -1126,8 +1288,13 @@ const DEPTS = /*__DEPTS__*/;
   }
   const thrNote = () => CLASSES.map(c => `${c}>=${state.thr[c]}`).join(" ");
   const tables = {
-    map: () => [["site", "departement", "split", "lat", "lon", "hours"].concat(CLASSES.flatMap(c => [c + "_events", c + "_per_h", c + "_status"])),
-                SITES.map((s, i) => [s.site, s.dept_name, s.split, s.lat, s.lon, s.hours].concat(CLASSES.flatMap((c, j) => [siteCounts[i][j], d3.format(".4f")(rate(i, j)), status(i, j)])))],
+    map: () => [["site", "departement", "split", "lat", "lon", "hours"].concat(CLASSES.flatMap(c => [c + "_events", c + "_corrected", c + "_corrected_low", c + "_corrected_high", c + "_per_h_" + state.rateMode, c + "_status"])),
+                SITES.map((s, i) => [s.site, s.dept_name, s.split, s.lat, s.lon, s.hours].concat(CLASSES.flatMap((c, j) => { const r = relOf(i, j);
+                  return [siteCounts[i][j], r ? r.corr : "", r ? r.low : "", r ? r.high : "", d3.format(".4f")(rate(i, j)), status(i, j)]; })))],
+    rel: () => [["site", "departement", "split", "class", "threshold", "detections", "corrected", "corrected_low", "corrected_high", "judged", "judged_correct", "precision", "precision_low", "precision_high", "mostly_false"],
+                (document.getElementById("rel-sites")._rows || []).map(d => [SITES[d.i].site, SITES[d.i].dept_name, SITES[d.i].split, CLASSES[state.cls < 0 ? 0 : state.cls],
+                  state.thr[CLASSES[state.cls < 0 ? 0 : state.cls]], d.r.raw, d.r.corr, d.r.low, d.r.high, d.r.judged, d.r.correct, d.r.p ?? "", d.r.pLow ?? "", d.r.pHigh ?? "",
+                  mostlyFalse(d.i, state.cls < 0 ? 0 : state.cls)])],
     season: () => state.site === null ? [["date"], []] : [["date", "hours"].concat(CLASSES), (eveningsBySite.get(state.site) || []).map(d => [d.date, d.hours].concat(CLASSES.map((_, j) => evCount(state.site, d.date, j))))],
     presence: () => [["site", "departement"].concat(CLASSES.map(c => c + "_status")), siteOrder.filter(inScope).map(i => [SITES[i].site, SITES[i].dept_name].concat(CLASSES.map((_, j) => status(i, j))))],
     night: () => { const n = document.getElementById("night")._counts; return [["bin_start_min"].concat(CLASSES), n.bins.map((b, k) => [b].concat(n.counts.map(c => c[k])))]; },
@@ -1139,7 +1306,8 @@ const DEPTS = /*__DEPTS__*/;
                   return [["site", "week_start", "hours"].concat(CLASSES), rows]; }
   };
   const panelSvg = {map: () => document.querySelector("#map svg"), season: () => document.querySelector("#season svg"), presence: presenceSvg,
-                    night: () => document.querySelector("#night svg"), overview: () => document.querySelector("#overview svg"), heat: heatSvg};
+                    night: () => document.querySelector("#night svg"), overview: () => document.querySelector("#overview svg"), heat: heatSvg,
+                    rel: () => document.querySelector("#rel-sites svg")};
   document.querySelectorAll(".tools[data-panel]").forEach(box => {
     const panel = box.dataset.panel;
     const menu = document.createElement("details"); menu.className = "export";
@@ -1155,13 +1323,13 @@ const DEPTS = /*__DEPTS__*/;
   document.addEventListener("click", (e) => document.querySelectorAll("details.export[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 
   // ---------------------------------------------------------------- go
-  function renderAll() { renderMarks(); renderSite(); renderPresence(); renderNight(); renderOverview(); renderHeat(); }
+  function renderAll() { renderMarks(); renderSite(); renderPresence(); renderNight(); renderReliability(); renderOverview(); renderHeat(); }
   recompute(); renderThresholds(); renderKpis();
   drawMap(); renderAll(); zoomToDept();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderKpis(); renderAll(); });
   let resizeTimer = null, lastW = window.innerWidth;
   window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - lastW) < 40) return; lastW = window.innerWidth;
-    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderSite(); renderNight(); renderOverview(); }, 250); });
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderSite(); renderNight(); renderReliability(); renderOverview(); }, 250); });
 })();
 </script>
 </body>
