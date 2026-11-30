@@ -103,6 +103,7 @@ code/
 | `generations` | `make_generation.py`, `evaluate.py`, `detect.py --gen` | training seed, evaluation thresholds |
 | `xc_test` | `annotation_tools.py sample-test`, `evaluate.py --testset xc`, `make_generation.py` | XC test sample: seed, strata, caps |
 | `annotator_xc_test` | `annotator.py --section annotator_xc_test` | annotating the XC test sample (own labels folder) |
+| `review_packs` | `make_review_packs.py`, `import_verdicts.py` | team review packs: frozen pack folder, pages folder, items per pack, MP3 rate |
 | `viz` | `build_viz.py` | microphone GeoPackages, schedule offset, output page |
 | `drive_detection` | `detect_drive.py` | generation, output folder, thresholds, threads, batch size |
 
@@ -580,6 +581,34 @@ python src/survey/audit_events.py report                        # precision + pr
   Only train-site verdicts may ever be used to train a later generation.
 - The audit gives precision only. Recall still comes from the XC test set.
 
+#### Review packs: let the team judge (nothing to install)
+
+```bash
+python src/survey/make_review_packs.py --reviewers "Anne,Ben,Chloé" --dry-run   # who gets what, page sizes
+python src/survey/make_review_packs.py --reviewers "Anne,Ben,Chloé"             # freeze the packs, write the pages
+python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv --dry-run       # check what came back
+python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv                 # append to the audit judgments
+```
+
+- **What goes in:** the current generation's audit events that have no verdict yet (copied
+  verdicts count) and are not in a pack already. They are shuffled (seeded by `review.seed`)
+  and dealt evenly, `--per-reviewer N` at most each, in packs of `review_packs.per_pack`
+  (100) items. Packs are frozen in `data/survey/review/packs/<pack_id>.csv`, so a later run
+  only packs what is left. `--force` releases the packs with no verdict back yet.
+- **The page** (`results/survey/review_packs/<pack_id>.html`, gitignored, ~13 MB) is one
+  file to send by e-mail or a shared drive. It opens by double-click, offline, on a computer
+  or a phone, in French (English switch). Each snippet comes with its spectrogram (0–8 kHz)
+  and the event in a white box. The reviewer picks Drumming / Song / Call / Other sound /
+  Unsure (keys 1–5, ← →, space to play). Verdicts are kept in the browser. **Export my
+  verdicts** downloads a small CSV to send back. Reference examples (one checked event per
+  class, plus a horse taken for Drumming) are in the instructions.
+- **Blind:** the page shows a pack item number (01-001) only, never the item id, site,
+  date, predicted class or score, and holds no position. The mapping stays in the frozen CSV.
+- **Import:** each line is checked against its pack and audit queue, then appended to
+  `audit_gen<K>_<drive>_judgments.csv` with `time = pack:<reviewer>@<time>`, so the team's
+  verdicts can be told from yours (and filtered out of a report if needed). Items already
+  judged are skipped, never overwritten, so re-importing a file adds nothing.
+
 ### 13. Visualise the full survey (local page)
 
 ```bash
@@ -591,8 +620,10 @@ Run `audit_events.py report --split train` and `--split heldout` first, so the p
 
 This writes **one self-contained HTML file** (~10 MB). Open it by double-click: no server.
 It works on a phone too: filters in a drawer, a sticky section bar, tap for details.
-Explanations are folded behind the **i** next to each panel title, and each panel's SVG / PNG / CSV
-downloads are in its **Export** menu.
+Explanations are folded behind the **i** next to each panel title, as bullet points that
+name each statistical method, and each panel's SVG / PNG / CSV downloads are in its
+**Export** menu. The page opens **in French**; the **FR | EN** switch at the top changes every
+text, date and number format (remembered in the browser). CSV and GeoJSON columns stay English.
 Data, d3, d3-tile, the département outlines and the audio examples are inlined.
 
 - **Thresholds:** the viewer picks the threshold per class (0.5 / 0.7 / 0.9; ● marks the
@@ -601,22 +632,41 @@ Data, d3, d3-tile, the département outlines and the audio examples are inlined.
 - **Reliability:** a "How reliable" panel shows precision by score bin (heldout and train
   sites, with CIs), precision per site at the chosen threshold, and what the false detections
   were. Per site, its own audit verdicts are pulled toward the class × bin value (2
-  pseudo-verdicts), so a site with few verdicts isn't over-trusted. ✕ marks a site where a
-  detection is more likely false than true (≥ 3 verdicts). The map has an **All detections / Likely true**
-  switch: "likely true" counts each detection for the audited precision at its site and score. The site card and the tiles give
-  corrected counts with 95 % intervals ("≈ 46 true [39–51]"). These rely on the audit, so
-  rebuild the page as you judge.
+  pseudo-verdicts: Beta-binomial empirical-Bayes shrinkage, 95 % credible interval), so a
+  site with few verdicts isn't over-trusted. ✕ marks a site where a detection is more
+  likely false than true (≥ 3 verdicts). The map has an **All detections / Estimated real**
+  switch: "estimated real" counts each detection for the audited precision at its site and
+  score (10 detections where 8 of the 10 checked were right ≈ 8 real). The site card and the
+  tiles give these counts with 95 % intervals ("≈ 46 estimated real [39–51]"). They rely on
+  the audit, so rebuild the page as you judge. Precision by score bin is the audit's
+  stratified (population-weighted) estimate with a cluster bootstrap over sites.
 - **Review list:** click or tap evenings in the site panel's chart to collect site × evening
   recordings. **Export list (CSV)** gives one row per detection: drive, file path, file
   start, class, start and end in the file, clock time, score, and whether it's kept at the
   thresholds. The list is remembered in the browser.
 - **Song & Drumming together:**
   - **Same evenings:** do two classes share site-evenings more than expected if independent?
-    The expectation is computed within each site × 2-week period, then a z-test, with the
-    ratio's CI from resampling sites. Drumming + Song is compared with Drumming + Call.
-  - **Close in time:** the gap from each Song (or Call) to the nearest Drumming, against
-    the times of another evening at the same site. That keeps each class's usual time of
+    The expectation is computed within each site × period (selectable: 1, 2 or 4 weeks, or the
+    whole season; 2 weeks by default). Test: Mantel–Haenszel-type stratified test of
+    independence (hypergeometric variance per stratum, z, two-sided). The ratio's 95 % interval
+    is a cluster bootstrap over sites (sites drawn with replacement, all their evenings kept
+    together). Drumming + Song is compared with Drumming + Call by a paired cluster bootstrap.
+  - **Close in time:** the gap from each Song (or Call) to the nearest Drumming (bars), against
+    the gaps with the times of another evening at the same site and period (dashed line).
+    Test: Monte Carlo randomisation test (restricted permutation, 1,000 draws, one-sided,
+    p = (k + 1) / 1001 on the median gap). That reference keeps each class's usual time of
     night: a uniform-random null would wrongly flag their shared evening peak.
+  - **Site by site:** for each site with both classes, a forest plot (observed ÷ expected shared
+    evenings, grey band = the middle 95 % chance gives at that site, hollow dot = the Drumming +
+    Call control, diamond = all tested sites) and a table (evenings, ratio, p, q, control, gap in
+    time, display spans, precision). Only sites where both classes are confirmed by listening and
+    neither is flagged mostly false are tested. The test is exact: the Song evenings are placed
+    at random among each period's recorded evenings (hypergeometric per period, combined =
+    Fisher's exact test over several periods), one-sided, with Benjamini–Hochberg q over the
+    sites. **Repeated display** = Drumming on two evenings ≥ 7 days apart and Song too, after the
+    breeding-evidence codes of the European bird atlases (EOAC code 4: territorial behaviour on
+    two days a week or more apart; the week rules out birds on passage). Its own Export menu
+    gives the forest plot as SVG / PNG and the table as CSV.
 - **Export & report:**
   - Pick classes, départements, period, a presence rule and minimum counts, and the
     coordinate precision (exact / ~1 km / ~10 km / none; WGS84 + Lambert-93).
@@ -690,7 +740,9 @@ All paths relative to `code/`.
 | `src/survey/detect.py` | 7 detect | manifest, clips, model | `data/survey/detections/` (or `generations/gen_K/detections/`) |
 | `src/survey/detect_drive.py` | 11 full survey | a survey drive, `sites.csv`, a generation | `data/survey/full/gen_K/` (`files/`, `raw/`, `events.csv`, `file_summary.csv`) |
 | `src/survey/audit_events.py` | 12 audit | full-survey `events.csv` + `files/`, a drive, audit judgments | `data/survey/review/audit_<drive>_{queue,strata}.csv`, `data/survey/full/gen_K/audit/snippets/`, `results/survey/audit_full_gen<K>*.csv` |
-| `src/survey/build_viz.py` | 13 visualise | full-survey tables, audit/presence results, microphone GeoPackages | `results/survey/viz/full_gen2.html` (local only) |
+| `src/survey/make_review_packs.py` | 12 audit (team) | current audit queues + judgments, snippets | `data/survey/review/packs/<pack_id>.csv`, `results/survey/review_packs/<pack_id>.html` (gitignored) |
+| `src/survey/import_verdicts.py` | 12 audit (team) | exported pack verdicts, frozen packs, audit queues | `data/survey/review/audit_gen<K>_<drive>_judgments.csv` (appended) |
+| `src/survey/build_viz.py` | 13 visualise | full-survey tables, audit/presence results, microphone GeoPackages | `results/survey/viz/full_gen<K>.html` (local only) |
 | `src/survey/review.py` | 8 review, 12 audit | detections, manifest, clips (or audit snippets) | `data/survey/review/` |
 | `src/survey/make_generation.py` | 9 train | train judgments, XC clips | `generations/gen_K/` |
 | `src/survey/evaluate.py` | 9, 10 compare | test judgments or XC test labels, generations | `results/survey/`, `gen_K/{test,xc}_scores.csv` |

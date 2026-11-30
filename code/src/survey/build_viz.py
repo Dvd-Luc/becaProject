@@ -48,9 +48,21 @@ so evenings clicked in the site panel export as a CSV of recordings and detectio
 Each site also carries its Lambert-93 position (from the possibly rounded lat/lon), for
 the "Export & report" panel (CSV, GeoJSON, printable report in French or English, with
 coordinates exact / ~1 km / ~10 km / none). The "Song & Drumming together" panel tests
-co-occurrence on the same evenings (observed vs expected within site x 2-week strata,
-z-test, site bootstrap) and closeness in time (null: the other class's times of another
-evening at the same site), computed in the page from the chosen thresholds.
+co-occurrence on the same evenings (observed vs expected within site x period strata,
+period chosen in the page: 1, 2 or 4 weeks or the season; Mantel-Haenszel-type
+stratified test, cluster bootstrap over sites, paired for the Drumming+Song vs
+Drumming+Call difference) and closeness in time (Monte Carlo randomisation test, null:
+the other class's times of another evening at the same site and period), computed in
+the page from the chosen thresholds. Site by site, for the sites where Drumming and Song
+are both confirmed by listening and neither is mostly false: an exact test of shared
+evenings (hypergeometric per period, combined; one-sided; Benjamini-Hochberg q over the
+sites) with a Drumming + Call control, the close-in-time test per site (>= 5 evenings with
+both), and "repeated display" (each class on two evenings >= 7 days apart, after the
+EOAC atlas code 4), as a forest plot and a table (CSV export).
+
+The page is in French by default, with an FR | EN switch at the top (remembered in the
+browser); every text, the dates and the numbers follow it. CSV and GeoJSON column names
+stay English. "Estimated real detections" = detections x the audited precision.
 
 The page works on phones: filters in a drawer, a sticky section bar, tap tooltips,
 +/- buttons to zoom the charts, a presence table with a fixed name column.

@@ -200,6 +200,23 @@ Same picture with Drumming at 0.7. Method note: a first null that rotated times 
 2 h window gave 100 % false positives in simulations with a shared time-of-night peak; the
 evening-swap null gave 7 % at the 5 % level and full power for a real coupling. False detections
 can only dilute these associations; one bird or two cannot be told apart.
+Period sensitivity (Drumming + Song ratio; difference vs Drumming + Call): 1 week 1.15, +0.10
+[+0.03, +0.23]; 2 weeks 1.19, +0.12; 4 weeks 1.28, +0.13 [+0.02, +0.31]; whole season 2.01 for
+Drumming + Song but also 1.97 for Drumming + Call (difference +0.04 [−0.19, +0.51]): over the
+whole season every pair looks linked because all classes peak in the same weeks, so the
+period has to stay short (1–4 weeks) for the comparison to mean something.
+
+**Site by site** (same page, survey thresholds, 2-week periods, 2026-11-30): 49 sites have both
+Drumming and Song; 27 are tested (both confirmed by listening, neither mostly false). Per site,
+an exact test of shared evenings (hypergeometric per period, combined; checked against 20,000
+shuffles) with Benjamini–Hochberg q: 4 sites have more shared evenings than chance at q < 0.1
+(5 at uncorrected p < 0.05), and 19 of 26 with a defined ratio are above 1. The Drumming + Call
+control reaches q < 0.1 at no site, but at one of the 4 sites Call shares evenings just as much
+(both ratios 7.0), so only 3 are clearly Song-specific. Close in time per site (≥ 5 evenings
+with both): 9 sites, 2 at p < 0.05. Repeated display (Drumming and Song each on two evenings
+≥ 7 days apart, after EOAC atlas code 4): 19 of the 27 tested sites, 3 of the 4 significant ones.
+Most sites have too few shared evenings for a per-site test to have power; the pooled test stays
+the main evidence, and the per-site table describes where display is settled.
 
 Data note: D1 site 032 Cussac holds two extra folders (`Porzana porzana` 186,
 `Zapornia pusilla` 63 WAVs): 16–30 s clips from an earlier BirdNET crake extraction,
@@ -226,3 +243,4 @@ signal from field verdicts is nearly exhausted at these sites.
 - **2026-11-23 → 11-25**: D4 audit judged; Call threshold raised to 0.9; presence check; local visualisation page. D1 and D2 run on the cluster (13 896 files in all), D3 submitted. Audit sampled per class × site × bin from D1 on; D1/D2 judged (444 + 4). Drumming false alarms, mostly horse neighing, at a few Massif Central sites. D3 run and audited (143); recording schedule corrected on the page (sunset → +2 h); page: IGN base maps, départements, zoom. Gen 3 material and the heldout audit test set added; gen 3 trained and evaluated, adopted despite rule 2 (2 Song windows); full survey to be re-run with it.
 - **2026-11-26**: gen_3 full survey on MeSU (16 231 files; jobs ran in parallel, events rebuilt on the laptop). Gen 3 audit sampled (2 025, 8 per stratum, 244 gen_2 verdicts reused), 991 judged: Song kept from 0.7.
 - **2026-11-27 → 11-30**: dashboard: page thresholds, audio examples, phone layout, season overview, reliability panel and likely-true rates, review list, Song–Drumming overlap test, export & report (FR/EN).
+- **2026-11-30**: dashboard in French by default (FR | EN switch), "likely true" renamed "estimated real detections", info bubbles as bullets naming each test; overlap comparison period selectable (1/2/4 weeks, season). Review packs: the 1,034 unjudged gen 3 audit events can be judged blind by the team in offline pages (`make_review_packs.py`), verdicts imported as `pack:<reviewer>` (`import_verdicts.py`).
