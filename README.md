@@ -614,6 +614,7 @@ python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv                 
 ```bash
 python src/survey/build_viz.py --dry-run   # matched positions, counts, status (prints no position)
 python src/survey/build_viz.py             # writes results/survey/viz/full_gen3.html (~10 MB)
+python src/survey/build_viz.py --no-overlap   # the same without the Song & Drumming panel: full_gen3_no_overlap.html
 ```
 
 Run `audit_events.py report --split train` and `--split heldout` first, so the page can show precision.
@@ -633,8 +634,8 @@ Data, d3, d3-tile, the département outlines and the audio examples are inlined.
   sites, with CIs), precision per site at the chosen threshold, and what the false detections
   were. Per site, its own audit verdicts are pulled toward the class × bin value (2
   pseudo-verdicts: Beta-binomial empirical-Bayes shrinkage, 95 % credible interval), so a
-  site with few verdicts isn't over-trusted. ✕ marks a site where a detection is more
-  likely false than true (≥ 3 verdicts). The map has an **All detections / Estimated real**
+  site with few verdicts isn't over-trusted. ✕ ("unreliable" / « peu fiable ») marks a site where fewer
+  than half of the detections checked are estimated right (≥ 3 verdicts); the export panel's info explains it too. The map has an **All detections / Estimated real**
   switch: "estimated real" counts each detection for the audited precision at its site and
   score (10 detections where 8 of the 10 checked were right ≈ 8 real). The site card and the
   tiles give these counts with 95 % intervals ("≈ 46 estimated real [39–51]"). They rely on
@@ -660,7 +661,7 @@ Data, d3, d3-tile, the département outlines and the audio examples are inlined.
     evenings, grey band = the middle 95 % chance gives at that site, hollow dot = the Drumming +
     Call control, diamond = all tested sites) and a table (evenings, ratio, p, q, control, gap in
     time, display spans, precision). Only sites where both classes are confirmed by listening and
-    neither is flagged mostly false are tested. The test is exact: the Song evenings are placed
+    neither is flagged unreliable (✕) are tested. The test is exact: the Song evenings are placed
     at random among each period's recorded evenings (hypergeometric per period, combined =
     Fisher's exact test over several periods), one-sided, with Benjamini–Hochberg q over the
     sites. **Repeated display** = Drumming on two evenings ≥ 7 days apart and Song too, after the

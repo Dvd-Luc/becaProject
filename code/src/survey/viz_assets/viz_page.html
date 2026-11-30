@@ -350,6 +350,8 @@ const DEPTS = /*__DEPTS__*/;
 (function () {
   "use strict";
   const CLASSES = DATA.classes, SITES = DATA.sites, meta = DATA.meta;
+  const SHOW_OVERLAP = meta.overlap !== false;              // build_viz.py --no-overlap: no Song & Drumming panel
+  if (!SHOW_OVERLAP) { document.getElementById("p-overlap").remove(); document.querySelector('a[href="#p-overlap"]').remove(); }
   // ---------------------------------------------------------------- language: French by default, remembered in this browser
   // Every visible string goes through tr(key, ...args); CSV / GeoJSON keys and data class names stay English.
   const LANG_KEY = "snipe-lang";
@@ -373,7 +375,7 @@ const DEPTS = /*__DEPTS__*/;
       "w.evening": ["evening", "evenings"], "w.event": ["event", "events"], "w.file": ["file", "files"], "w.site": ["site", "sites"],
       "all": "All", "allCls": "All", "allClasses": "All classes", "allSites": "all sites",
       "events": "events", "hoursRec": "hours recorded", "evPerH": (c) => `${c} events / h`,
-      "judgedCorrect": (a, b) => `${a}/${b} judged correct`, "mostlyFalse": " · ✕ mostly false",
+      "judgedCorrect": (a, b) => `${a}/${b} judged correct`, "mostlyFalse": " · ✕ unreliable",
       "corr": (x, lo, hi, part) => `≈ ${x} estimated real [${lo}–${hi}]` + (part ? " (part not audited)" : ""),
       "meta": (gen, drives, n, h, built, r) => `Full survey, model gen ${gen} · drives ${drives} · ${n} sites · ${h} h recorded · built ${built}` +
         (r ? ` · positions rounded to ${r}°` : ""),
@@ -404,7 +406,7 @@ const DEPTS = /*__DEPTS__*/;
       "map.title": (c, corr) => `${c}: ${corr ? "estimated real detections" : "detections"} per hour`,
       "map.note": (corr, max) => (corr ? "Bubble = estimated real detections per hour (detections × audited precision)" : "Bubble = detections per hour recorded") +
         ` · largest = ${max}/h`,
-      "map.flag": "✕ = detections here are more likely wrong than right",
+      "map.flag": "✕ unreliable: fewer than half of the detections checked here are estimated right (≥ 3 verdicts)",
       "ex.play": (c) => `play a ${c} example`, "ex.playShort": "play", "ex.pause": "pause", "ex.verified": "verified", "ex.notVerified": "not verified",
       "ex.verifiedTitle": "you judged this event correct", "ex.notVerifiedTitle": "best-scoring detection, not judged (or not yet)",
       "ex.info": (date, time, score, gen) => `${date} ${time} · score ${score} (gen ${gen})`,
@@ -439,7 +441,7 @@ const DEPTS = /*__DEPTS__*/;
       "rel.dets": (c, corr) => `${c} detections · ${corr}`,
       "lg.held": "heldout sites (the model never learned from them: honest estimate)", "lg.train": "train sites",
       "lg.ci": "95 % interval (cluster bootstrap over sites)", "lg.kept": (t) => `score bins kept at the chosen threshold (${t})`,
-      "lg.site": "precision at this site, 95 % credible interval", "lg.flag": "✕ mostly false: more likely wrong than right (≥ 3 verdicts)",
+      "lg.site": "precision at this site, 95 % credible interval", "lg.flag": "✕ unreliable: fewer than half of the detections checked here are estimated right (≥ 3 verdicts)",
       "lg.counts": "\"3/5 · 42\" = 3 of the 5 judged detections were correct · 42 detections in all",
       "lg.few": "few verdicts → pulled toward the class average (Beta-binomial shrinkage), so the interval stays wide",
       "conf.caption": (c) => `What the ${c} detections were (all audited sites, all score bins)`,
@@ -465,7 +467,7 @@ const DEPTS = /*__DEPTS__*/;
         `(${o} times taken from another evening at the same site, within the same ${p})`,
       "x.classes": "Classes", "x.depts": "Départements", "x.period": "Period", "x.from": "from", "x.to": "to",
       "x.keep": "Keep a site if, for one chosen class…", "x.keepAny": "it has detections", "x.keepConf": "presence is confirmed by a verdict",
-      "x.keepNotFalse": "it is not flagged mostly false", "x.minN": "and ≥ detections", "x.minRate": "and ≥ estimated real per hour",
+      "x.keepNotFalse": "its detections are reliable (no ✕)", "x.minN": "and ≥ detections", "x.minRate": "and ≥ estimated real per hour",
       "x.coords": "Coordinates in the exports", "x.exact": "exact", "x.km1": "rounded to ~1 km", "x.km10": "rounded to ~10 km", "x.none": "none",
       "x.lang": "Report language", "x.report": "Report",
       "x.warn": "⚠ Exact positions of snipe breeding sites: share only with trusted recipients, or round them above.",
@@ -476,7 +478,7 @@ const DEPTS = /*__DEPTS__*/;
       "heat.week": (name, d) => `${name} · week of ${d}`, "heat.legend": "events / h (square-root scale)",
       "ovs.title": "Site by site", "yes": "yes", "no": "no",
       "ovs.summary": (inc, tot, sig, rep) => `${inc} of ${tot} sites with both classes are tested (both confirmed by listening, neither ` +
-        `mostly false) · ${sig} with more shared evenings than chance (q < 0.1) · ${rep} with repeated display (both classes, ≥ 7 days apart)`,
+        `unreliable ✕) · ${sig} with more shared evenings than chance (q < 0.1) · ${rep} with repeated display (both classes, ≥ 7 days apart)`,
       "ovs.none": "No site has both Drumming and Song at these thresholds.",
       "ovs.aria": "Observed versus expected shared evenings, site by site", "ovs.pooled": "All tested sites",
       "ovs.axis": (a, b) => `evenings with ${a} + ${b}: observed ÷ expected (1 = chance)`,
@@ -491,7 +493,7 @@ const DEPTS = /*__DEPTS__*/;
       "ovs.head": (a, b, c) => ["Site", "Département", "Evenings recorded", `${a} evenings`, `${b} evenings`, "Both", "Expected (chance)",
         "Observed ÷ expected", "Chance range", "p", "q", `Control ${a}+${c}`, "q control", "Median gap (min)", "Expected gap (min)", "p time",
         `${a} span (days)`, `${b} span (days)`, "Repeated display ≥ 7 days", "Evenings with display", `Precision ${a}`, `Precision ${b}`, "Tested"],
-      "ovs.notConf": (c) => `${c} not confirmed by listening`, "ovs.false": (c) => `${c} mostly false`,
+      "ovs.notConf": (c) => `${c} not confirmed by listening`, "ovs.false": (c) => `${c} unreliable (✕)`,
       "ovs.note": "Repeated display = Drumming on two evenings at least 7 days apart, and Song too. The criterion follows the breeding-evidence " +
         "codes of the European bird atlases (EOAC code 4, probable breeding: territorial behaviour recorded on at least two days a week or more " +
         "apart at the same place); the week rules out birds on passage. It supports settled, displaying birds, not a proven pair: one male can " +
@@ -501,7 +503,7 @@ const DEPTS = /*__DEPTS__*/;
         <li><b>Estimated real</b>: each detection counts for the share of detections judged correct in the blind audit at that site and score.
           Example: 10 detections at a site where 8 of the 10 checked were right ≈ 8 real detections. A site with few checks is pulled toward
           the class average (see How reliable).</li>
-        <li>✕ = at this site, a detection is more likely wrong than right (≥ 3 verdicts).</li>
+        <li>✕ unreliable: at this site, fewer than half of the detections checked are estimated right (≥ 3 verdicts).</li>
         <li>Fill = presence status from your verdicts: <b>confirmed</b> = at least one detection judged correct; <b>judged wrong</b> = every
           detection judged there was another sound (not proof of absence); <b>not judged yet</b>; <b>not checked</b> = Call is not in the
           presence check; <b>none detected</b> at this threshold.</li>
@@ -523,7 +525,7 @@ const DEPTS = /*__DEPTS__*/;
           stands for.</li>
         <li><b>Right, per site</b>, at the chosen threshold: the site's own verdicts are pulled toward the class × bin precision, as if 2 extra
           verdicts at that value were added (Beta-binomial empirical-Bayes shrinkage), so a site with few verdicts is not over-trusted.
-          Interval: 95 % credible interval (2,000 draws). ✕ = more likely false than true (≥ 3 verdicts).</li>
+          Interval: 95 % credible interval (2,000 draws). ✕ unreliable = this estimate is below 0.5 with ≥ 3 verdicts.</li>
         <li><b>Estimated real detections</b> = detections × precision, summed over score bins. Example: 10 detections where 8 of the 10
           checked were right ≈ 8 real. They rely on the audit.</li>
         <li><b>95 % interval (cluster bootstrap over sites)</b>: the calculation is redone 1,000 times, each time on sites drawn at random
@@ -560,7 +562,7 @@ const DEPTS = /*__DEPTS__*/;
         <li>Follows the thresholds and the département filter.</li></ul>
         <p><b>Site by site</b> (below): the same questions at each site, to show where courtship display is settled.</p><ul>
         <li>Sites listed: those with both Drumming and Song at the chosen thresholds. Only the sites where both are confirmed by listening and
-          neither is flagged mostly false are tested; the others are listed with the reason.</li>
+          neither is flagged unreliable (✕) are tested; the others are listed with the reason.</li>
         <li>Same evenings: in each period, the Song evenings are placed at random among the site's recorded evenings, the Drumming evenings
           staying where they are. Every possible placement is counted exactly (hypergeometric distribution in each period, combined over the
           periods: Fisher's exact test extended to several periods). p (one-sided) = chance of at least as many shared evenings as observed.
@@ -593,6 +595,11 @@ const DEPTS = /*__DEPTS__*/;
         <li><b>CSV</b> for spreadsheets, <b>GeoJSON</b> for GIS software (QGIS…), <b>Report</b> opens a printable summary for partners
           (print it or save it as PDF from the browser).</li>
         <li>Coordinates in WGS84 (lat/lon) and Lambert-93; choose how precise they are before sharing.</li>
+        <li><b>✕ unreliable</b> (per site and class): fewer than half of the detections checked at this site are estimated to be right,
+          with at least 3 verdicts; often horses heard as Drumming. The estimate is the one of How reliable (right-hand chart: pulled toward
+          the class average when verdicts are few). E.g. 1 right out of 4 checked usually gives ✕; 0 out of 2 → no ✕, too few verdicts. Shown as ✕ on
+          the map, before the site name in How reliable, and in the site card. "Its detections are reliable (no ✕)" keeps a site when at
+          least one chosen class has detections without ✕.</li>
         <li>CSV and GeoJSON columns keep English names, whatever the page language.</li></ul>`,
       "info.presenceStatus": `<p>Status per site and class from your blind verdicts (audit + presence check).</p><ul>
         <li><b>Confirmed</b> = at least one detection judged correct.</li>
@@ -622,7 +629,7 @@ const DEPTS = /*__DEPTS__*/;
       "w.evening": ["soirée", "soirées"], "w.event": ["événement", "événements"], "w.file": ["fichier", "fichiers"], "w.site": ["site", "sites"],
       "all": "Tous", "allCls": "Toutes", "allClasses": "Toutes les classes", "allSites": "tous les sites",
       "events": "événements", "hoursRec": "heures enregistrées", "evPerH": (c) => `${c} : événements / h`,
-      "judgedCorrect": (a, b) => `${a}/${b} jugées justes`, "mostlyFalse": " · ✕ surtout fausses",
+      "judgedCorrect": (a, b) => `${a}/${b} jugées justes`, "mostlyFalse": " · ✕ peu fiable",
       "corr": (x, lo, hi, part) => `≈ ${x} réelles estimées [${lo}–${hi}]` + (part ? " (en partie non écouté)" : ""),
       "meta": (gen, drives, n, h, built, r) => `Inventaire complet, modèle gén. ${gen} · disques ${drives} · ${n} sites · ${h} h enregistrées · ` +
         `version du dashboard du ${built}` + (r ? ` · positions arrondies à ${r}°` : ""),
@@ -654,7 +661,7 @@ const DEPTS = /*__DEPTS__*/;
       "map.title": (c, corr) => `${c} : ${corr ? "détections réelles estimées" : "détections"} par heure`,
       "map.note": (corr, max) => (corr ? "Bulle = détections réelles estimées par heure (détections × précision mesurée)" :
         "Bulle = détections par heure enregistrée") + ` · max = ${max}/h`,
-      "map.flag": "✕ = ici, une détection a plus de chances d'être fausse que juste",
+      "map.flag": "✕ peu fiable : moins de la moitié des détections écoutées ici sont estimées justes (≥ 3 verdicts)",
       "ex.play": (c) => `écouter un exemple (${c})`, "ex.playShort": "écouter", "ex.pause": "pause", "ex.verified": "vérifié",
       "ex.notVerified": "non vérifié", "ex.verifiedTitle": "vous avez jugé cet événement juste",
       "ex.notVerifiedTitle": "détection au meilleur score, pas (encore) écoutée",
@@ -693,7 +700,7 @@ const DEPTS = /*__DEPTS__*/;
       "lg.held": "sites test (le modèle n'a jamais appris sur eux : estimation honnête)", "lg.train": "sites d'entraînement",
       "lg.ci": "intervalle à 95 % (bootstrap par sites)", "lg.kept": (t) => `tranches de score gardées au seuil choisi (${t})`,
       "lg.site": "précision sur ce site, intervalle de crédibilité à 95 %",
-      "lg.flag": "✕ surtout fausses : plus souvent fausses que justes (≥ 3 verdicts)",
+      "lg.flag": "✕ peu fiable : moins de la moitié des détections écoutées ici sont estimées justes (≥ 3 verdicts)",
       "lg.counts": "« 3/5 · 42 » = 3 des 5 détections écoutées étaient justes · 42 détections en tout",
       "lg.few": "peu de verdicts → ramené vers la moyenne de la classe (rétrécissement bêta-binomial), l'intervalle reste large",
       "conf.caption": (c) => `Ce qu'étaient les détections « ${c} » (tous les sites écoutés, toutes les tranches de score)`,
@@ -720,7 +727,7 @@ const DEPTS = /*__DEPTS__*/;
         `(heures de ${o.toLowerCase()} prises dans une autre soirée du même site, dans la même ${p})`,
       "x.classes": "Classes", "x.depts": "Départements", "x.period": "Période", "x.from": "du", "x.to": "au",
       "x.keep": "Garder un site si, pour une des classes choisies…", "x.keepAny": "il a des détections",
-      "x.keepConf": "la présence est confirmée par un verdict", "x.keepNotFalse": "il n'est pas marqué « surtout fausses »",
+      "x.keepConf": "la présence est confirmée par un verdict", "x.keepNotFalse": "ses détections sont fiables (pas de ✕)",
       "x.minN": "et ≥ détections", "x.minRate": "et ≥ réelles estimées par heure",
       "x.coords": "Coordonnées dans les exports", "x.exact": "exactes", "x.km1": "arrondies à ~1 km", "x.km10": "arrondies à ~10 km", "x.none": "aucune",
       "x.lang": "Langue du rapport", "x.report": "Rapport",
@@ -732,7 +739,7 @@ const DEPTS = /*__DEPTS__*/;
       "heat.week": (name, d) => `${name} · semaine du ${d}`, "heat.legend": "événements / h (échelle en racine carrée)",
       "ovs.title": "Site par site", "yes": "oui", "no": "non",
       "ovs.summary": (inc, tot, sig, rep) => `${inc} sites testés sur ${tot} ayant les deux classes (toutes deux confirmées à l'écoute, aucune ` +
-        `« surtout fausses ») · ${sig} avec plus de soirées communes que le hasard (q < 0,1) · ${rep} avec parade répétée (les deux classes, à ≥ 7 jours d'intervalle)`,
+        `peu fiable ✕) · ${sig} avec plus de soirées communes que le hasard (q < 0,1) · ${rep} avec parade répétée (les deux classes, à ≥ 7 jours d'intervalle)`,
       "ovs.none": "Aucun site n'a à la fois du chevrotement et du chant à ces seuils.",
       "ovs.aria": "Soirées communes observées contre attendues, site par site", "ovs.pooled": "Tous les sites testés",
       "ovs.axis": (a, b) => `soirées avec ${a.toLowerCase()} + ${b.toLowerCase()} : observé ÷ attendu (1 = hasard)`,
@@ -748,7 +755,7 @@ const DEPTS = /*__DEPTS__*/;
         "Attendu (hasard)", "Observé ÷ attendu", "Plage du hasard", "p", "q", `Contrôle ${a.toLowerCase()}+${c.toLowerCase()}`, "q contrôle",
         "Écart médian (min)", "Écart attendu (min)", "p temps", `Durée ${a.toLowerCase()} (j)`, `Durée ${b.toLowerCase()} (j)`,
         "Parade répétée ≥ 7 jours", "Soirées avec parade", `Précision ${a.toLowerCase()}`, `Précision ${b.toLowerCase()}`, "Testé"],
-      "ovs.notConf": (c) => `${c.toLowerCase()} non confirmé à l'écoute`, "ovs.false": (c) => `${c.toLowerCase()} surtout faux`,
+      "ovs.notConf": (c) => `${c.toLowerCase()} non confirmé à l'écoute`, "ovs.false": (c) => `${c.toLowerCase()} peu fiable (✕)`,
       "ovs.note": "Parade répétée = du chevrotement sur deux soirées à au moins 7 jours d'intervalle, et du chant de même. Ce critère suit les " +
         "codes de nidification des atlas européens (code EOAC 4, nidification probable : comportement territorial noté au moins deux jours à une " +
         "semaine ou plus d'intervalle au même endroit) ; la semaine écarte les oiseaux de passage. Il soutient la présence d'oiseaux installés qui " +
@@ -758,7 +765,7 @@ const DEPTS = /*__DEPTS__*/;
         <li><b>Réelles estimées</b> : chaque détection compte pour la part des détections jugées justes lors de l'écoute à l'aveugle, à ce
           site et à ce score. Exemple : 10 détections sur un site où 8 des 10 écoutées étaient justes ≈ 8 détections réelles. Un site peu
           écouté est ramené vers la moyenne de la classe (voir Fiabilité).</li>
-        <li>✕ = sur ce site, une détection a plus de chances d'être fausse que juste (≥ 3 verdicts).</li>
+        <li>✕ peu fiable : sur ce site, moins de la moitié des détections écoutées sont estimées justes (≥ 3 verdicts).</li>
         <li>Remplissage = statut de présence d'après vos verdicts : <b>confirmée</b> = au moins une détection jugée juste ; <b>jugée
           fausse</b> = toutes les détections écoutées sur ce site étaient un autre son (ce n'est pas une preuve d'absence) ; <b>pas encore
           écoutée</b> ; <b>non contrôlée</b> = le cri ne fait pas partie du contrôle de présence ; <b>aucune détection</b> à ce seuil.</li>
@@ -782,7 +789,7 @@ const DEPTS = /*__DEPTS__*/;
           par le nombre de détections qu'il représente.</li>
         <li><b>À droite, par site</b>, au seuil choisi : les verdicts du site sont ramenés vers la précision de la classe × tranche, comme si
           2 verdicts à cette valeur étaient ajoutés (rétrécissement bayésien empirique bêta-binomial) : un site peu écouté n'est pas
-          surestimé. Intervalle : intervalle de crédibilité à 95 % (2 000 tirages). ✕ = plus souvent faux que juste (≥ 3 verdicts).</li>
+          surestimé. Intervalle : intervalle de crédibilité à 95 % (2 000 tirages). ✕ peu fiable = cette estimation est sous 0,5 avec ≥ 3 verdicts.</li>
         <li><b>Détections réelles estimées</b> = détections × précision, sommées sur les tranches de score. Exemple : 10 détections là où 8
           des 10 écoutées étaient justes ≈ 8 réelles. Elles reposent sur l'écoute.</li>
         <li><b>Intervalle à 95 % (bootstrap par sites)</b> : le calcul est refait 1 000 fois, chaque fois sur des sites tirés au hasard avec
@@ -821,7 +828,7 @@ const DEPTS = /*__DEPTS__*/;
         <li>Suit les seuils et le filtre de département.</li></ul>
         <p><b>Site par site</b> (en dessous) : les mêmes questions sur chaque site, pour montrer où la parade est installée.</p><ul>
         <li>Sites listés : ceux qui ont du chevrotement et du chant aux seuils choisis. Seuls les sites où les deux sont confirmés à l'écoute et
-          aucun n'est marqué « surtout fausses » sont testés ; les autres sont listés avec la raison.</li>
+          aucun n'est marqué peu fiable (✕) sont testés ; les autres sont listés avec la raison.</li>
         <li>Mêmes soirées : dans chaque période, les soirées avec chant sont replacées au hasard parmi les soirées enregistrées du site, les
           soirées avec chevrotement restant en place. Tous les placements possibles sont comptés exactement (loi hypergéométrique dans chaque
           période, combinée sur les périodes : test exact de Fisher étendu à plusieurs périodes). p (unilatéral) = probabilité d'obtenir par
@@ -856,6 +863,11 @@ const DEPTS = /*__DEPTS__*/;
         <li><b>CSV</b> pour les tableurs, <b>GeoJSON</b> pour les SIG (QGIS…), <b>Rapport</b> ouvre une synthèse imprimable pour les
           partenaires (l'imprimer ou l'enregistrer en PDF depuis le navigateur).</li>
         <li>Coordonnées en WGS84 (lat/lon) et Lambert-93 ; choisir leur précision avant de partager.</li>
+        <li><b>✕ peu fiable</b> (par site et par classe) : moins de la moitié des détections écoutées sur ce site sont estimées justes, avec
+          au moins 3 verdicts ; souvent des chevaux pris pour du chevrotement. L'estimation est celle de Fiabilité (graphique de droite :
+          ramenée vers la moyenne de la classe quand il y a peu de verdicts). Ex. 1 juste sur 4 écoutées donne en général un ✕ ; 0 sur 2 → pas de ✕, trop peu
+          de verdicts. Visible par un ✕ sur la carte, devant le nom du site dans Fiabilité et dans la fiche du site. « Ses détections sont
+          fiables (pas de ✕) » garde un site si au moins une des classes choisies a des détections sans ✕.</li>
         <li>Les colonnes des CSV et GeoJSON gardent des noms anglais, quelle que soit la langue de la page.</li></ul>`,
       "info.presenceStatus": `<p>Statut par site et par classe d'après vos verdicts à l'aveugle (écoute + contrôle de présence).</p><ul>
         <li><b>Confirmée</b> = au moins une détection jugée juste.</li>
@@ -1032,7 +1044,7 @@ const DEPTS = /*__DEPTS__*/;
     segmented(document.getElementById("rate-mode"), [{label: tr("rm.raw"), value: "raw", title: tr("rm.rawTitle")},
                                                      {label: tr("rm.corr"), value: "corrected", title: tr("rm.corrTitle")}],
       () => state.rateMode, v => { state.rateMode = v; renderMarks(); });
-    segmented(document.getElementById("overlap-period"), [7, 14, 28].map(d => ({label: tr("op.wk", d / 7), value: d, title: tr("op.wkTitle", d / 7)}))
+    if (SHOW_OVERLAP) segmented(document.getElementById("overlap-period"), [7, 14, 28].map(d => ({label: tr("op.wk", d / 7), value: d, title: tr("op.wkTitle", d / 7)}))
       .concat([{label: tr("op.season"), value: 0, title: tr("op.seasonTitle")}]),
       () => state.overlapDays, v => { state.overlapDays = v; renderOverlap(); });
     segmented(document.getElementById("overview-mode"), [{label: tr("om.dots"), value: "dots"}, {label: tr("om.curve"), value: "curve"}],
@@ -2004,7 +2016,7 @@ const DEPTS = /*__DEPTS__*/;
       const withCls = (cls) => recs.filter(date => evCount(site, date, cls) > 0), dD = withCls(D), dS = withCls(S);
       if (!dD.length || !dS.length) return;
       const span = (dates) => Math.round((parseDay(dates[dates.length - 1]) - parseDay(dates[0])) / 864e5);
-      const reasons = [D, S].flatMap(cls => mostlyFalse(site, cls) ? [[cls, "mostly false"]] : status(site, cls) !== "present" ? [[cls, "not confirmed"]] : []);
+      const reasons = [D, S].flatMap(cls => mostlyFalse(site, cls) ? [[cls, "unreliable"]] : status(site, cls) !== "present" ? [[cls, "not confirmed"]] : []);
       const row = {site, strata, n: recs.length, nD: dD.length, nS: dS.length,
                    both: recs.filter(date => evCount(site, date, D) > 0 && evCount(site, date, S) > 0).length,
                    share: recs.filter(date => evCount(site, date, D) > 0 || evCount(site, date, S) > 0).length / recs.length,
@@ -2104,7 +2116,7 @@ const DEPTS = /*__DEPTS__*/;
        r.call ? (Number.isFinite(r.call.ratio) ? fR(r.call.ratio) : "–") : "", r.call ? fmtP(r.call.q) : "",
        r.timing ? f1(r.timing.median) : "", r.timing ? f1(r.timing.expected) : "", r.timing ? fmtP(r.timing.p) : "",
        r.spanD, r.spanS, tr(r.repeated ? "yes" : "no"), d3.format(".0%")(r.share), prec(r.precD), prec(r.precS),
-       r.included ? tr("yes") : r.reasons.map(([cls, why]) => tr(why === "mostly false" ? "ovs.false" : "ovs.notConf", cname(CLASSES[cls]))).join(" · ")]
+       r.included ? tr("yes") : r.reasons.map(([cls, why]) => tr(why === "unreliable" ? "ovs.false" : "ovs.notConf", cname(CLASSES[cls]))).join(" · ")]
         .forEach(v => { const td = rowEl.insertCell(); td.textContent = v; });
     });
     tableBox.append(table);
@@ -2125,6 +2137,7 @@ const DEPTS = /*__DEPTS__*/;
               r.reasons.map(([cls, why]) => `${CLASSES[cls]} ${why}`).join("; ")])];
   }
   function renderOverlap() {
+    if (!SHOW_OVERLAP) return;
     const evEl = document.getElementById("overlap-evenings"), tmEl = document.getElementById("overlap-timing");
     evEl.replaceChildren(); tmEl.replaceChildren();
     const model = overlapModel(), {stats, diff, timing, nEvenings} = model;
@@ -2250,7 +2263,7 @@ const DEPTS = /*__DEPTS__*/;
          conf: "Document confidentiel : il contient les positions exactes de sites de reproduction d'une espèce sensible. Ne pas diffuser au-delà des destinataires.",
          confBlur: (p) => `Positions arrondies (${p}).`, criteria: "Critères de sélection", method: "Méthode", key: "Chiffres clés", byDept: "Par département",
          sites: "Sites retenus", period: "Période", depts: "Départements", classes: "Comportements", thresholds: "Seuils de détection",
-         presence: {any: "au moins une détection", confirmed: "présence confirmée par écoute", notfalse: "hors sites où les détections sont surtout fausses"},
+         presence: {any: "au moins une détection", confirmed: "présence confirmée par écoute", notfalse: "hors sites peu fiables (moins de la moitié des détections écoutées étaient justes)"},
          presenceLabel: "Règle de présence", minN: "Détections minimum", minRate: "Détections réelles estimées minimum par heure",
          classNames: {Drumming: "Chevrotement", Song: "Chant", Call: "Cri"}, sep: " : ", confirmed: "confirmés",
          methodText: (m, nf) => [`Enregistreurs automatiques programmés du coucher du soleil à 2 h après, ${nf(Math.round(meta.hours))} h d'enregistrement sur ${SITES.length} sites.`,
@@ -2267,7 +2280,7 @@ const DEPTS = /*__DEPTS__*/;
          conf: "Confidential: this document holds the exact positions of breeding sites of a sensitive species. Do not share beyond its recipients.",
          confBlur: (p) => `Positions rounded (${p}).`, criteria: "Selection criteria", method: "Method", key: "Key figures", byDept: "By département",
          sites: "Sites selected", period: "Period", depts: "Départements", classes: "Behaviours", thresholds: "Detection thresholds",
-         presence: {any: "at least one detection", confirmed: "presence confirmed by listening", notfalse: "excluding sites where detections are mostly false"},
+         presence: {any: "at least one detection", confirmed: "presence confirmed by listening", notfalse: "excluding unreliable sites (fewer than half of the detections checked were right)"},
          presenceLabel: "Presence rule", minN: "Minimum detections", minRate: "Minimum estimated real detections per hour",
          classNames: {Drumming: "Drumming", Song: "Song", Call: "Call"}, sep: ": ", confirmed: "confirmed",
          methodText: (m, nf) => [`Automatic recorders running from sunset to 2 h after, ${nf(Math.round(meta.hours))} h recorded at ${SITES.length} sites.`,

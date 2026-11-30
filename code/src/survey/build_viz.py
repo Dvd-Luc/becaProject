@@ -2,6 +2,7 @@
 
     python src/survey/build_viz.py --dry-run     # counts and checks only, writes nothing
     python src/survey/build_viz.py               # writes the page
+    python src/survey/build_viz.py --no-overlap  # without the Song & Drumming panel (<out>_no_overlap.html)
 
 Reads the full-survey tables (drive_detection.dir), the audit results and the microphone
 positions (viz.sources, GeoPackages), and writes ONE self-contained HTML file: data,
@@ -37,7 +38,7 @@ out), as a Beta posterior centred on the audit's population-weighted precision o
 class x bin (audit_full_gen<K>.csv) with PRIOR_STRENGTH (2) pseudo-verdicts, so a site
 with few verdicts is pulled toward it. Corrected events = sum over the bins at or above
 a threshold of events x precision, with a 95 % interval from N_DRAWS seeded draws
-(review.seed); precomputed for each threshold offered. A site is flagged "mostly false"
+(review.seed); precomputed for each threshold offered. A site is flagged "unreliable" (✕)
 when its precision is below 0.5 with at least MIN_JUDGED_FLAG (3) verdicts. The page
 shows a "How reliable" panel (precision by bin, train vs heldout; per-site precision;
 what the false detections were) and a raw / corrected switch for the map.
@@ -54,7 +55,7 @@ stratified test, cluster bootstrap over sites, paired for the Drumming+Song vs
 Drumming+Call difference) and closeness in time (Monte Carlo randomisation test, null:
 the other class's times of another evening at the same site and period), computed in
 the page from the chosen thresholds. Site by site, for the sites where Drumming and Song
-are both confirmed by listening and neither is mostly false: an exact test of shared
+are both confirmed by listening and neither is unreliable: an exact test of shared
 evenings (hypergeometric per period, combined; one-sided; Benjamini-Hochberg q over the
 sites) with a Drumming + Call control, the close-in-time test per site (>= 5 evenings with
 both), and "repeated display" (each class on two evenings >= 7 days apart, after the
@@ -90,6 +91,7 @@ viewed, never the positions. "Off" (default) needs no network.
 
 Writes:
     <viz.out>                 e.g. results/survey/viz/full_gen3.html (gitignored)
+    <viz.out>_no_overlap.html the same without the Song & Drumming panel (--no-overlap)
     <viz.out dir>/audio_gen<K>/<item_id>.mp3   audio example cache (gitignored)
 
 Run from code/.
@@ -129,7 +131,7 @@ EXAMPLE_S = 8.0                 # audio example length, from 1 s before the even
 EXAMPLE_RATE = 16000            # Hz: keeps sound up to 8 kHz (drumming, song, calls)
 PRIOR_STRENGTH = 2.0            # pseudo-verdicts of the class x bin precision added to each site x class x bin
 N_DRAWS = 2000                  # Monte Carlo draws for the corrected counts
-MIN_JUDGED_FLAG = 3             # a site is flagged 'mostly false' with precision < 0.5 and this many verdicts
+MIN_JUDGED_FLAG = 3             # a site is flagged 'unreliable' (✕) with precision < 0.5 and this many verdicts
 
 
 def read_dicts(path):
@@ -527,7 +529,7 @@ def reliability(cfg, events, site_index, order, choices):
         f"{label} {totals[f'{floors[label]:g}'][label][0]} raw -> {totals[f'{floors[label]:g}'][label][1]:.0f} "
         f"[{totals[f'{floors[label]:g}'][label][2]:.0f}, {totals[f'{floors[label]:g}'][label][3]:.0f}]"
         for label in order if label in totals[f"{floors[label]:g}"]))
-    print(f"sites flagged 'mostly false' (precision < 0.5, >= {MIN_JUDGED_FLAG} verdicts) at the survey thresholds: "
+    print(f"sites flagged 'unreliable' (precision < 0.5, >= {MIN_JUDGED_FLAG} verdicts) at the survey thresholds: "
           f"{dict(flagged) or 'none'}")
     return rows, totals
 
@@ -806,6 +808,8 @@ def main():
                                      formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--config", default="config/project.yaml")
     parser.add_argument("--dry-run", action="store_true", help="counts and checks only, write nothing")
+    parser.add_argument("--no-overlap", action="store_true",
+                        help="leave out the Song & Drumming panel (overrides viz.overlap); writes <out>_no_overlap.html")
     args = parser.parse_args()
     cfg = load(args.config)
     if "viz" not in cfg:
@@ -824,13 +828,18 @@ def main():
               + ", ".join(missing))
     depts_text = Path(viz_cfg["departements"]).read_text(encoding="utf-8")
     data = build_data(cfg, matched, viz_cfg.get("round_coords"), json.loads(depts_text), args.dry_run)
+    overlap = viz_cfg.get("overlap", True) and not args.no_overlap
+    data["meta"]["overlap"] = overlap                # the page drops the Song & Drumming panel when false
+    out = Path(viz_cfg["out"])
+    if not overlap:
+        out = out.with_name(f"{out.stem}_no_overlap{out.suffix}")
     print(f"page data: {len(data['sites'])} sites ({', '.join(data['meta']['drives'])}), "
           f"{data['meta']['hours']:.0f} h, {len(data['evenings'])} site-evenings, {len(data['events'])} events "
           f"at {data['meta']['base']} (thresholds applied in the page)")
     status = Counter((data["classes"][i], site["status"][i]) for site in data["sites"] for i in range(len(data["classes"])))
     print("site status (verdicts): " + ", ".join(f"{label} {state} {n}" for (label, state), n in sorted(status.items())))
     if args.dry_run:
-        print(f"nothing written (--dry-run); the page would be {viz_cfg['out']}")
+        print(f"nothing written (--dry-run); the page would be {out}" + ("" if overlap else " (no Song & Drumming panel)"))
         return
 
     template = Path(viz_cfg["template"]).read_text(encoding="utf-8")
@@ -838,7 +847,6 @@ def main():
             .replace("/*__D3TILE__*/", Path(viz_cfg["d3_tile"]).read_text(encoding="utf-8"))
             .replace("/*__DEPTS__*/", depts_text)
             .replace("/*__DATA__*/", json.dumps(data, separators=(",", ":"), ensure_ascii=False)))
-    out = Path(viz_cfg["out"])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
     print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB): open it in a browser; keep it on this computer")

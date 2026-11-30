@@ -171,6 +171,8 @@ viz:                                      # build_viz.py: local page of the full
                                           # computed sunsets: median +1 min in recorder time)
   round_coords: null                      # degrees, e.g. 0.1 to blur positions in the page
   out: results/survey/viz/full_gen3.html  # gitignored: holds positions (gen 2's page: full_gen2.html)
+  overlap: true                           # Song & Drumming panel; false (or build_viz.py --no-overlap)
+                                          # writes <out>_no_overlap.html without it
 
 generations:
   dir: generations
