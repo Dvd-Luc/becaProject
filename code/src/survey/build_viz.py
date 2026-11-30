@@ -42,6 +42,16 @@ when its precision is below 0.5 with at least MIN_JUDGED_FLAG (3) verdicts. The 
 shows a "How reliable" panel (precision by bin, train vs heldout; per-site precision;
 what the false detections were) and a raw / corrected switch for the map.
 
+Review list: the page also lists every analysed recording (site, date, drive, path,
+start, duration) and links each detection to its recording (start / end in the file),
+so evenings clicked in the site panel export as a CSV of recordings and detections.
+Each site also carries its Lambert-93 position (from the possibly rounded lat/lon), for
+the "Export & report" panel (CSV, GeoJSON, printable report in French or English, with
+coordinates exact / ~1 km / ~10 km / none). The "Song & Drumming together" panel tests
+co-occurrence on the same evenings (observed vs expected within site x 2-week strata,
+z-test, site bootstrap) and closeness in time (null: the other class's times of another
+evening at the same site), computed in the page from the chosen thresholds.
+
 The page works on phones: filters in a drawer, a sticky section bar, tap tooltips,
 +/- buttons to zoom the charts, a presence table with a fixed name column.
 
@@ -320,6 +330,8 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
         print(f"warning: position outside the département of the name (name kept): {', '.join(sorted(disagree))}")
 
     site_rows, site_index = [], {}
+    from pyproj import Transformer
+    to_l93 = Transformer.from_crs("EPSG:4326", "EPSG:2154", always_xy=True)   # Lambert-93, for French partners
     for site in sorted(dept_site, key=lambda name: (dept_site[name], short_name(name))):
         info = sites_csv.get(site, {})
         dept = dept_site[site]
@@ -330,10 +342,21 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
                           "split": info.get("split", ""), "dept": dept,
                           "dept_name": f"{dept} {dept_names.get(dept, '')}".strip() if dept else "unknown",
                           "lat": rounded(matched[site]["lat"]), "lon": rounded(matched[site]["lon"]),
+                          **dict(zip(("x93", "y93"), (round(v) for v in to_l93.transform(rounded(matched[site]["lon"]),
+                                                                                         rounded(matched[site]["lat"]))), strict=True)),
                           "hours": round(hours[site], 2), "status": statuses})
 
     evenings = [[site_index[site], day, round(duration_h, 3)]
                 for (site, day), duration_h in sorted(evening_hours.items()) if site in site_index]
+    # every analysed recording, for the review list: [site, date, drive, rel_path, start time, duration_s]
+    file_rows, file_index = [], {}
+    for file_id in sorted(done, key=lambda fid: (files[fid]["site"], files[fid]["start"])):
+        row = files[file_id]
+        if row["site"] not in site_index:
+            continue
+        file_index[file_id] = len(file_rows)
+        file_rows.append([site_index[row["site"]], row["start"][:10], row["drive"], row["rel_path"], row["start"][11:],
+                          round(float(row["duration_s"]))])
 
     schedule_start = viz_cfg["schedule_start_min"]
     event_rows, left_out, beyond = [], 0, 0
@@ -351,7 +374,8 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
             if event["max_conf"] >= floors[event["label"]]:
                 minutes_of[event["label"]].append(minutes)
         event_rows.append([site_index[event["site"]], order.index(event["label"]), event["start"][:10],
-                           minutes, round(event["max_conf"], 4)])
+                           minutes, round(event["max_conf"], 4), file_index[event["file_id"]],
+                           round(event["start_s"], 1), round(event["end_s"], 1)])
     if left_out:
         print(f"note: {left_out} events in files left out above: no time from sunset")
     if beyond:
@@ -385,7 +409,7 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
                      "schedule_start_min": schedule_start, "rounded": round_coords,
                      "audit": audit_bins(cfg), "presence_labels": sorted(presence_labels),
                      "example_s": EXAMPLE_S},
-            "classes": order, "sites": site_rows, "evenings": evenings, "events": event_rows,
+            "classes": order, "sites": site_rows, "evenings": evenings, "events": event_rows, "files": file_rows,
             "examples": example_rows, "reliability": rel_rows, "reliability_totals": rel_totals,
             "confusion": confusion}
 
@@ -545,17 +569,18 @@ def base_events(cfg, files, done, labels):
         labels (list[str]): Model classes.
 
     Returns:
-        list[dict]: file_id, site, start, label, event_time (datetime), max_conf.
+        list[dict]: file_id, site, start, label, event_time (datetime), start_s, end_s (in the
+            file), max_conf.
     """
     detection_cfg = cfg["drive_detection"]
     rows = [files[file_id] for file_id in sorted(done)]
     raw_events, _summary = post(rows, Path(detection_cfg["dir"]) / "raw", {**detection_cfg, "min_event_conf": {}},
                                 labels, keys=KEYS)
     events = []
-    for file_id, site, _split, _drive, start, _duration, label, start_s, _end_s, _n, max_conf, _mean in raw_events:
+    for file_id, site, _split, _drive, start, _duration, label, start_s, end_s, _n, max_conf, _mean in raw_events:
         events.append({"file_id": file_id, "site": site, "start": start, "label": label,
                        "event_time": datetime.strptime(start, TIME_FORMAT) + timedelta(seconds=float(start_s)),
-                       "max_conf": float(max_conf)})
+                       "start_s": float(start_s), "end_s": float(end_s), "max_conf": float(max_conf)})
     return events
 
 

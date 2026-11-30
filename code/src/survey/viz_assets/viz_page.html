@@ -104,6 +104,27 @@ details.bydept { font-size: 12px; color: var(--ink-2); margin-bottom: 6px; }
 details.bydept summary, details.about summary { cursor: pointer; color: var(--ink-2); }
 details.bydept div { display: grid; gap: 2px; margin-top: 4px; font-variant-numeric: tabular-nums; }
 details.about { margin: 6px 0 30px; font-size: 12px; }
+.xform { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; margin: 8px 0; font-size: 13px; }
+.xform fieldset { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px 8px; margin: 0; min-width: 0; }
+.xform legend { font-size: 12px; color: var(--ink-2); padding: 0 4px; }
+.xform label { display: inline-flex; align-items: center; gap: 5px; margin: 2px 10px 2px 0; }
+.xform input[type=number], .xform input[type=date] { font: inherit; font-size: 13px; padding: 3px 5px; border: 1px solid var(--line); border-radius: 4px;
+                                                     background: var(--surface); color: var(--ink); max-width: 100%; }
+.xform input[type=number] { width: 6em; }
+.xwarn { font-size: 12px; color: #b3261e; margin: 4px 0; min-height: 1em; }
+.xactions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0 8px; font-size: 13px; }
+.xactions button { font: inherit; font-size: 13px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 5px; padding: 5px 12px; cursor: pointer; }
+.xtable { border-collapse: separate; border-spacing: 0; font-size: 12px; font-variant-numeric: tabular-nums; }
+.xtable th, .xtable td { padding: 3px 8px; white-space: nowrap; border-bottom: 1px solid var(--line); text-align: right; }
+.xtable th { position: sticky; top: 0; background: var(--surface); color: var(--ink); z-index: 2; }
+.xtable th:first-child, .xtable td:first-child { position: sticky; left: 0; background: var(--surface); text-align: left; z-index: 1; }
+.xtable thead th:first-child { z-index: 3; }
+.review { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 6px; font-size: 12px; color: var(--ink-2); }
+.review .head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.review .chips2 { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.review .chip { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 1px 4px 1px 9px;
+                background: var(--surface); color: var(--ink); }
+.review .chip button { border: 0; background: transparent; color: var(--ink-3); cursor: pointer; font-size: 13px; padding: 0 4px; }
 .rel-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 18px; align-items: start; }
 @media (max-width: 900px) { .rel-grid { grid-template-columns: minmax(0, 1fr); } }
 .ctable { border-collapse: collapse; font-size: 12px; margin-top: 10px; font-variant-numeric: tabular-nums; }
@@ -203,7 +224,7 @@ body { overflow-x: hidden; }
 <nav class="bar" aria-label="Sections"><div class="wrap">
   <div class="chips">
     <a href="#p-map">Map</a><a href="#p-site">Site</a><a href="#p-presence">Presence</a>
-    <a href="#p-rel">Reliability</a><a href="#p-overview">Season</a><a href="#p-night">Sunset</a><a href="#p-heat">Weekly</a>
+    <a href="#p-rel">Reliability</a><a href="#p-overlap">Overlap</a><a href="#p-overview">Season</a><a href="#p-night">Sunset</a><a href="#p-heat">Weekly</a><a href="#p-export">Export</a>
   </div>
   <button type="button" id="filters-btn" aria-controls="controls" aria-expanded="false">Filters</button>
 </div></nav>
@@ -246,6 +267,7 @@ body { overflow-x: hidden; }
       <dl class="site-card" id="site-card"></dl>
       <div class="examples" id="examples"></div>
       <div id="season"></div>
+      <div class="review" id="review-box"></div>
     </section>
 
     <section class="panel" id="p-presence">
@@ -277,6 +299,22 @@ body { overflow-x: hidden; }
       <div class="scroll" id="rel-confusion"></div>
     </section>
 
+    <section class="panel wide" id="p-overlap">
+      <div class="panel-head"><div class="title"><h2 id="overlap-title">Song &amp; Drumming together</h2><button type="button" class="info-btn" aria-controls="overlap-info" aria-expanded="false" aria-label="About this panel">i</button></div>
+        <div class="tools" data-panel="overlap"></div></div>
+      <p class="sub" id="overlap-info" hidden><b>Same evenings?</b> For each pair of classes: how many site-evenings had both, versus how many
+        are expected if the two were independent. Expected numbers are computed within each site and 2-week period, so "a busy site" or
+        "the peak of the season" alone does not create an overlap. Ratio &gt; 1 = they occur together more than by chance; the p-value tests
+        ratio = 1; the interval comes from resampling sites. The last line asks whether Song goes with Drumming more than Call does.
+        <b>Close in time?</b> On evenings with both, the gap from each Song (or Call) detection to the nearest Drumming; compared with the
+        gaps obtained when the Song (or Call) times are taken from another evening at the same site (1,000 times): each class keeps
+        its usual time of night, so only a real within-evening coupling makes the observed gaps shorter. Caveats: false detections blur any link (try a 0.7
+        threshold); one bird or two cannot be told apart. Follows the thresholds and the département filter.</p>
+      <div id="overlap-evenings"></div>
+      <div class="legend" id="overlap-legend"></div>
+      <div class="rel-grid" id="overlap-timing"></div>
+    </section>
+
     <section class="panel wide" id="p-overview">
       <div class="panel-head"><div class="title"><h2 id="overview-title">Season overview</h2><button type="button" class="info-btn" aria-controls="overview-info" aria-expanded="false" aria-label="About this panel">i</button></div>
         <div class="tools" data-panel="overview"><div class="seg" id="overview-mode"></div></div></div>
@@ -299,6 +337,18 @@ body { overflow-x: hidden; }
       <div class="legend" id="heat-legend"></div>
     </section>
   </div>
+  <section class="panel wide" id="p-export" style="margin-bottom:14px">
+    <div class="panel-head"><div class="title"><h2>Export &amp; report</h2><button type="button" class="info-btn" aria-controls="export-info" aria-expanded="false" aria-label="About this panel">i</button></div></div>
+    <p class="sub" id="export-info" hidden>Choose the sites to export with the criteria below; the table updates. Counts use the thresholds
+      chosen in the filters and the period below. "Likely true" = detections × the precision measured in the audit at that site (see How
+      reliable). <b>CSV</b> is for spreadsheets, <b>GeoJSON</b> for GIS software (QGIS…), <b>Report</b> opens a printable summary for
+      partners (print it or save it as PDF from the browser). Coordinates are given in WGS84 (lat/lon) and Lambert-93; choose how precise
+      they are before sharing.</p>
+    <div class="xform" id="export-form"></div>
+    <div class="xwarn" id="export-warn"></div>
+    <div class="xactions" id="export-actions"></div>
+    <div class="ptable-wrap" id="export-table"></div>
+  </section>
   <details class="about"><summary>About these data</summary><p class="note" id="footnote"></p></details>
 </div>
 <div id="tooltip" hidden></div>
@@ -334,7 +384,10 @@ const DEPTS = /*__DEPTS__*/;
 
   // ---------------------------------------------------------------- data
   const evenings = DATA.evenings.map(r => ({site: r[0], date: r[1], hours: r[2]}));
-  const events = DATA.events.map(r => ({site: r[0], cls: r[1], date: r[2], min: r[3], conf: r[4]}));
+  const events = DATA.events.map(r => ({site: r[0], cls: r[1], date: r[2], min: r[3], conf: r[4], file: r[5], s0: r[6], s1: r[7]}));
+  const files = (DATA.files || []).map((r, k) => ({k, site: r[0], date: r[1], drive: r[2], path: r[3], time: r[4], dur: r[5]}));
+  const filesByEvening = d3.group(files, f => `${f.site}|${f.date}`);
+  const eventsByFile = d3.group(events, e => e.file);
   const examples = new Map(DATA.examples.map(r => [`${r[0]}|${r[1]}`,
     {site: r[0], cls: r[1], verified: r[2], gen: r[3], date: r[4], time: r[5], score: r[6], audio: r[7]}]));
   const eveningsBySite = d3.group(evenings, d => d.site);
@@ -464,7 +517,7 @@ const DEPTS = /*__DEPTS__*/;
   }
   function thresholdsChanged() { recompute(); renderThresholds(); renderKpis(); renderAll(); }
   segmented(document.getElementById("depts"), ["All"].concat(depts).map(r => ({label: r, value: r})),
-    () => state.dept, v => { state.dept = v; zoomToDept(); renderPresence(); renderNight(); renderReliability(); renderOverview(); renderHeat(); });
+    () => state.dept, v => { state.dept = v; zoomToDept(); renderPresence(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); renderHeat(); renderExport(); });
   const siteSelect = document.getElementById("site");
   const none = document.createElement("option"); none.value = ""; none.textContent = "— tap a bubble or pick —"; siteSelect.append(none);
   siteOrder.forEach(i => { const o = document.createElement("option"); o.value = i; o.textContent = `${SITES[i].short} (${SITES[i].dept_name})`; siteSelect.append(o); });
@@ -772,6 +825,67 @@ const DEPTS = /*__DEPTS__*/;
       row.append(btn, what, spec); box.append(row);
     });
   }
+  // ---------------------------------------------------------------- review list (site x evening, kept in this browser)
+  const REVIEW_KEY = "snipe-review-list";
+  const siteByName = new Map(SITES.map((s, k) => [s.site, k]));
+  let review = [];
+  try { review = JSON.parse(localStorage.getItem(REVIEW_KEY) || "[]").filter(([name]) => siteByName.has(name)); } catch (err) { review = []; }
+  const saveReview = () => { try { localStorage.setItem(REVIEW_KEY, JSON.stringify(review)); } catch (err) { /* private mode: list lives for this visit only */ } };
+  const inReview = (site, date) => review.some(([name, d]) => name === SITES[site].site && d === date);
+  function toggleReview(site, date) {
+    const name = SITES[site].site, k = review.findIndex(([n, d]) => n === name && d === date);
+    if (k >= 0) review.splice(k, 1); else review.push([name, date]);
+    review.sort((a, b) => d3.ascending(a[0], b[0]) || d3.ascending(a[1], b[1]));
+    saveReview(); renderReview(); renderSite();
+  }
+  const clock = (time, seconds) => { const [h, m, s] = time.split(":").map(Number), tot = h * 3600 + m * 60 + s + Math.round(seconds);
+    return [Math.floor(tot / 3600) % 24, Math.floor(tot / 60) % 60, tot % 60].map(v => String(v).padStart(2, "0")).join(":"); };
+  function reviewRows() {
+    const rows = [];
+    review.forEach(([name, date]) => {
+      const site = siteByName.get(name);
+      (filesByEvening.get(`${site}|${date}`) || []).forEach(f => {
+        const evs = (eventsByFile.get(f.k) || []).slice().sort((a, b) => a.s0 - b.s0);
+        const base = [name, date, f.drive, f.path, f.time, f.dur];
+        if (!evs.length) rows.push(base.concat(["", "", "", "", "", ""]));
+        evs.forEach(e => rows.push(base.concat([CLASSES[e.cls], e.s0, e.s1, clock(f.time, e.s0), e.conf,
+                                               e.conf >= state.thr[CLASSES[e.cls]] - 1e-9 ? "yes" : "no"])));
+      });
+    });
+    return rows;
+  }
+  function renderReview() {
+    const box = document.getElementById("review-box"); box.replaceChildren();
+    const head = document.createElement("div"); head.className = "head";
+    const title = document.createElement("strong"); title.style.color = "var(--ink)";
+    title.textContent = review.length ? `Review list · ${plural(review.length, "evening")}` : "Review list";
+    head.append(title);
+    if (review.length) {
+      const tools = document.createElement("span"); tools.className = "tools";
+      const exp = document.createElement("button"); exp.type = "button"; exp.textContent = "Export list (CSV)";
+      exp.addEventListener("click", () => download("snipe_review_list.csv", new Blob([`# thresholds: ${thrNote()}; detections >= ${meta.base}, "kept" = at the thresholds\n` +
+        csvText(["site", "date", "drive", "file", "file_start", "duration_s", "class", "start_s", "end_s", "clock_time", "score", "kept"], reviewRows())], {type: "text/csv"})));
+      const clear = document.createElement("button"); clear.type = "button"; clear.textContent = "Clear";
+      clear.addEventListener("click", () => { review = []; saveReview(); renderReview(); renderSite(); });
+      tools.append(exp, clear); head.append(tools);
+    }
+    box.append(head);
+    if (!review.length) {
+      const hint = document.createElement("div"); hint.textContent = "Click or tap an evening in the chart above to add its recordings to a list you can export and review later.";
+      box.append(hint); return;
+    }
+    const chips = document.createElement("div"); chips.className = "chips2";
+    review.forEach(([name, date]) => {
+      const site = siteByName.get(name), chip = document.createElement("span"); chip.className = "chip";
+      const nFiles = (filesByEvening.get(`${site}|${date}`) || []).length;
+      chip.append(document.createTextNode(`${SITES[site].short} · ${date} (${plural(nFiles, "file")})`));
+      const x = document.createElement("button"); x.type = "button"; x.textContent = "✕"; x.setAttribute("aria-label", "remove from the review list");
+      x.addEventListener("click", () => toggleReview(site, date));
+      chip.append(x); chips.append(chip);
+    });
+    box.append(chips);
+  }
+
   function renderSite() {
     const card = document.getElementById("site-card"); card.replaceChildren();
     const el = document.getElementById("season"); el.replaceChildren();
@@ -805,6 +919,12 @@ const DEPTS = /*__DEPTS__*/;
     const vals = Array.from(recs.values());
     const yMax = d3.max(CLASSES.map((_, j) => d3.max(vals, d => d.hours ? evCount(i, d.date, j) / d.hours : 0))) || 1;
     const gaps = [], bars = [];
+    // a full-height hit area per recorded evening: click / tap adds it to the review list
+    const hits = hover(svg.append("g").attr("clip-path", "url(#season-clip)").selectAll("rect").data(vals).join("rect")
+      .attr("y", M.t).attr("height", rowH * CLASSES.length).attr("fill", "transparent").style("cursor", "pointer")
+      .on("click", (e, d) => toggleReview(i, d.date)),
+      d => [{label: `${d.date} · ${d3.format(".1f")(d.hours)} h recorded`}].concat(CLASSES.map((c, j) => ({color: classColor(j), value: evCount(i, d.date, j), label: c})))
+        .concat([{label: inReview(i, d.date) ? "in the review list (click to remove)" : "click to add to the review list"}]));
     CLASSES.forEach((c, j) => {
       const top = M.t + j * rowH, y = d3.scaleLinear().domain([0, yMax]).range([top + rowH - 10, top + 8]);
       const g = svg.append("g"), plot = g.append("g").attr("clip-path", "url(#season-clip)");
@@ -817,12 +937,19 @@ const DEPTS = /*__DEPTS__*/;
       bars.push(hover(plot.selectAll("rect.bar").data(vals.filter(d => evCount(i, d.date, j) > 0)).join("rect").attr("class", "bar")
         .attr("y", d => y(evCount(i, d.date, j) / d.hours)).attr("height", d => y(0) - y(evCount(i, d.date, j) / d.hours)).attr("fill", classColor(j)),
         d => [{label: d.date}, {color: classColor(j), value: f2(evCount(i, d.date, j) / d.hours), label: `${c} events / h`},
-              {value: evCount(i, d.date, j), label: "events"}, {value: d3.format(".1f")(d.hours), label: "hours recorded"}]));
+              {value: evCount(i, d.date, j), label: "events"}, {value: d3.format(".1f")(d.hours), label: "hours recorded"},
+              {label: inReview(i, d.date) ? "in the review list (click to remove)" : "click to add to the review list"}])
+        .on("click.review", (e, d) => toggleReview(i, d.date)));
       scaleLabel.raise();
     });
+    const picked = svg.append("g").attr("clip-path", "url(#season-clip)").style("pointer-events", "none").selectAll("rect")
+      .data(vals.filter(d => inReview(i, d.date))).join("rect").attr("y", M.t + 2).attr("height", rowH * CLASSES.length - 4)
+      .attr("rx", 2).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 1.5);
     const axis = svg.append("g").attr("transform", `translate(0,${H - M.b + 2})`);
     const place = (t) => {
       const xz = t.rescaleX(x), dayW = Math.max(1, xz(d3.utcDay.offset(dateExtent[0], 1)) - xz(dateExtent[0]));
+      hits.attr("x", d => xz(parseDay(d.date))).attr("width", dayW);
+      picked.attr("x", d => xz(parseDay(d.date)) - 1).attr("width", dayW + 2);
       gaps.forEach(sel => sel.attr("x", d => xz(d)).attr("width", dayW));
       bars.forEach(sel => sel.attr("x", d => xz(parseDay(d.date)) + 0.5).attr("width", Math.max(1, dayW - 1)).attr("rx", Math.min(2, dayW / 3)));
       axis.call(d3.axisBottom(xz).ticks(Math.max(2, Math.floor((W - M.l - M.r) / 80))).tickFormat(fmtShort).tickSizeOuter(0))
@@ -1197,6 +1324,314 @@ const DEPTS = /*__DEPTS__*/;
     }
   }
 
+  // ---------------------------------------------------------------- Song & Drumming overlap
+  function prng(seed) {                          // mulberry32: seeded, so the intervals do not change between redraws
+    let a = seed >>> 0;
+    return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let x = Math.imul(a ^ a >>> 15, 1 | a); x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x; return ((x ^ x >>> 14) >>> 0) / 4294967296; };
+  }
+  function normalP(z) {                          // two-sided p of a standard normal z (Abramowitz-Stegun erf)
+    const x = Math.abs(z) / Math.SQRT2, tt = 1 / (1 + 0.3275911 * x);
+    const erf = 1 - (((((1.061405429 * tt - 1.453152027) * tt) + 1.421413741) * tt - 0.284496736) * tt + 0.254829592) * tt * Math.exp(-x * x);
+    return Math.max(0, 1 - erf);
+  }
+  const fP = (p) => p < 0.001 ? "p < 0.001" : `p = ${d3.format(".3f")(p)}`;
+  function overlapModel() {
+    const D = CLASSES.indexOf("Drumming"), S = CLASSES.indexOf("Song"), C = CLASSES.indexOf("Call");
+    const pairs = [[D, S], [D, C], [S, C]].filter(([a, b]) => a >= 0 && b >= 0);
+    // per site x 2-week stratum: evenings, and evenings with each class / both
+    const has = new Map();                        // "site|date" -> [bool per class]
+    kept.forEach(e => { if (!inScope(e.site)) return; const k = `${e.site}|${e.date}`; if (!has.has(k)) has.set(k, CLASSES.map(() => false)); has.get(k)[e.cls] = true; });
+    const strata = new Map();                     // "site|block" -> {site, n, cnt: {cls: n}, both: {"a|b": n}}
+    evenings.forEach(d => {
+      if (!inScope(d.site)) return;
+      const block = Math.floor((parseDay(d.date) - dateExtent[0]) / (14 * 864e5)), key = `${d.site}|${block}`;
+      if (!strata.has(key)) strata.set(key, {site: d.site, n: 0, cnt: CLASSES.map(() => 0), both: {}});
+      const s = strata.get(key), f = has.get(`${d.site}|${d.date}`) || CLASSES.map(() => false);
+      s.n++; f.forEach((v, j) => { if (v) s.cnt[j]++; });
+      pairs.forEach(([a, b]) => { if (f[a] && f[b]) s.both[`${a}|${b}`] = (s.both[`${a}|${b}`] || 0) + 1; });
+    });
+    const bySite = d3.group(Array.from(strata.values()), s => s.site), siteList = Array.from(bySite.keys());
+    const sums = (list, a, b) => { let O = 0, E = 0, V = 0;
+      list.forEach(s => { const n = s.n, x = s.cnt[a], y = s.cnt[b]; O += s.both[`${a}|${b}`] || 0;
+        if (n > 0) E += x * y / n; if (n > 1) V += x * y * (n - x) * (n - y) / (n * n * (n - 1)); });
+      return {O, E, V}; };
+    const all = Array.from(strata.values());
+    const rand = prng(20261127), B = 1000, boot = pairs.map(() => []);
+    for (let r = 0; r < B; r++) {
+      const sample = []; for (let k = 0; k < siteList.length; k++) sample.push(...bySite.get(siteList[Math.floor(rand() * siteList.length)]));
+      pairs.forEach(([a, b], q) => { const s = sums(sample, a, b); boot[q].push(s.E > 0 ? s.O / s.E : NaN); });
+    }
+    const stats = pairs.map(([a, b], q) => {
+      const s = sums(all, a, b), z = s.V > 0 ? (s.O - s.E) / Math.sqrt(s.V) : 0, ok = boot[q].filter(Number.isFinite).sort(d3.ascending);
+      return {a, b, ...s, z, p: s.V > 0 ? normalP(z) : NaN, ratio: s.E > 0 ? s.O / s.E : NaN,
+              low: d3.quantileSorted(ok, 0.025), high: d3.quantileSorted(ok, 0.975), nullLow: Math.max(0, s.E - 1.96 * Math.sqrt(s.V)), nullHigh: s.E + 1.96 * Math.sqrt(s.V)};
+    });
+    // Drumming-Song versus Drumming-Call: paired difference of ratios
+    let diff = null;
+    if (stats.length >= 2) {
+      const d = boot[0].map((v, k) => v - boot[1][k]).filter(Number.isFinite).sort(d3.ascending);
+      diff = {value: stats[0].ratio - stats[1].ratio, low: d3.quantileSorted(d, 0.025), high: d3.quantileSorted(d, 0.975)};
+    }
+    // timing: gap from each Song / Call detection to the nearest Drumming, on evenings with both.
+    // Null: the same evening's Drumming with the Song (or Call) times of ANOTHER evening at the same site,
+    // so each class keeps its usual time of night and only the within-evening coupling is broken.
+    const timing = [S, C].filter(b => b >= 0 && D >= 0).map(b => {
+      const byEve = new Map();
+      kept.forEach(e => { if (!inScope(e.site) || e.min === null || (e.cls !== D && e.cls !== b)) return;
+        const k = `${e.site}|${e.date}`; if (!byEve.has(k)) byEve.set(k, {key: k, site: e.site, d: [], b: []}); byEve.get(k)[e.cls === D ? "d" : "b"].push(e.min); });
+      const eves = Array.from(byEve.values()).filter(v => v.d.length && v.b.length);
+      const donorsAll = Array.from(byEve.values()).filter(v => v.b.length), donorsBySite = d3.group(donorsAll, v => v.site);
+      const gaps = (lists) => { const out = []; eves.forEach((v, k) => lists[k].forEach(m => out.push(d3.min(v.d, x => Math.abs(x - m))))); return out; };
+      const share = (values) => { const h = new Array(12).fill(0); values.forEach(x => { h[Math.min(11, Math.floor(x / 5))] += 1 / values.length; }); return h; };
+      const obs = gaps(eves.map(v => v.b)), nullMedians = [], nullHist = new Array(12).fill(0), r2 = prng(7 + b), REPS = 1000;
+      const pick = (v) => { let pool = (donorsBySite.get(v.site) || []).filter(x => x.key !== v.key);
+        if (!pool.length) pool = donorsAll.filter(x => x.key !== v.key);
+        return pool.length ? pool[Math.floor(r2() * pool.length)].b : v.b; };
+      for (let r = 0; r < REPS && eves.length; r++) {
+        const g = gaps(eves.map(pick)); nullMedians.push(d3.median(g));
+        share(g).forEach((v, k) => { nullHist[k] += v / REPS; });
+      }
+      nullMedians.sort(d3.ascending);
+      const med = d3.median(obs);
+      return {b, n: obs.length, evenings: eves.length, obs, obsHist: obs.length ? share(obs) : new Array(12).fill(0), median: med,
+              nullMedian: d3.median(nullMedians), nullLow: d3.quantileSorted(nullMedians, 0.025), nullHigh: d3.quantileSorted(nullMedians, 0.975),
+              p: obs.length ? (nullMedians.filter(x => x <= med).length + 1) / (nullMedians.length + 1) : NaN, nullHist};
+    });
+    return {stats, diff, timing, nEvenings: d3.sum(all, s => s.n)};
+  }
+  function renderOverlap() {
+    const evEl = document.getElementById("overlap-evenings"), tmEl = document.getElementById("overlap-timing");
+    evEl.replaceChildren(); tmEl.replaceChildren();
+    const {stats, diff, timing, nEvenings} = overlapModel();
+    const scopeName = state.dept === "All" ? "all sites" : state.dept;
+    document.getElementById("overlap-title").textContent = `Song & Drumming together · ${scopeName}`;
+    if (!stats.length) return;
+    const small = narrow(), W = widthOf("overlap-evenings", 900), rowH = small ? 64 : 40, M = {l: small ? 8 : 150, r: small ? 8 : 230, t: 24};
+    const H = M.t + stats.length * rowH + (diff ? 34 : 10);
+    const svg = d3.select(evEl).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H).attr("role", "img")
+      .attr("aria-label", "Evenings with both classes, observed versus expected");
+    svg.append("rect").attr("width", W).attr("height", H).attr("fill", "var(--surface)");
+    svg.append("text").attr("x", small ? 4 : M.l).attr("y", 13).attr("font-size", 12).attr("font-weight", 600).style("fill", "var(--ink)")
+      .text(`Same evenings? (${fInt(nEvenings)} site-evenings with recording)`);
+    const x = d3.scaleLinear().domain([0, d3.max(stats, s => Math.max(s.O, s.nullHigh)) || 1]).nice().range([M.l, W - M.r]);
+    stats.forEach((s, k) => {
+      const top = M.t + k * rowH, yy = small ? top + 22 : top + 8, g = svg.append("g");
+      const name = `${CLASSES[s.a]} + ${CLASSES[s.b]}`;
+      const text = `×${d3.format(".2f")(s.ratio)} [${d3.format(".2f")(s.low)}–${d3.format(".2f")(s.high)}] · ${fP(s.p)}`;
+      if (small) { g.append("text").attr("x", 4).attr("y", top + 12).attr("font-size", 11).attr("font-weight", 600).style("fill", "var(--ink)").text(name);
+                   g.append("text").attr("x", W - 4).attr("y", top + 12).attr("text-anchor", "end").attr("font-size", 10.5).text(text); }
+      else { g.append("text").attr("x", M.l - 8).attr("y", yy + 12).attr("text-anchor", "end").attr("font-size", 11.5).attr("font-weight", 600).style("fill", "var(--ink)").text(name);
+             g.append("text").attr("x", W - M.r + 10).attr("y", yy + 12).attr("font-size", 11).text(text); }
+      g.append("rect").attr("x", M.l).attr("y", yy).attr("width", Math.max(0, x(s.O) - M.l)).attr("height", 10).attr("rx", 2).attr("fill", classColor(s.b));
+      g.append("rect").attr("x", M.l).attr("y", yy + 13).attr("width", Math.max(0, x(s.E) - M.l)).attr("height", 10).attr("rx", 2).attr("fill", "var(--effort)");
+      g.append("line").attr("x1", x(s.nullLow)).attr("x2", x(s.nullHigh)).attr("y1", yy + 18).attr("y2", yy + 18).attr("stroke", "var(--ink-2)").attr("stroke-width", 1.5);
+      hover(g, () => [{label: name}, {color: classColor(s.b), value: fInt(s.O), label: "site-evenings with both (observed)"},
+                      {value: d3.format(",.1f")(s.E), label: `expected if independent [${d3.format(",.1f")(s.nullLow)}–${d3.format(",.1f")(s.nullHigh)}]`},
+                      {value: `×${d3.format(".2f")(s.ratio)}`, label: `observed / expected [${d3.format(".2f")(s.low)}–${d3.format(".2f")(s.high)}] · ${fP(s.p)}`}]);
+    });
+    if (diff) svg.append("text").attr("x", small ? 4 : M.l).attr("y", H - 10).attr("font-size", 11).style("fill", "var(--ink)")
+      .text(`Drumming+Song versus Drumming+Call: ratio difference ${d3.format("+.2f")(diff.value)} [${d3.format("+.2f")(diff.low)}, ${d3.format("+.2f")(diff.high)}]` +
+            (diff.low > 0 ? " · Song goes with Drumming more than Call does" : diff.high < 0 ? " · Song goes with Drumming less than Call does" : " · no clear difference"));
+    const leg = document.getElementById("overlap-legend"); leg.replaceChildren();
+    [["var(--c1)", "observed (bar in the colour of the second class)"], ["var(--effort)", "expected if independent, within site and 2-week period"]].forEach(([c, tx]) => {
+      const it = document.createElement("span"); it.className = "item"; const sw = document.createElement("span"); sw.className = "swatch"; sw.style.background = c;
+      it.append(sw, document.createTextNode(tx)); leg.append(it); });
+    const it = document.createElement("span"); it.className = "item"; it.textContent = "— 95 % range expected by chance · ×ratio [95 % interval, sites resampled]"; leg.append(it);
+    // timing histograms
+    timing.forEach(tm => {
+      const box = document.createElement("div"); tmEl.append(box);
+      const W2 = Math.max(300, Math.round(box.clientWidth || 440)), H2 = 190, M2 = {l: 34, r: 10, t: 40, b: 30};
+      const s2 = d3.select(box).append("svg").attr("viewBox", `0 0 ${W2} ${H2}`).attr("width", W2).attr("height", H2).attr("role", "img");
+      s2.append("rect").attr("width", W2).attr("height", H2).attr("fill", "var(--surface)");
+      s2.append("text").attr("x", 4).attr("y", 13).attr("font-size", 12).attr("font-weight", 600).style("fill", "var(--ink)")
+        .text(`Close in time? ${CLASSES[tm.b]} → nearest Drumming`);
+      s2.append("text").attr("x", 4).attr("y", 29).attr("font-size", 10.5)
+        .text(tm.n ? `median ${d3.format(".1f")(tm.median)} min vs ${d3.format(".1f")(tm.nullMedian)} [${d3.format(".1f")(tm.nullLow)}–${d3.format(".1f")(tm.nullHigh)}] with another evening's times · ${fP(tm.p)} · ${tm.evenings} evenings`
+                    : "no evening with both at these thresholds");
+      if (!tm.n) return;
+      const hist = tm.obsHist;
+      const xb = d3.scaleLinear().domain([0, 60]).range([M2.l, W2 - M2.r]), yb = d3.scaleLinear().domain([0, d3.max(hist.concat(tm.nullHist)) || 1]).nice().range([H2 - M2.b, M2.t]);
+      hover(s2.append("g").selectAll("rect").data(hist).join("rect").attr("x", (v, k) => xb(k * 5) + 1).attr("width", xb(5) - xb(0) - 2)
+        .attr("y", v => yb(v)).attr("height", v => yb(0) - yb(v)).attr("rx", 1.5).attr("fill", classColor(tm.b)),
+        (v) => { const k = hist.indexOf(v); return [{label: `${k * 5}–${k * 5 + 5} min${k === 11 ? " or more" : ""}`}, {color: classColor(tm.b), value: d3.format(".0%")(v), label: "observed"},
+                                                    {value: d3.format(".0%")(tm.nullHist[k]), label: "with another evening's times"}]; });
+      s2.append("path").datum(tm.nullHist).attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 1.5).attr("stroke-dasharray", "4 3")
+        .attr("d", d3.line().x((v, k) => xb(k * 5 + 2.5)).y(v => yb(v)).curve(d3.curveMonotoneX));
+      s2.append("g").attr("transform", `translate(0,${H2 - M2.b})`).call(d3.axisBottom(xb).tickValues([0, 10, 20, 30, 40, 50, 60]).tickFormat(v => v === 60 ? "60+" : v).tickSizeOuter(0))
+        .call(g => g.selectAll("line,path").attr("stroke", "var(--line)")).call(g => g.selectAll("text").attr("font-size", 10));
+      s2.append("g").attr("transform", `translate(${M2.l},0)`).call(d3.axisLeft(yb).ticks(4).tickFormat(d3.format(".0%")).tickSizeOuter(0))
+        .call(g => g.selectAll("line,path").attr("stroke", "var(--line)")).call(g => g.selectAll("text").attr("font-size", 10));
+      s2.append("text").attr("x", W2 - M2.r).attr("y", H2 - 2).attr("text-anchor", "end").attr("font-size", 10).text("minutes · bars observed, dashed: another evening's times");
+    });
+    evEl._stats = {stats, diff, timing};
+  }
+
+  // ---------------------------------------------------------------- export & report
+  const X = {classes: new Set(CLASSES), depts: new Set(depts), from: fmtDay(dateExtent[0]), to: fmtDay(dateExtent[1]),
+             presence: "any", minN: 1, minRate: 0, precision: "exact", lang: "fr"};
+  const PREC = {exact: {deg: 5, m: 1}, km1: {deg: 2, m: 1000}, km10: {deg: 1, m: 10000}, none: null};
+  function exportRows() {
+    const inPeriod = (date) => date >= X.from && date <= X.to;
+    const hours = new Map(), recFirst = new Map(), recLast = new Map();
+    evenings.forEach(d => { if (!inPeriod(d.date)) return; hours.set(d.site, (hours.get(d.site) || 0) + d.hours);
+      if (!recFirst.has(d.site) || d.date < recFirst.get(d.site)) recFirst.set(d.site, d.date);
+      if (!recLast.has(d.site) || d.date > recLast.get(d.site)) recLast.set(d.site, d.date); });
+    const stats = new Map();                        // "site|cls" -> {n, first, last}
+    kept.forEach(e => { if (!inPeriod(e.date)) return; const k = `${e.site}|${e.cls}`, s = stats.get(k) || {n: 0, first: e.date, last: e.date};
+      s.n++; if (e.date < s.first) s.first = e.date; if (e.date > s.last) s.last = e.date; stats.set(k, s); });
+    const classes = CLASSES.map((c, j) => j).filter(j => X.classes.has(CLASSES[j]));
+    const rows = [];
+    siteOrder.forEach(i => {
+      if (!X.depts.has(SITES[i].dept_name) || !hours.get(i)) return;
+      const per = classes.map(j => { const s = stats.get(`${i}|${j}`) || {n: 0, first: "", last: ""}, r = relOf(i, j);
+        const likely = r && r.raw ? s.n * r.corr / r.raw : s.n;
+        return {j, n: s.n, likely, first: s.first, last: s.last, status: status(i, j), mostlyFalse: mostlyFalse(i, j)}; });
+      const ok = per.some(c => c.n >= Math.max(1, X.minN) && c.likely / hours.get(i) >= X.minRate &&
+        (X.presence === "any" || (X.presence === "confirmed" && c.status === "present") || (X.presence === "notfalse" && !c.mostlyFalse)));
+      if (ok) rows.push({i, hours: hours.get(i), recFirst: recFirst.get(i), recLast: recLast.get(i), per});
+    });
+    return {rows, classes};
+  }
+  function coords(i) {
+    const pr = PREC[X.precision], s = SITES[i];
+    if (!pr) return {lat: "", lon: "", x: "", y: ""};
+    const rm = (v) => Math.round(v / pr.m) * pr.m;
+    return {lat: +s.lat.toFixed(pr.deg), lon: +s.lon.toFixed(pr.deg), x: rm(s.x93), y: rm(s.y93)};
+  }
+  const splitName = (short) => { const [commune, recorder] = short.split(" · "); return {commune, recorder: recorder || ""}; };
+  const T = {
+    fr: {title: "Suivi acoustique de la Bécassine des marais (Gallinago gallinago)", subtitle: "Synthèse des détections automatiques",
+         conf: "Document confidentiel : il contient les positions exactes de sites de reproduction d'une espèce sensible. Ne pas diffuser au-delà des destinataires.",
+         confBlur: (p) => `Positions arrondies (${p}).`, criteria: "Critères de sélection", method: "Méthode", key: "Chiffres clés", byDept: "Par département",
+         sites: "Sites retenus", period: "Période", depts: "Départements", classes: "Comportements", thresholds: "Seuils de détection",
+         presence: {any: "au moins une détection", confirmed: "présence confirmée par écoute", notfalse: "hors sites où les détections sont surtout fausses"},
+         presenceLabel: "Règle de présence", minN: "Détections minimum", minRate: "Détections probablement vraies minimum par heure",
+         classNames: {Drumming: "Tambourinage", Song: "Chant", Call: "Cri"},
+         methodText: (m) => [`Enregistreurs automatiques programmés du coucher du soleil à 2 h après, ${fInt(Math.round(meta.hours))} h d'enregistrement sur ${SITES.length} sites.`,
+           `Détection automatique par un classifieur BirdNET entraîné pour l'espèce (génération ${meta.gen}), seuils de score : ${m}.`,
+           "Fiabilité mesurée par écoute à l'aveugle d'échantillons tirés au hasard (sites non utilisés pour l'entraînement) :",
+           "« Probablement vraies » = détections × la précision mesurée à ce site et à ce score.",
+           "Une absence de détection n'est pas une preuve d'absence ; tambourinage et chant sont des comportements de parade associés aux sites de reproduction."],
+         cols: ["Site", "Commune", "Enreg.", "Dépt", "Lat", "Lon", "X L93", "Y L93", "Enregistré du", "au", "Heures"],
+         per: (c) => [`${c} détections`, `${c} prob. vraies`, `${c} première`, `${c} dernière`, `${c} statut`],
+         status: {"present": "confirmée", "not confirmed": "non confirmée", "not judged": "non vérifiée", "not checked": "non vérifiée", "none": "aucune"},
+         keyRows: (c, a) => `${c} : ${a.sites} sites avec détections (dont ${a.confirmed} confirmés), ${fInt(a.n)} détections, ≈ ${fInt(Math.round(a.likely))} probablement vraies`,
+         deptRow: (d, n, conf) => `${d} : ${n} sites${conf}`, generated: "Généré le", print: "Imprimer / PDF", precisionText: (c, p) => `${c} : ${p}`},
+    en: {title: "Acoustic monitoring of the Common Snipe (Gallinago gallinago)", subtitle: "Summary of automatic detections",
+         conf: "Confidential: this document holds the exact positions of breeding sites of a sensitive species. Do not share beyond its recipients.",
+         confBlur: (p) => `Positions rounded (${p}).`, criteria: "Selection criteria", method: "Method", key: "Key figures", byDept: "By département",
+         sites: "Sites selected", period: "Period", depts: "Départements", classes: "Behaviours", thresholds: "Detection thresholds",
+         presence: {any: "at least one detection", confirmed: "presence confirmed by listening", notfalse: "excluding sites where detections are mostly false"},
+         presenceLabel: "Presence rule", minN: "Minimum detections", minRate: "Minimum likely-true detections per hour",
+         classNames: {Drumming: "Drumming", Song: "Song", Call: "Call"},
+         methodText: (m) => [`Automatic recorders running from sunset to 2 h after, ${fInt(Math.round(meta.hours))} h recorded at ${SITES.length} sites.`,
+           `Automatic detection by a BirdNET classifier trained for the species (generation ${meta.gen}); score thresholds: ${m}.`,
+           "Reliability measured by blind listening to random samples (sites never used for training):",
+           "\"Likely true\" = detections × the precision measured at that site and score.",
+           "No detection is not proof of absence; drumming and song are display behaviours associated with breeding sites."],
+         cols: ["Site", "Commune", "Recorder", "Dept", "Lat", "Lon", "X L93", "Y L93", "Recorded from", "to", "Hours"],
+         per: (c) => [`${c} detections`, `${c} likely true`, `${c} first`, `${c} last`, `${c} status`],
+         status: {"present": "confirmed", "not confirmed": "not confirmed", "not judged": "not verified", "not checked": "not verified", "none": "none"},
+         keyRows: (c, a) => `${c}: ${a.sites} sites with detections (${a.confirmed} confirmed), ${fInt(a.n)} detections, ≈ ${fInt(Math.round(a.likely))} likely true`,
+         deptRow: (d, n, conf) => `${d}: ${n} sites${conf}`, generated: "Generated on", print: "Print / PDF", precisionText: (c, p) => `${c}: ${p}`},
+  };
+  function tableData(lang) {
+    const L = T[lang], {rows, classes} = exportRows();
+    const head = L.cols.concat(classes.flatMap(j => L.per(L.classNames[CLASSES[j]] || CLASSES[j])));
+    const body = rows.map(r => { const s = SITES[r.i], n = splitName(s.short), c = coords(r.i);
+      return [s.site, n.commune, n.recorder, s.dept_name, c.lat, c.lon, c.x, c.y, r.recFirst, r.recLast, Math.round(r.hours)]
+        .concat(r.per.flatMap(p => [p.n, Math.round(p.likely * 10) / 10, p.first, p.last, L.status[p.status] || p.status])); });
+    return {head, body, rows, classes};
+  }
+  function renderExport() {
+    const form = document.getElementById("export-form");
+    if (!form.childElementCount) {
+      const fs = (legend) => { const f = document.createElement("fieldset"); const l = document.createElement("legend"); l.textContent = legend; f.append(l); form.append(f); return f; };
+      const check = (box, label, set, value) => { const l = document.createElement("label"); const c = document.createElement("input"); c.type = "checkbox"; c.checked = set.has(value);
+        c.addEventListener("change", () => { if (c.checked) set.add(value); else set.delete(value); renderExport(); }); l.append(c, document.createTextNode(label)); box.append(l); };
+      const fC = fs("Classes"); CLASSES.forEach(c => check(fC, c, X.classes, c));
+      const fD = fs("Départements"); depts.forEach(d => check(fD, d, X.depts, d));
+      const fP = fs("Period");
+      [["from", "from"], ["to", "to"]].forEach(([key, lab]) => { const l = document.createElement("label"); const inp = document.createElement("input"); inp.type = "date";
+        inp.value = X[key]; inp.min = fmtDay(dateExtent[0]); inp.max = fmtDay(dateExtent[1]);
+        inp.addEventListener("change", () => { if (inp.value) { X[key] = inp.value; renderExport(); } }); l.append(document.createTextNode(lab), inp); fP.append(l); });
+      const fR = fs("Keep a site if, for one chosen class…");
+      const sel = document.createElement("select"); [["any", "it has detections"], ["confirmed", "presence is confirmed by a verdict"], ["notfalse", "it is not flagged mostly false"]]
+        .forEach(([v, lab]) => { const o = document.createElement("option"); o.value = v; o.textContent = lab; sel.append(o); });
+      sel.value = X.presence; sel.addEventListener("change", () => { X.presence = sel.value; renderExport(); }); fR.append(sel);
+      [["minN", "and ≥ detections", 1, 1], ["minRate", "and ≥ likely true per hour", 0.01, 0]].forEach(([key, lab, step, min]) => {
+        const l = document.createElement("label"); const inp = document.createElement("input"); inp.type = "number"; inp.step = step; inp.min = min; inp.value = X[key];
+        inp.addEventListener("change", () => { X[key] = +inp.value || 0; renderExport(); }); l.append(document.createTextNode(lab), inp); fR.append(l); });
+      const fX = fs("Coordinates in the exports");
+      const cs = document.createElement("select"); [["exact", "exact"], ["km1", "rounded to ~1 km"], ["km10", "rounded to ~10 km"], ["none", "none"]]
+        .forEach(([v, lab]) => { const o = document.createElement("option"); o.value = v; o.textContent = lab; cs.append(o); });
+      cs.value = X.precision; cs.addEventListener("change", () => { X.precision = cs.value; renderExport(); }); fX.append(cs);
+      const fL = fs("Report language"); const seg = document.createElement("div"); seg.className = "seg"; fL.append(seg);
+      segmented(seg, [{label: "Français", value: "fr"}, {label: "English", value: "en"}], () => X.lang, v => { X.lang = v; });
+      const acts = document.getElementById("export-actions");
+      [["CSV", exportCsv], ["GeoJSON", exportGeojson], ["Report", openReport]].forEach(([lab, fn]) => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = lab; b.addEventListener("click", fn); acts.append(b); });
+      const n = document.createElement("span"); n.id = "export-count"; n.style.color = "var(--ink-2)"; acts.append(n);
+    }
+    document.getElementById("export-warn").textContent = X.precision === "exact"
+      ? "⚠ Exact positions of snipe breeding sites: share only with trusted recipients, or round them above." : "";
+    const {head, body} = tableData("en");
+    document.getElementById("export-count").textContent = `${plural(body.length, "site")} selected · thresholds ${thrNote()}`;
+    const el = document.getElementById("export-table"); el.replaceChildren();
+    const table = document.createElement("table"); table.className = "xtable";
+    const hr = table.createTHead().insertRow(); head.forEach(h => { const th = document.createElement("th"); th.textContent = h; hr.append(th); });
+    const tb = table.createTBody(); body.forEach(row => { const tr = tb.insertRow(); row.forEach(v => { const td = tr.insertCell(); td.textContent = v; }); });
+    el.append(table);
+  }
+  function exportCsv() {
+    const {head, body} = tableData("en");
+    download("snipe_sites_export.csv", new Blob([`# thresholds: ${thrNote()}; period ${X.from} to ${X.to}; coordinates: ${X.precision} (WGS84 + Lambert-93 EPSG:2154)\n` +
+      csvText(head, body)], {type: "text/csv"}));
+  }
+  function exportGeojson() {
+    const {head, body, rows} = tableData("en");
+    const features = body.map((row, k) => { const c = coords(rows[k].i), props = Object.fromEntries(head.map((h, m) => [h, row[m]]));
+      return {type: "Feature", geometry: c.lat === "" ? null : {type: "Point", coordinates: [c.lon, c.lat]}, properties: props}; });
+    download("snipe_sites_export.geojson", new Blob([JSON.stringify({type: "FeatureCollection", name: "snipe_sites",
+      metadata: {thresholds: thrNote(), period: [X.from, X.to], coordinates: X.precision}, features}, null, 1)], {type: "application/geo+json"}));
+  }
+  function openReport() {
+    const L = T[X.lang], {head, body, rows, classes} = tableData(X.lang);
+    const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const thr = CLASSES.map(c => `${L.classNames[c] || c} ≥ ${state.thr[c]}`).join(", ");
+    const prec = CLASSES.map(c => { const p = precisionAt(c, state.thr[c], "heldout"), q = (meta.audit.survey.heldout || {})[c];
+      return p ? L.precisionText(L.classNames[c] || c, d3.format(".2f")(p.value) + (q && state.thr[c] === meta.floors[c] ? ` [${d3.format(".2f")(q.low)}–${d3.format(".2f")(q.high)}]` : "")) : null; })
+      .filter(Boolean).join(" · ");
+    const agg = classes.map(j => { const per = rows.map(r => r.per.find(p => p.j === j));
+      return {j, sites: per.filter(p => p.n > 0).length, confirmed: per.filter(p => p.status === "present").length,
+              n: d3.sum(per, p => p.n), likely: d3.sum(per, p => p.likely)}; });
+    const byDept = d3.groups(rows, r => SITES[r.i].dept_name).map(([d, rs]) => {
+      const conf = classes.map(j => `${L.classNames[CLASSES[j]] || CLASSES[j]} ${rs.filter(r => r.per.find(p => p.j === j).status === "present").length}`).join(", ");
+      return L.deptRow(d, rs.length, ` (${X.lang === "fr" ? "confirmés" : "confirmed"} : ${conf})`); });
+    const precName = {exact: "", km1: "~1 km", km10: "~10 km", none: X.lang === "fr" ? "non fournies" : "not given"}[X.precision];
+    const html = `<!doctype html><html lang="${X.lang}"><head><meta charset="utf-8"><title>${esc(L.title)}</title><style>
+      body{font:12px/1.45 system-ui,"Segoe UI",Roboto,Arial,sans-serif;color:#111;margin:24px;max-width:1100px}
+      h1{font-size:19px;margin:0 0 2px} h2{font-size:14px;margin:18px 0 6px;border-bottom:1px solid #ccc;padding-bottom:2px}
+      .sub{color:#555;margin-bottom:10px} .conf{border:1.5px solid #b3261e;color:#b3261e;padding:6px 10px;border-radius:4px;margin:10px 0;font-weight:600}
+      ul{margin:4px 0 4px 18px;padding:0} table{border-collapse:collapse;font-size:10.5px;width:100%} th,td{border:1px solid #ccc;padding:2px 5px;text-align:left;white-space:nowrap}
+      th{background:#f2f2f2} .print{float:right} @media print{.print{display:none} body{margin:10mm}} @page{size:A4 landscape;margin:10mm}</style></head><body>
+      <button class="print" onclick="window.print()">${esc(L.print)}</button>
+      <h1>${esc(L.title)}</h1><div class="sub">${esc(L.subtitle)} · ${esc(L.generated)} ${new Date().toISOString().slice(0, 10)}</div>
+      ${X.precision === "exact" ? `<div class="conf">${esc(L.conf)}</div>` : `<div class="sub">${esc(L.confBlur(precName))}</div>`}
+      <h2>${esc(L.criteria)}</h2><ul>
+        <li>${esc(L.period)} : ${X.from} → ${X.to}</li><li>${esc(L.depts)} : ${esc(Array.from(X.depts).sort().join(", "))}</li>
+        <li>${esc(L.classes)} : ${esc(classes.map(j => L.classNames[CLASSES[j]] || CLASSES[j]).join(", "))}</li><li>${esc(L.thresholds)} : ${esc(thr)}</li>
+        <li>${esc(L.presenceLabel)} : ${esc(L.presence[X.presence])}; ${esc(L.minN)} ${X.minN}; ${esc(L.minRate)} ${X.minRate}</li></ul>
+      <h2>${esc(L.method)}</h2><ul>${L.methodText(thr).map((s, k) => `<li>${esc(s)}${k === 2 ? " " + esc(prec) : ""}</li>`).join("")}</ul>
+      <h2>${esc(L.key)}</h2><ul><li>${esc(L.sites)} : ${rows.length} / ${SITES.length}</li>${agg.map(a => `<li>${esc(L.keyRows(L.classNames[CLASSES[a.j]] || CLASSES[a.j], a))}</li>`).join("")}</ul>
+      <h2>${esc(L.byDept)}</h2><ul>${byDept.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+      <h2>${esc(L.sites)}</h2><table><thead><tr>${head.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+      <tbody>${body.map(r => `<tr>${r.map(v => `<td>${esc(v)}</td>`).join("")}</tr>`).join("")}</tbody></table></body></html>`;
+    const w = window.open("", "_blank");
+    if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+    else download(`snipe_report_${X.lang}.html`, new Blob([html], {type: "text/html"}));     // pop-ups blocked: save it instead
+  }
+
   // ---------------------------------------------------------------- weekly heatmap (fixed labels + scrolling cells)
   function renderHeat() {
     const LW = narrow() ? 132 : 210, maxChars = Math.floor((LW - 14) / 5.7);
@@ -1291,6 +1726,12 @@ const DEPTS = /*__DEPTS__*/;
     map: () => [["site", "departement", "split", "lat", "lon", "hours"].concat(CLASSES.flatMap(c => [c + "_events", c + "_corrected", c + "_corrected_low", c + "_corrected_high", c + "_per_h_" + state.rateMode, c + "_status"])),
                 SITES.map((s, i) => [s.site, s.dept_name, s.split, s.lat, s.lon, s.hours].concat(CLASSES.flatMap((c, j) => { const r = relOf(i, j);
                   return [siteCounts[i][j], r ? r.corr : "", r ? r.low : "", r ? r.high : "", d3.format(".4f")(rate(i, j)), status(i, j)]; })))],
+    overlap: () => { const o = document.getElementById("overlap-evenings")._stats || {stats: [], timing: []};
+      return [["measure", "class_a", "class_b", "observed", "expected", "ratio", "ratio_low", "ratio_high", "p", "evenings_or_events"],
+              o.stats.map(s => ["same evenings", CLASSES[s.a], CLASSES[s.b], s.O, s.E.toFixed(2), s.ratio.toFixed(3), s.low.toFixed(3), s.high.toFixed(3), s.p.toExponential(2), ""])
+               .concat(o.diff ? [["ratio difference Drumming+Song minus Drumming+Call", "", "", "", "", o.diff.value.toFixed(3), o.diff.low.toFixed(3), o.diff.high.toFixed(3), "", ""]] : [])
+               .concat(o.timing.map(tm => [`median gap to nearest Drumming (min; observed vs random)`, CLASSES[tm.b], "Drumming", tm.median ?? "", tm.nullMedian ?? "", "",
+                                            tm.nullLow ?? "", tm.nullHigh ?? "", Number.isFinite(tm.p) ? tm.p.toFixed(4) : "", tm.n]))]; },
     rel: () => [["site", "departement", "split", "class", "threshold", "detections", "corrected", "corrected_low", "corrected_high", "judged", "judged_correct", "precision", "precision_low", "precision_high", "mostly_false"],
                 (document.getElementById("rel-sites")._rows || []).map(d => [SITES[d.i].site, SITES[d.i].dept_name, SITES[d.i].split, CLASSES[state.cls < 0 ? 0 : state.cls],
                   state.thr[CLASSES[state.cls < 0 ? 0 : state.cls]], d.r.raw, d.r.corr, d.r.low, d.r.high, d.r.judged, d.r.correct, d.r.p ?? "", d.r.pLow ?? "", d.r.pHigh ?? "",
@@ -1307,7 +1748,7 @@ const DEPTS = /*__DEPTS__*/;
   };
   const panelSvg = {map: () => document.querySelector("#map svg"), season: () => document.querySelector("#season svg"), presence: presenceSvg,
                     night: () => document.querySelector("#night svg"), overview: () => document.querySelector("#overview svg"), heat: heatSvg,
-                    rel: () => document.querySelector("#rel-sites svg")};
+                    rel: () => document.querySelector("#rel-sites svg"), overlap: () => document.querySelector("#overlap-evenings svg")};
   document.querySelectorAll(".tools[data-panel]").forEach(box => {
     const panel = box.dataset.panel;
     const menu = document.createElement("details"); menu.className = "export";
@@ -1323,13 +1764,13 @@ const DEPTS = /*__DEPTS__*/;
   document.addEventListener("click", (e) => document.querySelectorAll("details.export[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 
   // ---------------------------------------------------------------- go
-  function renderAll() { renderMarks(); renderSite(); renderPresence(); renderNight(); renderReliability(); renderOverview(); renderHeat(); }
-  recompute(); renderThresholds(); renderKpis();
+  function renderAll() { renderMarks(); renderSite(); renderPresence(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); renderHeat(); renderExport(); }
+  recompute(); renderThresholds(); renderKpis(); renderReview();
   drawMap(); renderAll(); zoomToDept();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderKpis(); renderAll(); });
   let resizeTimer = null, lastW = window.innerWidth;
   window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - lastW) < 40) return; lastW = window.innerWidth;
-    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderSite(); renderNight(); renderReliability(); renderOverview(); }, 250); });
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderSite(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); }, 250); });
 })();
 </script>
 </body>
