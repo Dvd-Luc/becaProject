@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bécassine · écoute</title>
+<!-- Built by src/survey/make_review_packs.py: one blind review pack, audio inside. -->
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f6f3; --surface: #fcfcfb; --surface-2: #efeeea; --line: #dcdbd5;
+  --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #85847e; --accent: #2a78d6; --done: #1baf7a;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { color-scheme: dark; --bg: #121211; --surface: #1a1a19; --surface-2: #242422; --line: #383835;
+          --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86; --accent: #3987e5; --done: #199e70; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.45 var(--font); overflow-x: hidden; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-left, 0px)); }
+header { padding: 16px 0 6px; }
+.toprow { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+h1 { font-size: 20px; margin: 0 0 2px; }
+.meta { color: var(--ink-2); font-size: 13px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 5px; overflow: hidden; flex: none; }
+.seg button { font: inherit; font-size: 13px; border: 0; background: transparent; color: var(--ink-2); padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.box { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+.namebox { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.namebox input { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface); color: var(--ink); min-width: 0; flex: 1 1 180px; max-width: 320px; }
+details.help summary { cursor: pointer; font-weight: 600; }
+details.help ul { margin: 8px 0 0; padding-left: 20px; }
+details.help li { margin: 3px 0; }
+.refs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.refs button { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); padding: 5px 12px; cursor: pointer; }
+.refspec { margin-top: 8px; display: none; }
+.progress { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.progress .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.progress .bar span { display: block; height: 100%; width: 0; background: var(--done); }
+.itemhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+.itemhead strong { font-size: 17px; font-variant-numeric: tabular-nums; }
+.itemhead .given { font-size: 13px; color: var(--ink-2); }
+.spec { position: relative; border-radius: 4px; overflow: hidden; background: #000; cursor: pointer; touch-action: manipulation; }
+.spec canvas { display: block; width: 100%; height: 220px; }
+.spec .span { position: absolute; top: 0; bottom: 0; border: 2px solid #fff; background: rgba(255, 255, 255, .12); box-shadow: 0 0 0 1px rgba(0,0,0,.6); pointer-events: none; }
+.spec .head { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--accent); left: 0; display: none; pointer-events: none; }
+.spec .khz { position: absolute; left: 4px; font-size: 11px; color: #fff; text-shadow: 0 0 3px #000; pointer-events: none; }
+.spec .wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #ddd; font-size: 13px; }
+.taxis { position: relative; height: 18px; font-size: 11px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.taxis span { position: absolute; transform: translateX(-50%); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+.row button, .actions button { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); padding: 8px 12px; cursor: pointer; min-height: 42px; }
+.row label { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 5px; }
+.verdicts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.verdicts button { font: inherit; font-size: 14px; font-weight: 600; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
+                   padding: 10px 4px; cursor: pointer; min-height: 56px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.verdicts button .k { font-size: 11px; font-weight: 400; color: var(--ink-3); }
+.verdicts button[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+.verdicts button[aria-pressed="true"] .k { color: var(--bg); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 30px; }
+.actions .primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
+.msg { font-size: 13px; color: var(--ink-2); }
+.warn { color: #b3261e; }
+@media (max-width: 600px) {
+  .verdicts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .spec canvas { height: 180px; }
+  .keys-hint { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="toprow"><div><h1 data-t="title"></h1><div class="meta" id="meta"></div></div>
+    <div class="seg" id="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div></div>
+  <div class="box namebox"><label for="name" data-t="name"></label><input id="name" autocomplete="name"><span class="msg" id="storage"></span></div>
+  <details class="box help" id="help"><summary data-t="helpTitle"></summary><div data-h="help"></div>
+    <div class="refs" id="refs"></div><div class="refspec" id="refspec"></div></details>
+</header>
+<main class="wrap">
+  <div class="progress"><div class="bar"><span id="bar"></span></div><span id="count"></span></div>
+  <section class="box">
+    <div class="itemhead"><strong id="item-no"></strong><span class="given" id="given"></span></div>
+    <div class="spec" id="spec"><canvas id="canvas"></canvas><div class="span" id="span"></div><div class="head" id="head"></div><div class="wait" id="wait"></div></div>
+    <div class="taxis" id="taxis"></div>
+    <div class="row">
+      <button type="button" id="prev" aria-label="previous">←</button>
+      <button type="button" id="play"></button>
+      <button type="button" id="all"></button>
+      <button type="button" id="next" aria-label="next">→</button>
+      <button type="button" id="open"></button>
+      <label><input type="checkbox" id="auto" checked> <span data-t="auto"></span></label>
+    </div>
+    <div class="verdicts" id="verdicts"></div>
+    <div class="msg keys-hint" data-t="keys" style="margin-top:8px"></div>
+  </section>
+  <div class="actions"><button type="button" class="primary" id="export"></button><span class="msg" id="exported"></span></div>
+</main>
+<script>const PACK = /*__PACK__*/;</script>
+<script>
+(function () {
+  "use strict";
+  // ---------------------------------------------------------------- text
+  const VERDICTS = ["Drumming", "Song", "Call", "Noise", "Unsure"];        // stored values (import_verdicts.py)
+  const I18N = {
+    fr: {title: "Bécassine des marais : écoute à l'aveugle", meta: (id, n, built) => `Lot ${id} · ${n} extraits · préparé le ${built}`,
+         name: "Votre nom :", helpTitle: "Comment faire (à lire une fois)", auto: "écouter le suivant automatiquement",
+         keys: "Clavier : 1–5 = verdict · espace = écouter la zone · A = tout l'extrait · ← → = précédent / suivant · Entrée = prochain sans verdict",
+         play: "▶ Écouter la zone", all: "Tout l'extrait", pause: "❚❚ Pause", open: "Prochain sans verdict",
+         count: (done, n) => `${done} / ${n} jugés`, item: (n, k, total) => `Extrait ${n} (${k} sur ${total})`,
+         given: (v) => v ? `votre verdict : ${v}` : "pas encore de verdict", wait: "préparation du spectrogramme…",
+         labels: {Drumming: "Chevrotement", Song: "Chant", Call: "Cri", Noise: "Autre son", Unsure: "Incertain"},
+         refs: {Drumming: "Exemple : chevrotement", Song: "Exemple : chant", Call: "Exemple : cri", Noise: "Exemple : autre son (cheval) pris pour du chevrotement"},
+         export: "Exporter mes verdicts (CSV)", exported: (n, file) => `${n} verdicts exportés dans ${file} : envoyez ce fichier.`,
+         needName: "Indiquez votre nom avant d'exporter.", none: "Aucun verdict à exporter.",
+         stored: "Vos verdicts sont gardés dans ce navigateur : vous pouvez fermer et rouvrir ce fichier.",
+         noStore: "Ce navigateur ne garde pas les verdicts de ce fichier : exportez avant de fermer la page.",
+         done: "Tous les extraits ont un verdict : exportez-les et envoyez le fichier. Merci !",
+         help: `<ul>
+           <li>Chaque extrait dure environ 25 s : 10 s de contexte, le son détecté par le modèle (dans le <b>cadre blanc</b>), puis 10 s de contexte.
+             On ne vous dit pas ce que le modèle a cru entendre : c'est voulu.</li>
+           <li>Écoutez la zone (▶ ou espace), regardez le spectrogramme (de 0 à 8 kHz, le temps de gauche à droite ; toucher le spectrogramme
+             fait écouter à partir de cet endroit).</li>
+           <li>Choisissez ce que vous entendez <b>dans le cadre</b> : <b>Chevrotement</b>, <b>Chant</b> ou <b>Cri</b> de bécassine,
+             <b>Autre son</b> (tout le reste : autres oiseaux, chevaux, bétail, voix, vent, pluie, bruit…), ou <b>Incertain</b> si vous ne
+             pouvez pas trancher. En cas de doute, « Incertain » vaut mieux qu'un verdict au hasard.</li>
+           <li>Si plusieurs sons de bécassine sont dans le cadre, choisissez le principal. Le contexte aide, mais seul le son du cadre compte.</li>
+           <li>Un verdict passe à l'extrait suivant ; on peut revenir en arrière (←) et changer d'avis. Rien n'est envoyé tout seul.</li>
+           <li>Quand vous avez fini (ou pour une pause), cliquez <b>Exporter mes verdicts</b> et envoyez le fichier CSV téléchargé.</li>
+           <li>Exemples de référence (déjà vérifiés) :</li></ul>`},
+    en: {title: "Common Snipe: blind listening", meta: (id, n, built) => `Pack ${id} · ${n} clips · prepared on ${built}`,
+         name: "Your name:", helpTitle: "How to judge (read once)", auto: "play the next one automatically",
+         keys: "Keys: 1–5 = verdict · space = play the box · A = whole clip · ← → = previous / next · Enter = next without a verdict",
+         play: "▶ Play the box", all: "Whole clip", pause: "❚❚ Pause", open: "Next without a verdict",
+         count: (done, n) => `${done} / ${n} judged`, item: (n, k, total) => `Clip ${n} (${k} of ${total})`,
+         given: (v) => v ? `your verdict: ${v}` : "no verdict yet", wait: "preparing the spectrogram…",
+         labels: {Drumming: "Drumming", Song: "Song", Call: "Call", Noise: "Other sound", Unsure: "Unsure"},
+         refs: {Drumming: "Example: drumming", Song: "Example: song", Call: "Example: call", Noise: "Example: other sound (horse) taken for drumming"},
+         export: "Export my verdicts (CSV)", exported: (n, file) => `${n} verdicts exported to ${file}: send this file.`,
+         needName: "Enter your name before exporting.", none: "No verdict to export yet.",
+         stored: "Your verdicts are kept in this browser: you can close and reopen this file.",
+         noStore: "This browser does not keep the verdicts of this file: export before closing the page.",
+         done: "Every clip has a verdict: export them and send the file. Thank you!",
+         help: `<ul>
+           <li>Each clip lasts about 25 s: 10 s of context, the sound the model detected (in the <b>white box</b>), then 10 s of context.
+             You are not told what the model thought it heard: that is on purpose.</li>
+           <li>Play the box (▶ or space) and look at the spectrogram (0 to 8 kHz, time left to right; tapping the spectrogram plays from
+             there).</li>
+           <li>Choose what you hear <b>in the box</b>: snipe <b>Drumming</b>, <b>Song</b> or <b>Call</b>, <b>Other sound</b> (anything
+             else: other birds, horses, cattle, voices, wind, rain, noise…), or <b>Unsure</b> if you cannot decide. When in doubt, "Unsure"
+             is better than a guess.</li>
+           <li>If several snipe sounds are in the box, pick the main one. Context helps, but only the sound in the box counts.</li>
+           <li>A verdict moves to the next clip; you can go back (←) and change your mind. Nothing is sent by itself.</li>
+           <li>When you are done (or for a break), click <b>Export my verdicts</b> and send the downloaded CSV file.</li>
+           <li>Reference examples (already checked):</li></ul>`},
+  };
+  let lang = "fr";
+  try { const saved = localStorage.getItem("snipe-lang"); if (saved === "fr" || saved === "en") lang = saved; } catch (err) { /* private mode */ }
+  const tr = (key, ...args) => { const v = I18N[lang][key]; return typeof v === "function" ? v(...args) : v; };
+  const label = (v) => tr("labels")[v] || v;
+
+  // ---------------------------------------------------------------- state (kept in this browser)
+  const KEY = `snipe-pack-${PACK.id}`, items = PACK.items;
+  let saved = {name: PACK.reviewer || "", verdicts: {}, pos: 0}, storable = true;
+  try { const raw = localStorage.getItem(KEY); if (raw) saved = {...saved, ...JSON.parse(raw)}; } catch (err) { storable = false; }
+  const save = () => { if (!storable) return; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (err) { storable = false; renderStatic(); } };
+  let pos = Math.min(Math.max(0, saved.pos || 0), items.length - 1), exportedCount = 0;
+  const nDone = () => items.filter(it => saved.verdicts[it.n]).length;
+
+  // ---------------------------------------------------------------- audio + spectrogram
+  const player = new Audio();
+  let stopAt = null, playingBtn = null;
+  function blobOf(entry) {
+    if (!entry.blob) {
+      const bin = atob(entry.audio), bytes = new Uint8Array(bin.length);
+      for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+      entry.blob = new Blob([bytes], {type: "audio/mpeg"}); entry.url = URL.createObjectURL(entry.blob);
+    }
+    return entry;
+  }
+  function fft(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit;
+      if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+        for (let k = 0; k < len / 2; k++) {
+          const a = i + k, b = a + len / 2, tr_ = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - tr_; im[b] = im[a] - ti; re[a] += tr_; im[a] += ti;
+          const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } } }
+  }
+  async function spectrum(entry) {                // decode (an offline context needs no audio device), then STFT
+    if (entry.spec) return entry.spec;
+    blobOf(entry);
+    const Ctx = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new Ctx(1, 1, PACK.rate);
+    const data = await entry.blob.arrayBuffer();
+    const buffer = await new Promise((ok, fail) => { const p = ctx.decodeAudioData(data, ok, fail); if (p && p.then) p.then(ok, fail); });
+    const x = buffer.getChannelData(0), sr = buffer.sampleRate, n = 512, hop = 128, bins = n / 2;
+    const frames = Math.max(1, Math.floor((x.length - n) / hop));
+    const win = Float32Array.from({length: n}, (_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (n - 1)));
+    const mag = new Float32Array(frames * bins), re = new Float32Array(n), im = new Float32Array(n); let top = -Infinity;
+    for (let f = 0; f < frames; f++) {
+      for (let i = 0; i < n; i++) { re[i] = x[f * hop + i] * win[i]; im[i] = 0; }
+      fft(re, im);
+      for (let b = 0; b < bins; b++) { const v = 10 * Math.log10(re[b] * re[b] + im[b] * im[b] + 1e-12); mag[f * bins + b] = v; if (v > top) top = v; }
+    }
+    entry.spec = {mag, frames, bins, top, duration: x.length / sr, fmax: sr / 2};
+    return entry.spec;
+  }
+  const STOPS = [[0, 0, 4], [59, 15, 112], [140, 41, 129], [222, 73, 104], [254, 159, 109], [252, 253, 191]];   // magma-like
+  const LUT = Array.from({length: 256}, (_, k) => { const t = k / 255 * (STOPS.length - 1), i = Math.min(STOPS.length - 2, Math.floor(t)), f = t - i;
+    return STOPS[i].map((c, m) => Math.round(c + (STOPS[i + 1][m] - c) * f)); });
+  function draw(canvas, spec) {
+    const ratio = window.devicePixelRatio || 1, w = canvas.width = Math.max(200, Math.round(canvas.clientWidth * ratio)),
+          h = canvas.height = Math.round(canvas.clientHeight * ratio);
+    const g = canvas.getContext("2d"), img = g.createImageData(w, h), {mag, frames, bins, top} = spec;
+    for (let px = 0; px < w; px++) {
+      const f = Math.min(frames - 1, Math.floor(px / w * frames));
+      for (let py = 0; py < h; py++) {
+        const b = Math.min(bins - 1, Math.floor((1 - py / h) * bins)), v = Math.max(0, Math.min(1, (mag[f * bins + b] - (top - 70)) / 70));
+        const c = LUT[Math.round(v * 255)], o = (py * w + px) * 4;
+        img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
+      }
+    }
+    g.putImageData(img, 0, 0);
+  }
+  function stop() { player.pause(); stopAt = null; if (playingBtn) playingBtn.textContent = playingBtn.dataset.label; playingBtn = null;
+                    document.getElementById("head").style.display = "none"; }
+  function play(entry, from, to, btn, head, duration) {
+    stop(); blobOf(entry);
+    if (player.src !== entry.url) player.src = entry.url;
+    player.currentTime = Math.max(0, from); stopAt = to;
+    if (btn) { btn.dataset.label = btn.textContent; btn.textContent = tr("pause"); playingBtn = btn; }
+    player.play().then(() => {
+      const tick = () => {
+        if (player.paused) return;
+        if (stopAt !== null && player.currentTime >= stopAt) { stop(); return; }
+        if (head && duration) { head.style.display = "block"; head.style.left = `${Math.min(100, 100 * player.currentTime / duration)}%`; }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }).catch(() => stop());
+  }
+  player.addEventListener("ended", stop);
+
+  // ---------------------------------------------------------------- one item
+  const canvas = document.getElementById("canvas"), spanBox = document.getElementById("span"), head = document.getElementById("head");
+  let shown = null;
+  async function show(autoplay) {
+    stop();
+    const it = items[pos]; saved.pos = pos; save();
+    document.getElementById("item-no").textContent = tr("item", it.n, pos + 1, items.length);
+    const v = saved.verdicts[it.n];
+    document.getElementById("given").textContent = tr("given", v ? label(v[0]) : "");
+    document.querySelectorAll("#verdicts button").forEach(b => b.setAttribute("aria-pressed", String(!!v && b.dataset.v === v[0])));
+    const done = nDone();
+    document.getElementById("count").textContent = tr("count", done, items.length);
+    document.getElementById("bar").style.width = `${100 * done / items.length}%`;
+    const wait = document.getElementById("wait"); wait.textContent = tr("wait"); wait.style.display = "flex";
+    shown = it;
+    let spec;
+    try { spec = await spectrum(it); } catch (err) { wait.textContent = "⚠ " + err.message; return; }
+    if (shown !== it) return;                     // moved on meanwhile
+    wait.style.display = "none";
+    draw(canvas, spec);
+    const d = spec.duration;
+    spanBox.style.left = `${100 * it.s0 / d}%`; spanBox.style.width = `${Math.max(0.6, 100 * (it.s1 - it.s0) / d)}%`;
+    const axis = document.getElementById("taxis"); axis.replaceChildren();
+    for (let s = 0; s <= d; s += d > 40 ? 10 : 5) { const t = document.createElement("span"); t.style.left = `${100 * s / d}%`; t.textContent = `${s} s`; axis.append(t); }
+    const spec2 = document.getElementById("spec"); spec2.querySelectorAll(".khz").forEach(e => e.remove());
+    [0.25, 0.5, 0.75].forEach(f => { const k = document.createElement("span"); k.className = "khz"; k.style.top = `${(1 - f) * 100}%`;
+      k.textContent = `${Math.round(spec.fmax * f / 100) / 10} kHz`; spec2.append(k); });
+    if (autoplay) playBox();
+  }
+  const playBox = () => { const it = items[pos]; if (it.spec) play(it, it.s0 - 1, it.s1 + 1, document.getElementById("play"), head, it.spec.duration); };
+  const playAll = () => { const it = items[pos]; if (it.spec) play(it, 0, null, document.getElementById("all"), head, it.spec.duration); };
+  function judge(v) {
+    const it = items[pos];
+    saved.verdicts[it.n] = [v, new Date().toISOString().slice(0, 19)]; save();
+    if (nDone() === items.length) { show(false); message(tr("done")); return; }
+    if (pos < items.length - 1) { pos++; show(document.getElementById("auto").checked); } else show(false);
+  }
+  const go = (delta) => { const p = Math.max(0, Math.min(items.length - 1, pos + delta)); if (p !== pos) { pos = p; show(false); } };
+  function nextOpen() {
+    for (let k = 1; k <= items.length; k++) { const p = (pos + k) % items.length; if (!saved.verdicts[items[p].n]) { pos = p; show(document.getElementById("auto").checked); return; } }
+    message(tr("done"));
+  }
+  document.getElementById("spec").addEventListener("click", (e) => {
+    const it = items[pos]; if (!it.spec) return;
+    const r = e.currentTarget.getBoundingClientRect();
+    play(it, (e.clientX - r.left) / r.width * it.spec.duration, null, null, head, it.spec.duration);
+  });
+
+  // ---------------------------------------------------------------- export
+  const message = (text, warn) => { const m = document.getElementById("exported"); m.textContent = text; m.classList.toggle("warn", !!warn); };
+  function exportCsv() {
+    const name = document.getElementById("name").value.trim();
+    if (!name) { message(tr("needName"), true); document.getElementById("name").focus(); return; }
+    const rows = items.filter(it => saved.verdicts[it.n]);
+    if (!rows.length) { message(tr("none"), true); return; }
+    const q = (v) => /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
+    const text = "pack_id,pack_item,verdict,reviewer,time\n" +
+      rows.map(it => [PACK.id, it.n, saved.verdicts[it.n][0], name, saved.verdicts[it.n][1]].map(v => q(String(v))).join(",")).join("\n") + "\n";
+    const file = `verdicts_${PACK.id}.csv`, a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], {type: "text/csv"})); a.download = file;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    exportedCount = rows.length; message(tr("exported", rows.length, file));
+  }
+  window.addEventListener("beforeunload", (e) => { if (!storable && nDone() > exportedCount) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------------------------------------------------------------- page text and controls
+  function renderStatic() {
+    document.documentElement.lang = lang; document.title = tr("title");
+    document.querySelectorAll("[data-t]").forEach(el => { el.textContent = tr(el.dataset.t); });
+    document.querySelectorAll("[data-h]").forEach(el => { el.innerHTML = tr(el.dataset.h); });
+    document.getElementById("meta").textContent = tr("meta", PACK.id, items.length, PACK.built);
+    document.getElementById("storage").textContent = storable ? tr("stored") : tr("noStore");
+    document.getElementById("storage").classList.toggle("warn", !storable);
+    ["play", "all", "open", "export"].forEach(id => { document.getElementById(id).textContent = tr(id); });
+    document.querySelectorAll("#lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+    const box = document.getElementById("verdicts"); box.replaceChildren();
+    VERDICTS.forEach((v, k) => { const b = document.createElement("button"); b.type = "button"; b.dataset.v = v;
+      b.append(document.createTextNode(label(v))); const key = document.createElement("span"); key.className = "k"; key.textContent = String(k + 1); b.append(key);
+      b.addEventListener("click", () => judge(v)); box.append(b); });
+    const refs = document.getElementById("refs"); refs.replaceChildren();
+    (PACK.refs || []).forEach(ref => { const b = document.createElement("button"); b.type = "button"; b.textContent = "▶ " + (tr("refs")[ref.kind] || ref.kind);
+      b.addEventListener("click", () => showRef(ref, b)); refs.append(b); });
+  }
+  async function showRef(ref, btn) {                // reference example: its spectrogram, then play the box
+    const holder = document.getElementById("refspec"); holder.style.display = "block";
+    holder.innerHTML = '<div class="spec"><canvas style="height:140px"></canvas><div class="span"></div><div class="head"></div></div>';
+    try {
+      const spec = await spectrum(ref), c = holder.querySelector("canvas"); draw(c, spec);
+      const box = holder.querySelector(".span"); box.style.left = `${100 * ref.s0 / spec.duration}%`; box.style.width = `${100 * (ref.s1 - ref.s0) / spec.duration}%`;
+      play(ref, 0, null, btn, holder.querySelector(".head"), spec.duration);
+    } catch (err) { holder.textContent = "⚠ " + err.message; }
+  }
+  document.querySelectorAll("#lang button").forEach(b => b.addEventListener("click", () => {
+    lang = b.dataset.lang; try { localStorage.setItem("snipe-lang", lang); } catch (err) { /* private mode */ }
+    renderStatic(); show(false);
+  }));
+  const nameInput = document.getElementById("name");
+  nameInput.value = saved.name || "";
+  nameInput.addEventListener("input", () => { saved.name = nameInput.value; save(); });
+  document.getElementById("prev").addEventListener("click", () => go(-1));
+  document.getElementById("next").addEventListener("click", () => go(1));
+  document.getElementById("play").addEventListener("click", () => playingBtn && playingBtn.id === "play" ? stop() : playBox());
+  document.getElementById("all").addEventListener("click", () => playingBtn && playingBtn.id === "all" ? stop() : playAll());
+  document.getElementById("open").addEventListener("click", nextOpen);
+  document.getElementById("export").addEventListener("click", exportCsv);
+  document.addEventListener("keydown", (e) => {
+    if (e.target === nameInput || e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key;
+    if (k >= "1" && k <= "5") { judge(VERDICTS[+k - 1]); e.preventDefault(); }
+    else if (k === " ") { if (playingBtn) stop(); else playBox(); e.preventDefault(); }
+    else if (k === "a" || k === "A") playAll();
+    else if (k === "ArrowLeft") go(-1);
+    else if (k === "ArrowRight") go(1);
+    else if (k === "Enter") { nextOpen(); e.preventDefault(); }
+  });
+  let lastW = window.innerWidth;
+  window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; if (items[pos].spec) draw(canvas, items[pos].spec); } });
+  renderStatic(); show(false);
+  if (!nDone()) document.getElementById("help").open = true;
+})();
+</script>
+</body>
+</html>

@@ -145,6 +145,13 @@ review:
   presence_labels: [Drumming, Song]       # audit_events.py presence: classes checked site by site
   presence_per_site: 5                    # best events judged per site x class with no confirmed one
 
+review_packs:                             # make_review_packs.py / import_verdicts.py: blind review
+                                          # by the team, one offline HTML page per pack
+  dir: data/survey/review/packs           # frozen <pack_id>.csv: pack item -> audit item_id
+  out: results/survey/review_packs        # <pack_id>.html + audio/ cache (gitignored: audio)
+  per_pack: 100                           # items per page: ~13 MB with the audio, ~45 min of work
+  rate: 16000                             # MP3 sample rate: the spectrogram shows 0 - rate / 2
+
 viz:                                      # build_viz.py: local page of the full survey
   sources:                                # microphone positions (gitignored, never shared)
     - path: data/geo/micros_massif_central_2026.gpkg

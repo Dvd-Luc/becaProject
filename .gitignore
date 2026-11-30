@@ -23,6 +23,8 @@
 code/data/geo/*
 !code/data/geo/departements.geojson
 code/results/survey/viz/
+# Review pack pages embed audio snippets
+code/results/survey/review_packs/
 
 # Slurm job logs (cluster)
 code/logs/
