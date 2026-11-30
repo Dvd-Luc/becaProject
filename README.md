@@ -606,6 +606,24 @@ Data, d3, d3-tile, the département outlines and the audio examples are inlined.
   switch: "likely true" counts each detection for the audited precision at its site and score. The site card and the tiles give
   corrected counts with 95 % intervals ("≈ 46 true [39–51]"). These rely on the audit, so
   rebuild the page as you judge.
+- **Review list:** click or tap evenings in the site panel's chart to collect site × evening
+  recordings. **Export list (CSV)** gives one row per detection: drive, file path, file
+  start, class, start and end in the file, clock time, score, and whether it's kept at the
+  thresholds. The list is remembered in the browser.
+- **Song & Drumming together:**
+  - **Same evenings:** do two classes share site-evenings more than expected if independent?
+    The expectation is computed within each site × 2-week period, then a z-test, with the
+    ratio's CI from resampling sites. Drumming + Song is compared with Drumming + Call.
+  - **Close in time:** the gap from each Song (or Call) to the nearest Drumming, against
+    the times of another evening at the same site. That keeps each class's usual time of
+    night: a uniform-random null would wrongly flag their shared evening peak.
+- **Export & report:**
+  - Pick classes, départements, period, a presence rule and minimum counts, and the
+    coordinate precision (exact / ~1 km / ~10 km / none; WGS84 + Lambert-93).
+  - Download the site table as CSV or GeoJSON, or open a printable report in French or
+    English (print or save as PDF), with criteria, method, audited precision, key figures,
+    a summary per département and the site table.
+  - Exact coordinates carry a confidentiality notice.
 - **Audio:** one 8 s example per site × class, with a spectrogram, in the site card.
   "Verified" means you judged that event correct. Clips are cut from the audit
   snippets (no drive needed) and cached in `results/survey/viz/audio_gen<K>/`.
