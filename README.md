@@ -694,7 +694,9 @@ Linked views:
   internet; IGN then sees which tiles are shown, never the site positions.
 - **Selected site:** events per hour evening by evening; hatched evenings had no
   recording. Scroll to zoom the dates, drag to pan, "Reset zoom".
-- **Presence grid:** status per site × class, or detection per month. Sites are grouped
+- **Presence and activity by site** (one panel, three views): **Status** per site × class from your
+  verdicts, or detections per hour recorded per **Month** or per **Week** (one colour scale, hatched =
+  no recording); the grid stretches to the page width. Sites are grouped
   by **département**: the code in the site name (`_25_` = Doubs), or for names without
   one (the RNNSG sites), the département holding the position. Labels read
   "commune · recorder" (`Sainte Colombe · 041`).
@@ -710,7 +712,9 @@ Linked views:
   evening with detections, sized by their number, and the total) or **Curve** (detections
   per hour recorded, 7-day rolling, one square-root scale for all sites, so sparse sites
   stay flat). A ring marks a first or last detection within 3 days of the recording's edges.
-- **Weekly heatmap:** events per hour, by site and week.
+  Click or tap a site's row at a date to add that evening to the review list (as in the site
+  panel; evenings in the list are outlined). Zoom on dates with the − + ◀ ▶ buttons or Ctrl + wheel
+  (trackpad pinch), drag to pan; the plain wheel keeps scrolling the page.
 
 Each view has **SVG / PNG / CSV** buttons (map exports embed the base-map tiles, © IGN).
 Re-run the script after each new drive or audit.

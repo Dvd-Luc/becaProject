@@ -186,6 +186,7 @@ svg text { font-family: var(--font); fill: var(--ink-2); }
 /* heatmap split */
 .heat-split { display: flex; align-items: flex-start; min-width: 0; }
 .heat-split .labels { flex: none; background: var(--surface); }
+.heat-split[hidden], .ptable-wrap[hidden] { display: none; }
 .heat-split .cells { overflow-x: auto; -webkit-overflow-scrolling: touch; flex: 1; min-width: 0; }
 body { overflow-x: hidden; }
 .heat-split svg { max-width: none; }
@@ -236,8 +237,8 @@ body { overflow-x: hidden; }
 
 <nav class="bar" aria-label="Sections"><div class="wrap">
   <div class="chips">
-    <a href="#p-map" data-i18n="nav.map"></a><a href="#p-site" data-i18n="nav.site"></a><a href="#p-presence" data-i18n="nav.presence"></a>
-    <a href="#p-rel" data-i18n="nav.rel"></a><a href="#p-overlap" data-i18n="nav.overlap"></a><a href="#p-overview" data-i18n="nav.overview"></a><a href="#p-night" data-i18n="nav.night"></a><a href="#p-heat" data-i18n="nav.heat"></a><a href="#p-export" data-i18n="nav.export"></a>
+    <a href="#p-map" data-i18n="nav.map"></a><a href="#p-site" data-i18n="nav.site"></a><a href="#p-overview" data-i18n="nav.overview"></a><a href="#p-presence" data-i18n="nav.presence"></a>
+    <a href="#p-night" data-i18n="nav.night"></a><a href="#p-rel" data-i18n="nav.rel"></a><a href="#p-overlap" data-i18n="nav.overlap"></a><a href="#p-export" data-i18n="nav.export"></a>
   </div>
   <button type="button" id="filters-btn" aria-controls="controls" aria-expanded="false" data-i18n="filters"></button>
 </div></nav>
@@ -273,15 +274,26 @@ body { overflow-x: hidden; }
       <div class="review" id="review-box"></div>
     </section>
 
-    <section class="panel" id="p-presence">
-      <div class="panel-head"><div class="title"><h2 data-i18n="h.presence"></h2><button type="button" class="info-btn" aria-controls="presence-sub" aria-expanded="false">i</button></div>
+    <section class="panel wide" id="p-overview">
+      <div class="panel-head"><div class="title"><h2 id="overview-title"></h2><button type="button" class="info-btn" aria-controls="overview-info" aria-expanded="false">i</button></div>
+        <div class="tools" data-panel="overview"><div class="seg" id="overview-mode"></div><span class="zoombtns" id="overview-zoom"></span></div></div>
+      <div class="sub" id="overview-info" data-i18n-html="info.overview" hidden></div>
+      <div class="summary-line" id="overview-summary"></div>
+      <div class="note" id="overview-review"></div>
+      <details class="bydept"><summary data-i18n="bydept"></summary><div id="overview-depts"></div></details>
+      <div id="overview"></div>
+    </section>
+
+    <section class="panel wide" id="p-presence">
+      <div class="panel-head"><div class="title"><h2 id="presence-title"></h2><button type="button" class="info-btn" aria-controls="presence-sub" aria-expanded="false">i</button></div>
         <div class="tools" data-panel="presence"><div class="seg" id="presence-mode"></div></div></div>
       <div class="sub" id="presence-sub" hidden></div>
       <div class="ptable-wrap" id="presence"></div>
+      <div class="heat-split" id="heat" hidden></div>
       <div class="legend" id="presence-legend"></div>
     </section>
 
-    <section class="panel" id="p-night">
+    <section class="panel wide" id="p-night">
       <div class="panel-head"><div class="title"><h2 id="night-title"></h2><button type="button" class="info-btn" aria-controls="night-info" aria-expanded="false">i</button></div>
         <div class="tools" data-panel="night"><div class="seg" id="night-scope"></div><span class="zoombtns" id="night-zoom"></span></div></div>
       <div class="sub" id="night-info" data-i18n-html="info.night" hidden></div>
@@ -309,23 +321,6 @@ body { overflow-x: hidden; }
       <div class="legend" id="ovs-legend"></div>
       <p class="note" data-i18n="ovs.note"></p>
       <div class="ptable-wrap" id="ovs-table"></div>
-    </section>
-
-    <section class="panel wide" id="p-overview">
-      <div class="panel-head"><div class="title"><h2 id="overview-title"></h2><button type="button" class="info-btn" aria-controls="overview-info" aria-expanded="false">i</button></div>
-        <div class="tools" data-panel="overview"><div class="seg" id="overview-mode"></div></div></div>
-      <div class="sub" id="overview-info" data-i18n-html="info.overview" hidden></div>
-      <div class="summary-line" id="overview-summary"></div>
-      <details class="bydept"><summary data-i18n="bydept"></summary><div id="overview-depts"></div></details>
-      <div id="overview"></div>
-    </section>
-
-    <section class="panel wide" id="p-heat">
-      <div class="panel-head"><div class="title"><h2 id="heat-title"></h2><button type="button" class="info-btn" aria-controls="heat-info" aria-expanded="false">i</button></div>
-        <div class="tools" data-panel="heat"></div></div>
-      <div class="sub" id="heat-info" data-i18n-html="info.heat" hidden></div>
-      <div class="heat-split" id="heat"></div>
-      <div class="legend" id="heat-legend"></div>
     </section>
   </div>
   <section class="panel wide" id="p-export" style="margin-bottom:14px">
@@ -393,7 +388,13 @@ const DEPTS = /*__DEPTS__*/;
       "thr.prec": (v) => `prec. ${v}`, "thr.notAudited": "not audited", "thr.precTitle": "audited precision at heldout sites for this threshold",
       "thr.reset": "Default thresholds", "thr.resetTitle": "back to the thresholds the page opens with; ● marks the thresholds used for the survey results",
       "site.pick": "— tap a bubble or pick —",
-      "pm.status": "Status", "pm.month": "By month",
+      "pm.status": "Status", "pm.month": "Month", "pm.week": "Week",
+      "pr.title": (c, s) => `Presence and activity by site` + (c ? ` · ${c}` : "") + ` · ${s}`,
+      "info.activity": (mode) => `<ul><li>Detections per hour recorded, by site and ${mode === "month" ? "month" : "week (weeks start on Monday)"}, for
+          the class chosen in the filters, at the chosen thresholds; darker = more (square-root colour scale).</li>
+        <li>Light grey: recorded, nothing detected. Hatched: no recording.</li>
+        <li>A detection is not a confirmation: the <b>Status</b> view shows what your verdicts confirmed.</li>
+        <li>Tap a row to open the site; on a phone, scroll sideways if needed.</li></ul>`,
       "rm.raw": "All detections", "rm.rawTitle": "Bubbles = every detection at the chosen thresholds, per hour recorded",
       "rm.corr": "Estimated real", "rm.corrTitle": "Bubbles = detections × the share judged correct in the blind audit at this site and score " +
         "(e.g. 10 detections, 8 of the 10 checked right ≈ 8 real), per hour recorded",
@@ -431,7 +432,9 @@ const DEPTS = /*__DEPTS__*/;
       "ov.evOn": (c, a, b) => `${c} events on ${a} of ${b} evenings`, "ov.recorded": (a, b) => `recorded ${a} – ${b}`,
       "ov.firstLast": (f, nearF, l, nearL) => `first ${f}${nearF ? " (near start of recording)" : ""} · last ${l}${nearL ? " (near end)" : ""}`,
       "ov.peak": (r, d) => `peak ${r}/h around ${d}`, "ov.busiest": (d, n) => `busiest evening ${d} (${n})`,
-      "ov.none": "No detection at these thresholds.",
+      "ov.none": "No detection at these thresholds.", "ov.noRec": "no recording that evening",
+      "ov.review": (n) => `Review list: ${n}`, "ov.reviewLink": "see and export it in the Site panel",
+      "ov.reviewHint": "Click or tap a site's row at a date to add that evening to the review list (Site panel).",
       "ov.summary": (a, b, c, d) => `Earliest ${a} · latest ${b} · median first ${c} · median last ${d}`,
       "ov.dept": (dept, f, l, n) => `${dept}: median first ${f}, last ${l} (${n})`,
       "rel.title": (c, t) => `How reliable · ${c} at score ≥ ${t}`, "rel.aria1": "Precision by score bin, heldout and train sites",
@@ -591,6 +594,10 @@ const DEPTS = /*__DEPTS__*/;
           (the season may extend beyond what was recorded).</li>
         <li><b>Curve</b>: detections per hour recorded, 7-day rolling, on one square-root scale shared by all sites, so sparse sites stay
           flat.</li>
+        <li>Click or tap a site's row at a date to add that evening's recordings to the review list (Site panel, exported as CSV);
+          the evenings in the list are outlined. Click a site name to open the site.</li>
+        <li>Zoom on the dates with the − + ◀ ▶ buttons, or Ctrl + mouse wheel (a pinch on a trackpad); drag to pan. The wheel alone
+          keeps scrolling the page.</li>
         <li>Follows the class, threshold and département filters.</li></ul>`,
       "info.heat": `<ul><li>Events per hour recorded, by site and week (weeks start on Monday).</li>
         <li>Hatched: no recording that week.</li>
@@ -654,7 +661,13 @@ const DEPTS = /*__DEPTS__*/;
       "thr.prec": (v) => `préc. ${v}`, "thr.notAudited": "non mesurée", "thr.precTitle": "précision mesurée sur les sites test pour ce seuil",
       "thr.reset": "Seuils par défaut", "thr.resetTitle": "revenir aux seuils d'ouverture de la page ; ● marque les seuils utilisés pour les résultats de l'inventaire",
       "site.pick": "— touchez une bulle ou choisissez —",
-      "pm.status": "Statut", "pm.month": "Par mois",
+      "pm.status": "Statut", "pm.month": "Mois", "pm.week": "Semaine",
+      "pr.title": (c, s) => `Présence et activité par site` + (c ? ` · ${c}` : "") + ` · ${s}`,
+      "info.activity": (mode) => `<ul><li>Détections par heure enregistrée, par site et par ${mode === "month" ? "mois" : "semaine (commençant le lundi)"},
+          pour la classe choisie dans les filtres, aux seuils choisis ; plus foncé = plus (échelle de couleur en racine carrée).</li>
+        <li>Gris clair : enregistré, rien détecté. Hachures : pas d'enregistrement.</li>
+        <li>Une détection n'est pas une confirmation : la vue <b>Statut</b> montre ce que vos verdicts ont confirmé.</li>
+        <li>Toucher une ligne ouvre le site ; sur téléphone, faire défiler latéralement si besoin.</li></ul>`,
       "rm.raw": "Toutes les détections", "rm.rawTitle": "Bulles = toutes les détections aux seuils choisis, par heure enregistrée",
       "rm.corr": "Réelles estimées", "rm.corrTitle": "Bulles = détections × la part jugée juste à l'écoute sur ce site et à ce score " +
         "(ex. 10 détections, 8 des 10 écoutées justes ≈ 8 réelles), par heure enregistrée",
@@ -696,7 +709,9 @@ const DEPTS = /*__DEPTS__*/;
       "ov.evOn": (c, a, b) => `événements (${c}) sur ${a} des ${b} soirées`, "ov.recorded": (a, b) => `enregistré du ${a} au ${b}`,
       "ov.firstLast": (f, nearF, l, nearL) => `première ${f}${nearF ? " (près du début de l'enregistrement)" : ""} · dernière ${l}${nearL ? " (près de la fin)" : ""}`,
       "ov.peak": (r, d) => `pic ${r}/h vers le ${d}`, "ov.busiest": (d, n) => `soirée la plus active : ${d} (${n})`,
-      "ov.none": "Aucune détection à ces seuils.",
+      "ov.none": "Aucune détection à ces seuils.", "ov.noRec": "pas d'enregistrement ce soir-là",
+      "ov.review": (n) => `Liste à réécouter : ${n}`, "ov.reviewLink": "la voir et l'exporter dans le panneau Site",
+      "ov.reviewHint": "Cliquer ou toucher la ligne d'un site à une date ajoute cette soirée à la liste à réécouter (panneau Site).",
       "ov.summary": (a, b, c, d) => `Plus précoce ${a} · plus tardive ${b} · première médiane ${c} · dernière médiane ${d}`,
       "ov.dept": (dept, f, l, n) => `${dept} : première médiane ${f}, dernière ${l} (${n})`,
       "rel.title": (c, t) => `Fiabilité · ${c} à score ≥ ${t}`, "rel.aria1": "Précision par tranche de score, sites test et d'entraînement",
@@ -866,6 +881,10 @@ const DEPTS = /*__DEPTS__*/;
           du début ou de la fin de l'enregistrement (la saison peut déborder de ce qui a été enregistré).</li>
         <li><b>Courbe</b> : détections par heure enregistrée, moyenne glissante sur 7 jours, sur une même échelle en racine carrée pour tous
           les sites : les sites peu actifs restent plats.</li>
+        <li>Cliquer ou toucher la ligne d'un site à une date ajoute les enregistrements de cette soirée à la liste à réécouter (panneau
+          Site, export CSV) ; les soirées de la liste sont encadrées. Cliquer le nom d'un site ouvre le site.</li>
+        <li>Zoom sur les dates avec les boutons − + ◀ ▶, ou Ctrl + molette (pincement sur un pavé tactile) ; glisser pour se déplacer.
+          La molette seule continue de faire défiler la page.</li>
         <li>Suit les filtres de classe, de seuil et de département.</li></ul>`,
       "info.heat": `<ul><li>Événements par heure enregistrée, par site et par semaine (semaines commençant le lundi).</li>
         <li>Hachures : pas d'enregistrement cette semaine-là.</li>
@@ -922,7 +941,7 @@ const DEPTS = /*__DEPTS__*/;
   const coarse = matchMedia("(pointer: coarse)").matches;
   const narrow = () => matchMedia("(max-width: 700px)").matches;
   const state = {cls: Math.max(0, CLASSES.indexOf("Drumming")), thr: {...(meta.start || meta.floors)}, dept: "All", basemap: "off",
-                 site: null, presenceMode: "status", nightScope: "all", overviewMode: "dots", rateMode: "raw", overlapDays: 14, seasonT: d3.zoomIdentity, nightT: d3.zoomIdentity};
+                 site: null, presenceMode: "status", nightScope: "all", overviewMode: "dots", rateMode: "raw", overlapDays: 14, seasonT: d3.zoomIdentity, nightT: d3.zoomIdentity, overviewT: d3.zoomIdentity};
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const classColor = (i) => i < 0 ? css("--call-all") : css("--c" + i);
   const fRate = (v) => v >= 0.1 ? d3.format(".2f")(v) : v > 0 ? d3.format(".2r")(v) : "0";
@@ -1058,12 +1077,12 @@ const DEPTS = /*__DEPTS__*/;
     segmented(document.getElementById("cls"), CLASSES.map((c, i) => ({label: cname(c), value: i, color: classColor(i)})).concat([{label: tr("allCls"), value: -1}]),
       () => state.cls, v => { state.cls = v; renderAll(); });
     segmented(document.getElementById("depts"), [{label: tr("all"), value: "All"}].concat(depts.map(r => ({label: r, value: r}))),
-      () => state.dept, v => { state.dept = v; zoomToDept(); renderPresence(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); renderHeat(); renderExport(); });
+      () => state.dept, v => { state.dept = v; zoomToDept(); renderPresence(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); renderExport(); });
     siteSelect.replaceChildren();
     const none = document.createElement("option"); none.value = ""; none.textContent = tr("site.pick"); siteSelect.append(none);
     siteOrder.forEach(i => { const o = document.createElement("option"); o.value = i; o.textContent = `${SITES[i].short} (${SITES[i].dept_name})`; siteSelect.append(o); });
     siteSelect.value = state.site === null ? "" : String(state.site);
-    segmented(document.getElementById("presence-mode"), [{label: tr("pm.status"), value: "status"}, {label: tr("pm.month"), value: "month"}],
+    segmented(document.getElementById("presence-mode"), [{label: tr("pm.status"), value: "status"}, {label: tr("pm.month"), value: "month"}, {label: tr("pm.week"), value: "week"}],
       () => state.presenceMode, v => { state.presenceMode = v; renderPresence(); });
     segmented(document.getElementById("rate-mode"), [{label: tr("rm.raw"), value: "raw", title: tr("rm.rawTitle")},
                                                      {label: tr("rm.corr"), value: "corrected", title: tr("rm.corrTitle")}],
@@ -1130,7 +1149,7 @@ const DEPTS = /*__DEPTS__*/;
 
   function selectSite(i, fromMap) {
     state.site = i; siteSelect.value = i === null ? "" : String(i);
-    renderMarks(); renderSite(); renderPresence(); renderNight(); renderHeat();
+    renderMarks(); renderSite(); renderPresence(); renderNight();
     if (fromMap && narrow() && i !== null) document.getElementById("p-site").scrollIntoView({behavior: "smooth"});
   }
 
@@ -1185,15 +1204,17 @@ const DEPTS = /*__DEPTS__*/;
   }
   const widthOf = (id, fallback) => Math.max(300, Math.round(document.getElementById(id).clientWidth || fallback));
   // x-zoom for a chart: wheel + drag with a mouse; +/-/◀/▶ buttons on touch screens (swipes keep scrolling the page)
-  function xZoom(svg, extent, maxK, getT, setT, place, btnBox) {
+  function xZoom(svg, extent, maxK, getT, setT, place, btnBox, opts = {}) {
     const zoom = d3.zoom().scaleExtent([1, maxK]).extent(extent).translateExtent(extent)
       .on("zoom", e => { setT(e.transform); place(e.transform); });
+    // opts.ctrlWheel: the plain wheel keeps scrolling the page, Ctrl + wheel (a trackpad pinch) zooms; no double-click zoom
+    if (opts.ctrlWheel) zoom.filter(e => e.type === "wheel" ? e.ctrlKey : !e.ctrlKey && !e.button && e.type !== "dblclick");
     const target = coarse ? d3.select(document.createElement("div")) : svg;
     target.call(zoom).call(zoom.transform, getT());
     const box = document.getElementById(btnBox); box.replaceChildren();
     const btn = (label, title, fn) => { const b = document.createElement("button"); b.type = "button"; b.textContent = label; b.title = title;
                                         b.addEventListener("click", fn); box.append(b); };
-    if (coarse) {
+    if (coarse || opts.buttons) {
       btn("−", tr("z.out"), () => target.call(zoom.scaleBy, 1 / 1.6));
       btn("+", tr("z.in"), () => target.call(zoom.scaleBy, 1.6));
       btn("◀", tr("z.earlier"), () => target.call(zoom.translateBy, (extent[1][0] - extent[0][0]) / 4 / getT().k, 0));
@@ -1418,7 +1439,11 @@ const DEPTS = /*__DEPTS__*/;
     const name = SITES[site].site, k = review.findIndex(([n, d]) => n === name && d === date);
     if (k >= 0) review.splice(k, 1); else review.push([name, date]);
     review.sort((a, b) => d3.ascending(a[0], b[0]) || d3.ascending(a[1], b[1]));
+    reviewChanged();
+  }
+  function reviewChanged() {
     saveReview(); renderReview(); renderSite();
+    const overview = document.getElementById("overview"); if (overview._picked) overview._picked();
   }
   const clock = (time, seconds) => { const [h, m, s] = time.split(":").map(Number), tot = h * 3600 + m * 60 + s + Math.round(seconds);
     return [Math.floor(tot / 3600) % 24, Math.floor(tot / 60) % 60, tot % 60].map(v => String(v).padStart(2, "0")).join(":"); };
@@ -1437,6 +1462,11 @@ const DEPTS = /*__DEPTS__*/;
     return rows;
   }
   function renderReview() {
+    const note = document.getElementById("overview-review"); note.replaceChildren();     // the same list, seen from the season overview
+    if (review.length) {
+      const link = document.createElement("a"); link.href = "#review-box"; link.textContent = tr("ov.reviewLink");
+      note.append(document.createTextNode(tr("ov.review", plural(review.length, "evening")) + " · "), link);
+    } else note.textContent = tr("ov.reviewHint");
     const box = document.getElementById("review-box"); box.replaceChildren();
     const head = document.createElement("div"); head.className = "head";
     const title = document.createElement("strong"); title.style.color = "var(--ink)";
@@ -1448,7 +1478,7 @@ const DEPTS = /*__DEPTS__*/;
       exp.addEventListener("click", () => download("snipe_review_list.csv", new Blob([`# thresholds: ${thrNote()}; detections >= ${meta.base}, "kept" = at the thresholds\n` +
         csvText(["site", "date", "drive", "file", "file_start", "duration_s", "class", "start_s", "end_s", "clock_time", "score", "kept"], reviewRows())], {type: "text/csv"})));
       const clear = document.createElement("button"); clear.type = "button"; clear.textContent = tr("rv.clear");
-      clear.addEventListener("click", () => { review = []; saveReview(); renderReview(); renderSite(); });
+      clear.addEventListener("click", () => { review = []; reviewChanged(); });
       tools.append(exp, clear); head.append(tools);
     }
     box.append(head);
@@ -1542,26 +1572,21 @@ const DEPTS = /*__DEPTS__*/;
     xZoom(svg, [[M.l, 0], [W - M.r, H]], 40, () => state.seasonT, t => { state.seasonT = t; }, place, "season-zoom");
   }
 
-  // ---------------------------------------------------------------- presence (HTML table; SVG built for export)
+  // ---------------------------------------------------------------- presence and activity by site: status | month | week
   const monthsAll = d3.utcMonth.range(d3.utcMonth.floor(dateExtent[0]), d3.utcDay.offset(dateExtent[1], 1));
-  function monthly(cls) {
-    const out = new Map();
-    evenings.forEach(d => { const key = `${d.site}|${d.date.slice(0, 7)}`, v = out.get(key) || {hours: 0, ev: 0};
-                            v.hours += d.hours; v.ev += evCount(d.site, d.date, cls); out.set(key, v); });
-    return out;
-  }
-  function presenceModel() {
-    const month = state.presenceMode === "month", cls = state.cls < 0 ? 0 : state.cls;
-    const cols = month ? monthsAll.map(m => ({key: d3.utcFormat("%Y-%m")(m), label: d3.utcFormat("%b")(m)}))
-                       : CLASSES.map((c, j) => ({key: j, label: cname(c)}));
-    return {month, cls, cols, by: month ? monthly(cls) : null,
-            groups: d3.groups(siteOrder.filter(inScope), i => SITES[i].dept_name)};
+  function presenceModel() {             // the status view: site x class
+    return {cols: CLASSES.map((c, j) => ({key: j, label: cname(c)})), groups: d3.groups(siteOrder.filter(inScope), i => SITES[i].dept_name)};
   }
   function renderPresence() {
-    const el = document.getElementById("presence"); el.replaceChildren();
-    const {month, cls, cols, by, groups} = presenceModel();
-    document.getElementById("presence-sub").innerHTML = month
-      ? tr("info.presenceMonth", cname(CLASSES[cls]), fThr(state.thr[CLASSES[cls]])) : tr("info.presenceStatus");
+    const mode = state.presenceMode, statusView = mode === "status";
+    const scopeName = state.dept === "All" ? tr("allSites") : state.dept;
+    document.getElementById("presence-title").textContent = tr("pr.title", statusView ? null : className(state.cls), scopeName);
+    document.getElementById("presence-sub").innerHTML = statusView ? tr("info.presenceStatus") : tr("info.activity", mode);
+    const el = document.getElementById("presence"), grid = document.getElementById("heat");
+    el.replaceChildren(); grid.replaceChildren();
+    el.hidden = !statusView; grid.hidden = statusView;
+    if (!statusView) { renderActivity(mode); return; }
+    const {cols, groups} = presenceModel();
     const table = document.createElement("table"); table.className = "ptable";
     const thead = table.createTHead().insertRow();
     const th0 = document.createElement("th"); th0.className = "site"; th0.textContent = tr("site.title"); thead.append(th0);
@@ -1577,42 +1602,23 @@ const DEPTS = /*__DEPTS__*/;
         const name = rowEl.insertCell(); name.className = "site"; name.textContent = SITES[i].short; name.title = SITES[i].site;
         cols.forEach(c => {
           const td = rowEl.insertCell();
-          if (month) {
-            const v = by.get(`${i}|${c.key}`), cell = document.createElement("span"); cell.className = "cell";
-            if (!v || !v.hours) { cell.style.background = `repeating-linear-gradient(45deg, var(--surface) 0 3px, var(--hatch) 3px 5px)`; }
-            else if (v.ev) cell.style.background = classColor(cls);
-            else { cell.style.background = "var(--surface-2)"; cell.style.outline = "1px solid var(--line)"; }
-            td.append(cell);
-            hover(d3.select(td).datum(v), vv => [{label: `${SITES[i].short} · ${c.label}`}, {value: vv ? d3.format(".0f")(vv.hours) : "0", label: tr("hoursRec")},
-                                                 {color: classColor(cls), value: vv ? vv.ev : 0, label: tr("pr.events", cname(CLASSES[cls]))}]);
-          } else {
-            const st = status(i, c.key), svg = d3.select(td).append("svg").attr("width", 16).attr("height", 14);
-            statusStyle(svg.append("circle").attr("cx", 8).attr("cy", 7).attr("r", st === "none" ? 2.5 : 5.5), c.key, st);
-            hover(svg, () => [{label: `${SITES[i].short} · ${c.label}`}, {color: classColor(c.key), value: fInt(siteCounts[i][c.key]), label: tr("events")}, {label: statusText(st)}, {label: checkedText(checked(i, c.key))}]);
-          }
+          const st = status(i, c.key), svg = d3.select(td).append("svg").attr("width", 16).attr("height", 14);
+          statusStyle(svg.append("circle").attr("cx", 8).attr("cy", 7).attr("r", st === "none" ? 2.5 : 5.5), c.key, st);
+          hover(svg, () => [{label: `${SITES[i].short} · ${c.label}`}, {color: classColor(c.key), value: fInt(siteCounts[i][c.key]), label: tr("events")},
+                            {label: statusText(st)}, {label: checkedText(checked(i, c.key))}]);
         });
       });
     });
     el.append(table);
-    const leg = document.getElementById("presence-legend"); leg.replaceChildren();
-    if (month) {
-      [[tr("pr.detected"), classColor(cls), null], [tr("pr.recNone"), "var(--surface-2)", "var(--line)"], [tr("pr.notRec"), "hatch", null]].forEach(([t, fill, stroke]) => {
-        const item = document.createElement("span"); item.className = "item";
-        const sw = document.createElement("span"); sw.className = "cell"; sw.style.cssText = "display:inline-block;width:16px;height:10px;border-radius:2px";
-        sw.style.background = fill === "hatch" ? "repeating-linear-gradient(45deg, var(--surface) 0 3px, var(--hatch) 3px 5px)" : fill;
-        if (stroke) sw.style.outline = `1px solid ${stroke}`;
-        item.append(sw, document.createTextNode(t)); leg.append(item);
-      });
-    } else statusLegend(leg, state.cls < 0 ? 0 : state.cls);
+    statusLegend(document.getElementById("presence-legend"), state.cls < 0 ? 0 : state.cls);
   }
-  function presenceSvg() {                // the table as an SVG, for SVG / PNG export
-    const {month, cls, cols, by, groups} = presenceModel();
-    const rowH = 15, M = {l: 230, t: 26, r: 6, b: 6}, colW = month ? 54 : 74;
+  function presenceSvg() {                // the status table as an SVG, for SVG / PNG export
+    const {cols, groups} = presenceModel();
+    const rowH = 15, M = {l: 230, t: 26, r: 6, b: 6}, colW = 74;
     const nRows = d3.sum(groups, g => g[1].length);
     const H = M.t + nRows * rowH + groups.length * 16 + M.b, W = M.l + cols.length * colW + M.r;
     const svg = d3.create("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H);
     svg.append("rect").attr("width", W).attr("height", H).attr("fill", "var(--surface)");
-    hatchDefs(svg, "hatch-presence-x");
     cols.forEach((c, k) => svg.append("text").attr("x", M.l + k * colW + colW / 2).attr("y", 16).attr("text-anchor", "middle").attr("font-size", 11).style("fill", "var(--ink)").text(c.label));
     let y = M.t;
     groups.forEach(([dept, idx]) => {
@@ -1620,17 +1626,84 @@ const DEPTS = /*__DEPTS__*/;
       idx.forEach(i => {
         const row = svg.append("g").attr("transform", `translate(0,${y})`);
         row.append("text").attr("x", 10).attr("y", rowH - 4).attr("font-size", 11).text(SITES[i].short);
-        cols.forEach((c, k) => {
-          const cx = M.l + k * colW + colW / 2;
-          if (month) {
-            const v = by.get(`${i}|${c.key}`), cell = row.append("rect").attr("x", cx - colW / 2 + 3).attr("y", 2).attr("width", colW - 6).attr("height", rowH - 4).attr("rx", 2);
-            if (!v || !v.hours) cell.attr("fill", "url(#hatch-presence-x)"); else if (v.ev) cell.attr("fill", classColor(cls)); else cell.attr("fill", "var(--surface-2)").attr("stroke", "var(--line)");
-          } else { const st = status(i, c.key); statusStyle(row.append("circle").attr("cx", cx).attr("cy", rowH / 2).attr("r", st === "none" ? 2.5 : 5.5), c.key, st); }
-        });
+        cols.forEach((c, k) => { const st = status(i, c.key);
+          statusStyle(row.append("circle").attr("cx", M.l + k * colW + colW / 2).attr("cy", rowH / 2).attr("r", st === "none" ? 2.5 : 5.5), c.key, st); });
         y += rowH;
       });
     });
     return svg.node();
+  }
+  // events per hour recorded, by site and month or week (fixed labels + cells that fill the width, scrolling if they can't)
+  const periodsOf = (mode) => mode === "month" ? monthsAll : weeks;
+  const periodKey = (mode, date) => mode === "month" ? +d3.utcMonth.floor(parseDay(date)) : +weekOf(date);
+  function activityBox(mode, cls) {
+    const box = new Map();
+    evenings.forEach(d => { const key = `${d.site}|${periodKey(mode, d.date)}`, v = box.get(key) || {hours: 0, ev: 0};
+      v.hours += d.hours; v.ev += evCount(d.site, d.date, cls); box.set(key, v); });
+    return box;
+  }
+  function renderActivity(mode) {
+    const LW = narrow() ? 132 : 210, maxChars = Math.floor((LW - 14) / 5.7), month = mode === "month";
+    const fit = (name) => name.length > maxChars ? name.slice(0, maxChars - 1) + "…" : name;
+    const el = document.getElementById("heat"), cls = state.cls, periods = periodsOf(mode);
+    const avail = Math.max(120, (el.clientWidth || widthOf("presence-legend", 900)) - LW - 10);
+    const cellW = Math.max(month ? 30 : 16, Math.min(month ? 180 : 70, Math.floor(avail / periods.length)));
+    const rowH = 14, top = 34, groups = d3.groups(siteOrder.filter(inScope), i => SITES[i].dept_name);
+    const H = top + d3.sum(groups, g => g[1].length) * rowH + groups.length * 16 + 8, CW = periods.length * cellW + 8;
+    const labels = d3.select(el).append("div").attr("class", "labels").append("svg").attr("viewBox", `0 0 ${LW} ${H}`).attr("width", LW).attr("height", H);
+    const cells = d3.select(el).append("div").attr("class", "cells").append("svg").attr("viewBox", `0 0 ${CW} ${H}`).attr("width", CW).attr("height", H)
+      .attr("role", "img").attr("aria-label", tr("heat.aria"));
+    [labels, cells].forEach(s => s.append("rect").attr("width", "100%").attr("height", H).attr("fill", "var(--surface)"));
+    hatchDefs(cells, "hatch-heat");
+    const box = activityBox(mode, cls);
+    const vmax = d3.max(box.values(), v => v.hours ? v.ev / v.hours : 0) || 1;
+    const ramp = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
+    const color = d3.scaleSequentialSqrt(d3.interpolateRgbBasis(ramp)).domain([0, vmax]);
+    const every = Math.max(1, Math.ceil((month ? 40 : 46) / cellW)), monthName = d3.utcFormat("%b"), monthLong = d3.utcFormat("%B %Y");
+    periods.forEach((w, k) => { if (k % every === 0) cells.append("text").attr("x", month ? k * cellW + cellW / 2 : k * cellW + 1).attr("y", top - 10)
+      .attr("text-anchor", month ? "middle" : "start").attr("font-size", 10).text(month ? monthName(w) : fmtShort(w)); });
+    let y = top;
+    groups.forEach(([dept, idx]) => {
+      labels.append("text").attr("x", 4).attr("y", y + 11).attr("font-size", 11).attr("font-weight", 650).style("fill", "var(--ink)").text(dept); y += 16;
+      idx.forEach(i => {
+        labels.append("text").attr("x", 10).attr("y", y + rowH - 3).attr("font-size", 10.5).style("cursor", "pointer")
+          .style("fill", i === state.site ? "var(--ink)" : null).attr("font-weight", i === state.site ? 700 : null).text(fit(SITES[i].short))
+          .on("click", () => selectSite(i)).append("title").text(SITES[i].short);
+        const row = cells.append("g").attr("transform", `translate(0,${y})`).style("cursor", "pointer").on("click", () => selectSite(i));
+        periods.forEach((w, k) => {
+          const v = box.get(`${i}|${+w}`);
+          const r = row.append("rect").attr("x", k * cellW + 1).attr("y", 1).attr("width", cellW - 2).attr("height", rowH - 2).attr("rx", 2);
+          if (!v || !v.hours) r.attr("fill", "url(#hatch-heat)"); else r.attr("fill", v.ev ? color(v.ev / v.hours) : "var(--surface-2)");
+          hover(r, () => [{label: month ? `${SITES[i].short} · ${monthLong(w)}` : tr("heat.week", SITES[i].short, fmtShort(w))},
+                          {value: v && v.hours ? f2(v.ev / v.hours) : "–", label: tr("evPerH", className(cls))},
+                          {value: v ? v.ev : 0, label: tr("events")}, {value: v ? d3.format(".1f")(v.hours) : 0, label: tr("hoursRec")}]);
+        });
+        y += rowH;
+      });
+    });
+    const leg = document.getElementById("presence-legend"); leg.replaceChildren();
+    const item = document.createElement("span"); item.className = "item";
+    const ls = d3.select(item).append("svg").attr("width", 230).attr("height", 30);
+    const grad = ls.append("defs").append("linearGradient").attr("id", "heat-grad");
+    d3.range(0, 1.01, 0.1).forEach(t => grad.append("stop").attr("offset", t).attr("stop-color", color(t * t * vmax)));
+    ls.append("rect").attr("x", 6).attr("y", 2).attr("width", 200).attr("height", 10).attr("rx", 2).attr("fill", "url(#heat-grad)");
+    [0, vmax / 4, vmax].forEach(v => ls.append("text").attr("x", 6 + 200 * Math.sqrt(v / vmax)).attr("y", 26).attr("font-size", 10).attr("text-anchor", "middle").text(d3.format(".1f")(v)));
+    item.append(document.createTextNode(tr("heat.legend"))); leg.append(item);
+    [[tr("pr.recNone"), "var(--surface-2)", "var(--line)"], [tr("pr.notRec"), "hatch", null]].forEach(([t, fill, stroke]) => {
+      const it = document.createElement("span"); it.className = "item";
+      const sw = document.createElement("span"); sw.style.cssText = "display:inline-block;width:16px;height:10px;border-radius:2px";
+      sw.style.background = fill === "hatch" ? "repeating-linear-gradient(45deg, var(--surface) 0 3px, var(--hatch) 3px 5px)" : fill;
+      if (stroke) sw.style.outline = `1px solid ${stroke}`;
+      it.append(sw, document.createTextNode(t)); leg.append(it);
+    });
+  }
+  function activityCsv(mode) {            // site x month or week: hours and events per class
+    const rows = [], boxes = CLASSES.map((_, j) => activityBox(mode, j));
+    siteOrder.filter(inScope).forEach(i => periodsOf(mode).forEach(w => {
+      const v = boxes[0].get(`${i}|${+w}`);
+      if (v && v.hours) rows.push([SITES[i].site, SITES[i].dept_name, fmtDay(w), v.hours.toFixed(2)].concat(boxes.map(b => b.get(`${i}|${+w}`).ev)));
+    }));
+    return [["site", "departement", mode === "month" ? "month_start" : "week_start", "hours"].concat(CLASSES), rows];
   }
 
   // ---------------------------------------------------------------- time from sunset
@@ -1706,15 +1779,13 @@ const DEPTS = /*__DEPTS__*/;
     const svg = d3.select(el).append("svg").attr("viewBox", `0 0 ${W} ${H}`).attr("width", W).attr("height", H).attr("role", "img")
       .attr("aria-label", tr("ov.aria"));
     svg.append("rect").attr("width", W).attr("height", H).attr("fill", "var(--surface)");
+    svg.append("defs").append("clipPath").attr("id", "overview-clip").append("rect").attr("x", M.l).attr("width", W - M.l - M.r).attr("height", H);
+    const plot = () => svg.append("g").attr("clip-path", "url(#overview-clip)");         // everything placed on dates is clipped
     const x = d3.scaleUtc().domain([weeks[0], d3.utcDay.offset(dateExtent[1], 1)]).range([M.l, W - M.r]);
     const plotW = W - M.l - M.r, nTicks = Math.max(2, Math.floor(plotW / 80));
-    const weekW = Math.max(2, x(d3.utcDay.offset(weeks[0], 7)) - x(weeks[0]));
-    const color = classColor(cls);
+    const color = classColor(cls), f1 = d3.format(".1f");
     const title = (y, text) => svg.append("text").attr("x", small ? 4 : M.l).attr("y", y).attr("font-size", 12).attr("font-weight", 600)
       .style("fill", "var(--ink)").text(text);
-    const dateAxis = (y) => svg.append("g").attr("transform", `translate(0,${y})`)
-      .call(d3.axisBottom(x).ticks(nTicks).tickFormat(fmtShort).tickSizeOuter(0))
-      .call(g => g.selectAll("line,path").attr("stroke", "var(--line)")).call(g => g.selectAll("text").attr("font-size", 10));
     // (a) pooled weekly rate
     const rates = weeks.map(w => ({w, hours: hoursW.get(+w) || 0, ev: evW.get(+w) || 0})).map(d => ({...d, rate: d.hours ? d.ev / d.hours : 0}));
     const yA = d3.scaleLinear().domain([0, d3.max(rates, d => d.rate) || 1]).nice().range([topA + aH, topA + 6]);
@@ -1722,27 +1793,24 @@ const DEPTS = /*__DEPTS__*/;
     svg.append("g").attr("transform", `translate(${M.l},0)`).call(d3.axisLeft(yA).ticks(4).tickSize(-plotW))
       .call(g => g.select(".domain").remove()).call(g => g.selectAll("line").attr("stroke", "var(--line)").attr("stroke-opacity", 0.6))
       .call(g => g.selectAll("text").attr("font-size", 10));
-    hover(svg.append("g").selectAll("rect").data(rates.filter(d => d.ev > 0)).join("rect")
-      .attr("x", d => x(d.w) + 1).attr("width", Math.max(1, weekW - 2)).attr("y", d => yA(d.rate)).attr("height", d => yA(0) - yA(d.rate)).attr("rx", 2).attr("fill", color),
+    const barsA = hover(plot().selectAll("rect").data(rates.filter(d => d.ev > 0)).join("rect")
+      .attr("y", d => yA(d.rate)).attr("height", d => yA(0) - yA(d.rate)).attr("rx", 2).attr("fill", color),
       d => [{label: tr("ov.week", fmtShort(d.w))}, {color, value: f2(d.rate), label: tr("evPerH", className(cls))}, {value: fInt(d.ev), label: tr("events")},
             {value: d3.format(",.0f")(d.hours), label: tr("hoursRec")}]);
     // (b) recording effort, its own small chart (never a second y-axis on the first one)
     const effort = weeks.map(w => ({w, n: (sitesW.get(+w) || new Set()).size})), nMax = d3.max(effort, d => d.n) || 1;
     const yE = d3.scaleLinear().domain([0, nMax]).range([topE + eH, topE + 4]);
     title(topE - 8, tr("ov.sitesRec", nMax));
-    hover(svg.append("g").selectAll("rect").data(effort).join("rect").attr("x", d => x(d.w) + 1).attr("width", Math.max(1, weekW - 2))
+    const barsE = hover(plot().selectAll("rect").data(effort).join("rect")
       .attr("y", d => yE(d.n)).attr("height", d => yE(0) - yE(d.n)).attr("rx", 2).attr("fill", "var(--effort)"),
       d => [{label: tr("ov.week", fmtShort(d.w))}, {value: d.n, label: tr("ov.sitesRecording")}]);
-    dateAxis(axisY);
-    // (c) per site: one dot per evening with detections, or a rate curve (shared scale)
+    const axisTop = svg.append("g").attr("transform", `translate(0,${axisY})`);
+    // (c) per site: one dot per evening with detections, or a rate curve (shared scale); click an evening = review list
     title(top3 - 14, curve ? tr("ov.curveTitle", plural(perSite.length, "site")) : tr("ov.dotsTitle", plural(perSite.length, "site")));
     const bottom = top3 + perSite.length * rowH;
-    svg.append("g").selectAll("line").data(x.ticks(nTicks)).join("line")
-      .attr("x1", d => x(d)).attr("x2", d => x(d)).attr("y1", top3 - 4).attr("y2", bottom)
-      .attr("stroke", "var(--line)").attr("stroke-dasharray", "2 3");
-    const half = Math.max(0.5, (x(d3.utcDay.offset(weeks[0], 1)) - x(weeks[0])) / 2);
+    const grid = plot();
     const series = perSite.map(d => {                    // per recorded evening: events of the class, hours
-      const recs = (eveningsBySite.get(d.i) || []).map(e => ({day: parseDay(e.date), hours: e.hours, ev: evCount(d.i, e.date, cls)}))
+      const recs = (eveningsBySite.get(d.i) || []).map(e => ({day: parseDay(e.date), date: e.date, hours: e.hours, ev: evCount(d.i, e.date, cls)}))
         .sort((a, b) => a.day - b.day);
       if (curve) recs.forEach((r, k) => {             // centred 7-day window over the recorded evenings
         let ev = 0, h = 0;
@@ -1755,39 +1823,76 @@ const DEPTS = /*__DEPTS__*/;
     const maxRate = curve ? d3.max(series, s => d3.max(s, r => r.rate)) || 1 : 1;
     const maxDay = d3.max(series, s => d3.max(s, r => r.ev)) || 1;
     const rDot = d3.scaleSqrt().domain([1, maxDay]).range([1.8, small ? 5 : 6]);
-    perSite.forEach((d, k) => {
-      const rowTop = top3 + k * rowH, g = svg.append("g");
+    const labels = svg.append("g");
+    let xz = x, dayW = 1;                                 // current (zoomed) scale and width of one day
+    const rows = perSite.map((d, k) => {
+      const rowTop = top3 + k * rowH, g = plot(), recs = series[k], byDate = new Map(recs.map(r => [r.date, r]));
       const base = curve ? rowTop + rowH - 3 : (small ? rowTop + 18 : rowTop + rowH / 2);
-      const name = g.append("text").attr("font-size", 10.5).style("fill", d.i === state.site ? "var(--ink)" : null)
-        .attr("font-weight", d.i === state.site ? 700 : null).text(SITES[d.i].short);
+      const row = {d, recs, base, rowTop, byDate};
+      const peak = d3.greatest(recs, r => curve ? r.rate : r.ev);
+      const name = labels.append("text").attr("font-size", 10.5).style("fill", d.i === state.site ? "var(--ink)" : null).style("cursor", "pointer")
+        .attr("font-weight", d.i === state.site ? 700 : null).text(SITES[d.i].short).on("click", () => selectSite(d.i));
       if (small) name.attr("x", M.l).attr("y", rowTop + 9);
       else name.attr("x", M.l - 8).attr("y", base + (curve ? 0 : 4)).attr("text-anchor", "end");
-      g.append("text").attr("x", W - M.r + 6).attr("y", base + (curve ? 0 : 4)).attr("font-size", 10).style("fill", "var(--ink-2)").text(fInt(d.n));
-      const recs = series[k];
-      if (curve) {
-        const yC = d3.scaleSqrt().domain([0, maxRate]).range([0, rowH - (small ? 16 : 6)]);
-        g.append("line").attr("x1", x(d.r0)).attr("x2", x(d3.utcDay.offset(d.r1, 1))).attr("y1", base).attr("y2", base)
-          .attr("stroke", "var(--effort)").attr("stroke-width", 1.5);
-        g.append("path").datum(recs).attr("fill", color).attr("fill-opacity", 0.75).attr("stroke", color).attr("stroke-width", 1)
-          .attr("d", d3.area().x(r => x(r.day) + half).y0(base).y1(r => base - yC(r.rate)).curve(d3.curveMonotoneX));
-      } else {
-        g.append("line").attr("x1", x(d.r0)).attr("x2", x(d3.utcDay.offset(d.r1, 1))).attr("y1", base).attr("y2", base)
-          .attr("stroke", "var(--effort)").attr("stroke-width", 4).attr("stroke-linecap", "round");
-        g.append("line").attr("x1", x(d.first)).attr("x2", x(d.last)).attr("y1", base).attr("y2", base)
-          .attr("stroke", color).attr("stroke-width", 1).attr("stroke-opacity", 0.35);
-        g.append("g").selectAll("circle").data(recs.filter(r => r.ev > 0)).join("circle")
-          .attr("cx", r => x(r.day) + half).attr("cy", base).attr("r", r => rDot(r.ev)).attr("fill", color).attr("fill-opacity", 0.85);
-        [[d.first, d.openFirst], [d.last, d.openLast]].forEach(([day, open]) => { if (open)
-          g.append("circle").attr("cx", x(day) + half).attr("cy", base).attr("r", 6.5).attr("fill", "none").attr("stroke", color).attr("stroke-width", 1.2); });
-      }
-      const peak = d3.greatest(recs, r => curve ? r.rate : r.ev);
-      hover(g.style("cursor", "pointer").on("click", () => selectSite(d.i)), () => [{label: `${SITES[d.i].short} · ${SITES[d.i].dept_name}`},
+      hover(name, () => [{label: `${SITES[d.i].short} · ${SITES[d.i].dept_name}`},
         {value: fInt(d.n), label: tr("ov.evOn", className(cls), recs.filter(r => r.ev > 0).length, recs.length)},
         {label: tr("ov.recorded", fmtShort(d.r0), fmtShort(d.r1))},
         {color, label: tr("ov.firstLast", fmtShort(d.first), d.openFirst, fmtShort(d.last), d.openLast)},
         {color, label: curve ? tr("ov.peak", f2(peak.rate), fmtShort(peak.day)) : tr("ov.busiest", fmtShort(peak.day), peak.ev)}]);
+      labels.append("text").attr("x", W - M.r + 6).attr("y", base + (curve ? 0 : 4)).attr("font-size", 10).style("fill", "var(--ink-2)").text(fInt(d.n));
+      if (curve) {
+        row.yC = d3.scaleSqrt().domain([0, maxRate]).range([0, rowH - (small ? 16 : 6)]);
+        row.rec = g.append("line").attr("y1", base).attr("y2", base).attr("stroke", "var(--effort)").attr("stroke-width", 1.5);
+        row.area = g.append("path").datum(recs).attr("fill", color).attr("fill-opacity", 0.75).attr("stroke", color).attr("stroke-width", 1);
+      } else {
+        row.rec = g.append("line").attr("y1", base).attr("y2", base).attr("stroke", "var(--effort)").attr("stroke-width", 4).attr("stroke-linecap", "round");
+        row.span = g.append("line").attr("y1", base).attr("y2", base).attr("stroke", color).attr("stroke-width", 1).attr("stroke-opacity", 0.35);
+        row.dots = g.append("g").selectAll("circle").data(recs.filter(r => r.ev > 0)).join("circle")
+          .attr("cy", base).attr("r", r => rDot(r.ev)).attr("fill", color).attr("fill-opacity", 0.85);
+        row.rings = g.append("g").selectAll("circle").data([[d.first, d.openFirst], [d.last, d.openLast]].filter(([, open]) => open)).join("circle")
+          .attr("cy", base).attr("r", 6.5).attr("fill", "none").attr("stroke", color).attr("stroke-width", 1.2);
+      }
+      row.picked = g.append("g").style("pointer-events", "none");
+      // one hit area per row: the date under the pointer picks the evening
+      const dateAt = (e) => fmtDay(d3.utcDay.floor(xz.invert(d3.pointer(e, svg.node())[0])));
+      const tipRows = (date) => { const r = byDate.get(date);
+        return r ? [{label: `${SITES[d.i].short} · ${date}`}, {color, value: fInt(r.ev), label: tr("pr.events", className(cls))},
+                    {value: f1(r.hours), label: tr("hoursRec")}, {label: inReview(d.i, date) ? tr("rv.in") : tr("rv.add")}]
+                 : [{label: `${SITES[d.i].short} · ${date}`}, {label: tr("ov.noRec")}]; };
+      g.append("rect").attr("x", M.l).attr("y", rowTop).attr("width", plotW).attr("height", rowH).attr("fill", "transparent").style("cursor", "pointer")
+        .on("pointermove", (e) => { if (e.pointerType !== "touch") showTip(e, tipRows(dateAt(e))); })
+        .on("pointerleave", (e) => { if (e.pointerType !== "touch") hideTip(); })
+        .on("click", (e) => { const date = dateAt(e);
+          if (byDate.has(date)) toggleReview(d.i, date);
+          if (coarse || byDate.has(date)) { showTip(e, tipRows(date)); e.stopPropagation(); } });
+      return row;
     });
-    dateAxis(bottom + 4);
+    const axisBottom = svg.append("g").attr("transform", `translate(0,${bottom + 4})`);
+    const drawPicked = () => rows.forEach(r => r.picked.selectAll("rect").data(r.recs.filter(q => inReview(r.d.i, q.date)), q => q.date).join("rect")
+      .attr("x", q => xz(q.day) - 1).attr("width", dayW + 2).attr("y", r.rowTop + 1).attr("height", rowH - 2).attr("rx", 2)
+      .attr("fill", "none").attr("stroke", "var(--ink)").attr("stroke-width", 1.5));
+    const place = (t) => {
+      xz = t.rescaleX(x); dayW = Math.max(1, xz(d3.utcDay.offset(weeks[0], 1)) - xz(weeks[0]));
+      const half = dayW / 2, weekW = dayW * 7;
+      barsA.attr("x", d => xz(d.w) + 1).attr("width", Math.max(1, weekW - 2));
+      barsE.attr("x", d => xz(d.w) + 1).attr("width", Math.max(1, weekW - 2));
+      [axisTop, axisBottom].forEach(a => a.call(d3.axisBottom(xz).ticks(nTicks).tickFormat(fmtShort).tickSizeOuter(0))
+        .call(g => g.selectAll("line,path").attr("stroke", "var(--line)")).call(g => g.selectAll("text").attr("font-size", 10)));
+      grid.selectAll("line").data(xz.ticks(nTicks)).join("line").attr("x1", d => xz(d)).attr("x2", d => xz(d)).attr("y1", top3 - 4).attr("y2", bottom)
+        .attr("stroke", "var(--line)").attr("stroke-dasharray", "2 3");
+      rows.forEach(r => {
+        r.rec.attr("x1", xz(r.d.r0)).attr("x2", xz(d3.utcDay.offset(r.d.r1, 1)));
+        if (curve) r.area.attr("d", d3.area().x(q => xz(q.day) + half).y0(r.base).y1(q => r.base - r.yC(q.rate)).curve(d3.curveMonotoneX));
+        else {
+          r.span.attr("x1", xz(r.d.first) + half).attr("x2", xz(r.d.last) + half);
+          r.dots.attr("cx", q => xz(q.day) + half);
+          r.rings.attr("cx", ([day]) => xz(day) + half);
+        }
+      });
+      drawPicked();
+    };
+    el._picked = drawPicked;                              // toggleReview redraws the outlines only
+    xZoom(svg, [[M.l, 0], [W - M.r, H]], 30, () => state.overviewT, t => { state.overviewT = t; }, place, "overview-zoom", {buttons: true, ctrlWheel: true});
     // summary: one short line, the detail by département folded
     el._rows = perSite;
     const sum = document.getElementById("overview-summary"), depts = document.getElementById("overview-depts");
@@ -2432,54 +2537,6 @@ const DEPTS = /*__DEPTS__*/;
     else download(`snipe_report_${X.lang}.html`, new Blob([html], {type: "text/html"}));     // pop-ups blocked: save it instead
   }
 
-  // ---------------------------------------------------------------- weekly heatmap (fixed labels + scrolling cells)
-  function renderHeat() {
-    const LW = narrow() ? 132 : 210, maxChars = Math.floor((LW - 14) / 5.7);
-    const fit = (name) => name.length > maxChars ? name.slice(0, maxChars - 1) + "…" : name;
-    const el = document.getElementById("heat"); el.replaceChildren();
-    const cls = state.cls, scopeName = state.dept === "All" ? tr("allSites") : state.dept;
-    document.getElementById("heat-title").textContent = tr("heat.title", className(cls), scopeName);
-    const cellW = 22, rowH = 14, top = 34, groups = d3.groups(siteOrder.filter(inScope), i => SITES[i].dept_name);
-    const H = top + d3.sum(groups, g => g[1].length) * rowH + groups.length * 16 + 8, CW = weeks.length * cellW + 8;
-    const labels = d3.select(el).append("div").attr("class", "labels").append("svg").attr("viewBox", `0 0 ${LW} ${H}`).attr("width", LW).attr("height", H);
-    const cells = d3.select(el).append("div").attr("class", "cells").append("svg").attr("viewBox", `0 0 ${CW} ${H}`).attr("width", CW).attr("height", H)
-      .attr("role", "img").attr("aria-label", tr("heat.aria"));
-    [labels, cells].forEach(s => s.append("rect").attr("width", "100%").attr("height", H).attr("fill", "var(--surface)"));
-    hatchDefs(cells, "hatch-heat");
-    const box = new Map();
-    evenings.forEach(d => { const key = `${d.site}|${+weekOf(d.date)}`, v = box.get(key) || {hours: 0, ev: 0};
-      v.hours += d.hours; v.ev += evCount(d.site, d.date, cls); box.set(key, v); });
-    const vmax = d3.max(box.values(), v => v.hours ? v.ev / v.hours : 0) || 1;
-    const ramp = ["#cde2fb", "#9ec5f4", "#6da7ec", "#3987e5", "#256abf", "#184f95", "#0d366b"];
-    const color = d3.scaleSequentialSqrt(d3.interpolateRgbBasis(ramp)).domain([0, vmax]);
-    weeks.forEach((w, k) => { if (k % 2 === 0) cells.append("text").attr("x", k * cellW + 1).attr("y", top - 10).attr("font-size", 10).text(fmtShort(w)); });
-    let y = top;
-    groups.forEach(([dept, idx]) => {
-      labels.append("text").attr("x", 4).attr("y", y + 11).attr("font-size", 11).attr("font-weight", 650).style("fill", "var(--ink)").text(dept); y += 16;
-      idx.forEach(i => {
-        labels.append("text").attr("x", 10).attr("y", y + rowH - 3).attr("font-size", 10.5).style("cursor", "pointer")
-          .style("fill", i === state.site ? "var(--ink)" : null).attr("font-weight", i === state.site ? 700 : null).text(fit(SITES[i].short))
-          .on("click", () => selectSite(i)).append("title").text(SITES[i].short);
-        const row = cells.append("g").attr("transform", `translate(0,${y})`).style("cursor", "pointer").on("click", () => selectSite(i));
-        weeks.forEach((w, k) => {
-          const v = box.get(`${i}|${+w}`);
-          const r = row.append("rect").attr("x", k * cellW + 1).attr("y", 1).attr("width", cellW - 2).attr("height", rowH - 2).attr("rx", 2);
-          if (!v || !v.hours) r.attr("fill", "url(#hatch-heat)"); else r.attr("fill", v.ev ? color(v.ev / v.hours) : "var(--surface-2)");
-          hover(r, () => [{label: tr("heat.week", SITES[i].short, fmtShort(w))}, {value: v && v.hours ? f2(v.ev / v.hours) : "–", label: tr("evPerH", className(cls))},
-                          {value: v ? v.ev : 0, label: tr("events")}, {value: v ? d3.format(".1f")(v.hours) : 0, label: tr("hoursRec")}]);
-        });
-        y += rowH;
-      });
-    });
-    const leg = document.getElementById("heat-legend"); leg.replaceChildren();
-    const item = document.createElement("span"); item.className = "item";
-    const ls = d3.select(item).append("svg").attr("width", 230).attr("height", 30);
-    const grad = ls.append("defs").append("linearGradient").attr("id", "heat-grad");
-    d3.range(0, 1.01, 0.1).forEach(t => grad.append("stop").attr("offset", t).attr("stop-color", color(t * t * vmax)));
-    ls.append("rect").attr("x", 6).attr("y", 2).attr("width", 200).attr("height", 10).attr("rx", 2).attr("fill", "url(#heat-grad)");
-    [0, vmax / 4, vmax].forEach(v => ls.append("text").attr("x", 6 + 200 * Math.sqrt(v / vmax)).attr("y", 26).attr("font-size", 10).attr("text-anchor", "middle").text(d3.format(".1f")(v)));
-    item.append(document.createTextNode(tr("heat.legend"))); leg.append(item);
-  }
   function heatSvg() {                    // labels + cells side by side, for export
     const [a, b] = document.querySelectorAll("#heat svg");
     const wa = +a.getAttribute("width"), wb = +b.getAttribute("width"), h = +a.getAttribute("height");
@@ -2537,18 +2594,14 @@ const DEPTS = /*__DEPTS__*/;
                   state.thr[CLASSES[state.cls < 0 ? 0 : state.cls]], d.r.raw, d.r.corr, d.r.low, d.r.high, d.r.judged, d.r.correct, d.r.p ?? "", d.r.pLow ?? "", d.r.pHigh ?? "",
                   mostlyFalse(d.i, state.cls < 0 ? 0 : state.cls)])],
     season: () => state.site === null ? [["date"], []] : [["date", "hours"].concat(CLASSES), (eveningsBySite.get(state.site) || []).map(d => [d.date, d.hours].concat(CLASSES.map((_, j) => evCount(state.site, d.date, j))))],
-    presence: () => [["site", "departement"].concat(CLASSES.map(c => c + "_status")), siteOrder.filter(inScope).map(i => [SITES[i].site, SITES[i].dept_name].concat(CLASSES.map((_, j) => status(i, j))))],
+    presence: () => state.presenceMode !== "status" ? activityCsv(state.presenceMode) : [["site", "departement"].concat(CLASSES.map(c => c + "_status")), siteOrder.filter(inScope).map(i => [SITES[i].site, SITES[i].dept_name].concat(CLASSES.map((_, j) => status(i, j))))],
     night: () => { const n = document.getElementById("night")._counts; return [["bin_start_min"].concat(CLASSES), n.bins.map((b, k) => [b].concat(n.counts.map(c => c[k])))]; },
     overview: () => [["site", "departement", "recording_first", "recording_last", "first_detection", "last_detection", "events", "first_near_start", "last_near_end"],
                      (document.getElementById("overview")._rows || []).map(d => [SITES[d.i].site, SITES[d.i].dept_name, fmtDay(d.r0), fmtDay(d.r1), fmtDay(d.first), fmtDay(d.last), d.n, d.openFirst, d.openLast])],
-    overlapSites: overlapSitesCsv,
-    heat: () => { const rows = []; siteOrder.filter(inScope).forEach(i => weeks.forEach(w => {
-                  const v = (eveningsBySite.get(i) || []).filter(d => +weekOf(d.date) === +w);
-                  if (v.length) rows.push([SITES[i].site, fmtDay(w), d3.sum(v, d => d.hours).toFixed(2)].concat(CLASSES.map((_, j) => d3.sum(v, d => evCount(i, d.date, j))))); }));
-                  return [["site", "week_start", "hours"].concat(CLASSES), rows]; }
+    overlapSites: overlapSitesCsv
   };
-  const panelSvg = {map: () => document.querySelector("#map svg"), season: () => document.querySelector("#season svg"), presence: presenceSvg,
-                    night: () => document.querySelector("#night svg"), overview: () => document.querySelector("#overview svg"), heat: heatSvg,
+  const panelSvg = {map: () => document.querySelector("#map svg"), season: () => document.querySelector("#season svg"), presence: () => state.presenceMode === "status" ? presenceSvg() : heatSvg(),
+                    night: () => document.querySelector("#night svg"), overview: () => document.querySelector("#overview svg"),
                     rel: () => document.querySelector("#rel-sites svg"), overlapSites: () => document.querySelector("#ovs-forest svg"), overlap: () => document.querySelector("#overlap-evenings svg")};
   function buildExportMenus() {                 // one "Export" menu per panel (rebuilt by setLang)
     document.querySelectorAll("details.export").forEach(d => d.remove());
@@ -2568,14 +2621,14 @@ const DEPTS = /*__DEPTS__*/;
   document.addEventListener("click", (e) => document.querySelectorAll("details.export[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
 
   // ---------------------------------------------------------------- go
-  function renderAll() { renderMarks(); renderSite(); renderPresence(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); renderHeat(); renderExport(); }
+  function renderAll() { renderMarks(); renderSite(); renderPresence(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); renderExport(); }
   applyStatic(); renderMeta(); buildControls(); buildExportMenus();
   recompute(); renderThresholds(); renderKpis(); renderReview();
   drawMap(); renderAll(); zoomToDept();
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderKpis(); renderAll(); });
   let resizeTimer = null, lastW = window.innerWidth;
   window.addEventListener("resize", () => { if (Math.abs(window.innerWidth - lastW) < 40) return; lastW = window.innerWidth;
-    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderSite(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); }, 250); });
+    clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { renderSite(); renderPresence(); renderNight(); renderReliability(); renderOverlap(); renderOverview(); }, 250); });
 })();
 </script>
 </body>
