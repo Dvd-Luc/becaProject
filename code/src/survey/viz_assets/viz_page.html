@@ -389,7 +389,7 @@ const DEPTS = /*__DEPTS__*/;
       "kpi.prec": (held, train) => `precision ${held} (heldout)` + (train ? ` · ${train} train` : ""),
       "kpi.notAudited": "precision not audited at this threshold",
       "thr.prec": (v) => `prec. ${v}`, "thr.notAudited": "not audited", "thr.precTitle": "audited precision at heldout sites for this threshold",
-      "thr.reset": "Survey thresholds", "thr.resetTitle": "● marks the thresholds used for the survey results",
+      "thr.reset": "Default thresholds", "thr.resetTitle": "back to the thresholds the page opens with; ● marks the thresholds used for the survey results",
       "site.pick": "— tap a bubble or pick —",
       "pm.status": "Status", "pm.month": "By month",
       "rm.raw": "All detections", "rm.rawTitle": "Bubbles = every detection at the chosen thresholds, per hour recorded",
@@ -643,7 +643,7 @@ const DEPTS = /*__DEPTS__*/;
       "kpi.prec": (held, train) => `précision ${held} (sites test)` + (train ? ` · ${train} entraînement` : ""),
       "kpi.notAudited": "précision non mesurée à ce seuil",
       "thr.prec": (v) => `préc. ${v}`, "thr.notAudited": "non mesurée", "thr.precTitle": "précision mesurée sur les sites test pour ce seuil",
-      "thr.reset": "Seuils de l'inventaire", "thr.resetTitle": "● marque les seuils utilisés pour les résultats de l'inventaire",
+      "thr.reset": "Seuils par défaut", "thr.resetTitle": "revenir aux seuils d'ouverture de la page ; ● marque les seuils utilisés pour les résultats de l'inventaire",
       "site.pick": "— touchez une bulle ou choisissez —",
       "pm.status": "Statut", "pm.month": "Par mois",
       "rm.raw": "Toutes les détections", "rm.rawTitle": "Bulles = toutes les détections aux seuils choisis, par heure enregistrée",
@@ -908,7 +908,7 @@ const DEPTS = /*__DEPTS__*/;
   applyLocale();
   const coarse = matchMedia("(pointer: coarse)").matches;
   const narrow = () => matchMedia("(max-width: 700px)").matches;
-  const state = {cls: Math.max(0, CLASSES.indexOf("Drumming")), thr: {...meta.floors}, dept: "All", basemap: "off",
+  const state = {cls: Math.max(0, CLASSES.indexOf("Drumming")), thr: {...(meta.start || meta.floors)}, dept: "All", basemap: "off",
                  site: null, presenceMode: "status", nightScope: "all", overviewMode: "dots", rateMode: "raw", overlapDays: 14, seasonT: d3.zoomIdentity, nightT: d3.zoomIdentity};
   const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const classColor = (i) => i < 0 ? css("--call-all") : css("--c" + i);
@@ -1072,7 +1072,7 @@ const DEPTS = /*__DEPTS__*/;
     });
     const reset = document.createElement("button"); reset.type = "button"; reset.className = "linkbtn"; reset.textContent = tr("thr.reset");
     reset.title = tr("thr.resetTitle");
-    reset.addEventListener("click", () => { state.thr = {...meta.floors}; thresholdsChanged(); });
+    reset.addEventListener("click", () => { state.thr = {...(meta.start || meta.floors)}; thresholdsChanged(); });
     box.append(reset);
   }
   function thresholdsChanged() { recompute(); renderThresholds(); renderKpis(); renderAll(); }

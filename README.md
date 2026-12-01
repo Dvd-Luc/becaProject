@@ -628,7 +628,8 @@ text, date and number format (remembered in the browser). CSV and GeoJSON column
 Data, d3, d3-tile, the département outlines and the audio examples are inlined.
 
 - **Thresholds:** the viewer picks the threshold per class (0.5 / 0.7 / 0.9; ● marks the
-  survey thresholds). Every view is recomputed, and the audited precision at that
+  survey thresholds). The page opens with `viz.thresholds` (Drumming 0.7; other classes at
+  their survey threshold), and **Default thresholds** goes back to them. Every view is recomputed, and the audited precision at that
   threshold is shown for heldout sites (train in smaller type).
 - **Reliability:** a "How reliable" panel shows precision by score bin (heldout and train
   sites, with CIs), precision per site at the chosen threshold, and what the false detections

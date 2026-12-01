@@ -420,12 +420,35 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
                      "drives": sorted({row["drive"] for row in site_rows}),
                      "hours": round(sum(row["hours"] for row in site_rows), 1),
                      "base": detection_cfg["min_conf"], "floors": floors, "choices": choices,
+                     "start": start_thresholds(viz_cfg, floors, choices),
                      "schedule_start_min": schedule_start, "rounded": round_coords,
                      "audit": audit_bins(cfg), "presence_labels": sorted(presence_labels),
                      "example_s": EXAMPLE_S},
             "classes": order, "sites": site_rows, "evenings": evenings, "events": event_rows, "files": file_rows,
             "examples": example_rows, "reliability": rel_rows, "reliability_totals": rel_totals,
             "confusion": confusion}
+
+
+def start_thresholds(viz_cfg, floors, choices):
+    """Thresholds the page opens with: viz.thresholds, else the survey threshold of each class.
+
+    Args:
+        viz_cfg (dict): The viz config section.
+        floors (dict[str, float]): Survey threshold per class.
+        choices (list[float]): Thresholds offered in the page.
+
+    Returns:
+        dict[str, float]: Starting threshold per class.
+
+    Raises:
+        SystemExit: If viz.thresholds names an unknown class or a threshold the page doesn't offer.
+    """
+    start = dict(floors)
+    for label, value in (viz_cfg.get("thresholds") or {}).items():
+        if label not in floors or value not in choices:
+            raise SystemExit(f"viz.thresholds: {label} {value} must be a class of {sorted(floors)} and one of {choices}")
+        start[label] = value
+    return start
 
 
 def reliability(cfg, events, site_index, order, choices):
