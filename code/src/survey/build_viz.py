@@ -32,6 +32,15 @@ audit and presence queues: an event judged correct ("verified") first, then at o
 the survey threshold, then the current generation, then the highest score. The MP3s are
 cached next to the page (audio_gen<K>/). The audio holds no position.
 
+Verdict counts: every verdict on the current generation's detections (audit and presence
+queues, copied and pack verdicts included) is in the page with its detection's score, so
+the tiles, site card and tooltips show how many detections were checked at the chosen
+thresholds, and how many were right. The "How reliable" table (what the detections were)
+is computed in the page from the random audit verdicts at or above the chosen threshold
+(Unsure left out), each weighted by its sampling stratum (stratum population / verdicts in
+the stratum), as audit_events.py report does: at the lowest threshold it equals
+audit_full_gen<K>_confusion.csv.
+
 Reliability: per site x class x max_conf bin, the precision of the detections from the
 random audit verdicts of the current generation (presence checks left out, Unsure left
 out), as a Beta posterior centred on the audit's population-weighted precision of that
@@ -114,7 +123,7 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from audit_events import bin_names, bin_of, generation_queues
+from audit_events import bin_names, bin_of, generation_queues, stratum_parts
 from detect import post
 from detect_drive import KEYS
 from review import load_judgments
@@ -413,9 +422,7 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
 
     choices = sorted(set(cfg["review"]["audit_bins"][:-1]) | set(floors.values()))
     rel_rows, rel_totals = reliability(cfg, events, site_index, order, choices)
-    confusion_path = Path("results/survey") / f"audit_full_gen{gen}_confusion.csv"
-    confusion = ([[row["predicted"], row["verdict"], int(row["judged"]), float(row["est_events"])]
-                  for row in read_dicts(confusion_path)] if confusion_path.exists() else [])
+    verdicts, strata = verdict_rows(cfg, site_index, order)
     return {"meta": {"gen": gen, "built": datetime.now().strftime("%Y-%m-%d %H:%M"),
                      "drives": sorted({row["drive"] for row in site_rows}),
                      "hours": round(sum(row["hours"] for row in site_rows), 1),
@@ -426,7 +433,52 @@ def build_data(cfg, matched, round_coords, depts, dry_run=False):
                      "example_s": EXAMPLE_S},
             "classes": order, "sites": site_rows, "evenings": evenings, "events": event_rows, "files": file_rows,
             "examples": example_rows, "reliability": rel_rows, "reliability_totals": rel_totals,
-            "confusion": confusion}
+            "verdicts": verdicts, "strata": strata}
+
+
+def verdict_rows(cfg, site_index, order):
+    """Every verdict given on the current generation's detections, for the counts shown in the page.
+
+    Audit and presence queues of drive_detection.gen, all their verdicts: yours, copied from
+    an earlier generation and imported from review packs (the last verdict of an item wins).
+    Audit verdicts carry their sampling stratum (class x site x score bin), whose population
+    comes from <queue>_strata.csv, so the page can weight them as audit_events.py report does.
+
+    Args:
+        cfg (dict): The whole project config.
+        site_index (dict[str, int]): site -> index in the page.
+        order (list[str]): Classes in page order.
+
+    Returns:
+        tuple[list[list], list[list]]: verdicts [site, class, max_conf, verdict, kind, stratum]
+            (verdict = class index, len(order) for Noise, len(order) + 1 for Unsure; kind 0 =
+            audit, the random sample, 1 = presence, chosen by score; stratum = index in the
+            strata list, -1 for presence) and strata [class, bin lower edge or None, population].
+    """
+    gen, rows, strata, stratum_index = cfg["drive_detection"]["gen"], [], [], {}
+    bins = cfg["review"]["audit_bins"]
+    for name, queue_gen, queue_path, judgments_path in generation_queues(cfg):
+        if queue_gen != gen or not judgments_path.exists():
+            continue
+        strata_path = queue_path.with_name(f"{name}_strata.csv")
+        if name.startswith("audit") and strata_path.exists():
+            for row in read_dicts(strata_path):
+                label, _site, bin_name = stratum_parts(row["stratum"], bins)
+                if label in order:
+                    stratum_index[(name, row["stratum"])] = len(strata)
+                    strata.append([order.index(label), float(bin_name.split("-")[0]) if bin_name else None, int(row["population"])])
+        verdicts = load_judgments(judgments_path)
+        for row in read_dicts(queue_path):
+            verdict = verdicts.get(row["item_id"])
+            if verdict is None or row["site"] not in site_index or row["predicted"] not in order:
+                continue
+            code = order.index(verdict) if verdict in order else len(order) + (verdict == "Unsure")
+            rows.append([site_index[row["site"]], order.index(row["predicted"]), round(float(row["max_conf"]), 4),
+                         code, int(name.startswith("presence")), stratum_index.get((name, row.get("stratum", "")), -1)])
+    per_class = Counter(order[row[1]] for row in rows)
+    print(f"verdicts on gen {gen} detections (audit + presence, all thresholds): "
+          + (", ".join(f"{label} {per_class[label]}" for label in order) or "none"))
+    return rows, strata
 
 
 def start_thresholds(viz_cfg, floors, choices):

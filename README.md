@@ -629,7 +629,10 @@ Data, d3, d3-tile, the département outlines and the audio examples are inlined.
 
 - **Thresholds:** the viewer picks the threshold per class (0.5 / 0.7 / 0.9; ● marks the
   survey thresholds). The page opens with `viz.thresholds` (Drumming 0.7; other classes at
-  their survey threshold), and **Default thresholds** goes back to them. Every view is recomputed, and the audited precision at that
+  their survey threshold), and **Default thresholds** goes back to them.
+- **Detections checked:** the class tiles, the site card and the map and presence tooltips say how
+  many detections at the chosen threshold were checked by listening, and how many were right
+  (every verdict on the current generation's detections: audit, presence, copied and team packs). Every view is recomputed, and the audited precision at that
   threshold is shown for heldout sites (train in smaller type).
 - **Reliability:** a "How reliable" panel shows precision by score bin (heldout and train
   sites, with CIs), precision per site at the chosen threshold, and what the false detections
@@ -641,7 +644,10 @@ Data, d3, d3-tile, the département outlines and the audio examples are inlined.
   score (10 detections where 8 of the 10 checked were right ≈ 8 real). The site card and the
   tiles give these counts with 95 % intervals ("≈ 46 estimated real [39–51]"). They rely on
   the audit, so rebuild the page as you judge. Precision by score bin is the audit's
-  stratified (population-weighted) estimate with a cluster bootstrap over sites.
+  stratified (population-weighted) estimate with a cluster bootstrap over sites. The table below
+  (what the detections were) follows the chosen threshold: random audit verdicts of the strata at or
+  above it, each weighted by its stratum's population, as `audit_events.py report` (at 0.5 it equals
+  `audit_full_gen<K>_confusion.csv`).
 - **Review list:** click or tap evenings in the site panel's chart to collect site × evening
   recordings. **Export list (CSV)** gives one row per detection: drive, file path, file
   start, class, start and end in the file, clock time, score, and whether it's kept at the
