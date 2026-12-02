@@ -517,7 +517,7 @@ const DEPTS = /*__DEPTS__*/;
         <li>Base maps come from IGN (internet): IGN sees which tiles are shown, never the site positions. "Off" works offline.</li></ul>`,
       "info.site": `<ul><li>Counts and rates at the chosen thresholds; status from your verdicts.</li>
         <li>▶ plays an 8 s example of each class at this site with its spectrogram (0–8 kHz, time left to right). <b>Verified</b> = you judged
-          that very event correct.</li>
+          that very event correct. An example scoring below the class's chosen threshold is not shown.</li>
         <li>Chart: events per hour, evening by evening; hatched = no recording.</li>
         <li>Click or tap an evening to add its recordings to the review list below (exported as CSV).</li>
         <li>Zoom with the mouse wheel, or the − + ◀ ▶ buttons on a phone.</li></ul>`,
@@ -799,7 +799,8 @@ const DEPTS = /*__DEPTS__*/;
           « Aucun » fonctionne hors ligne.</li></ul>`,
       "info.site": `<ul><li>Nombres et taux aux seuils choisis ; statut d'après vos verdicts.</li>
         <li>▶ fait écouter un exemple de 8 s de chaque classe sur ce site, avec son spectrogramme (0–8 kHz, le temps de gauche à droite).
-          <b>Vérifié</b> = vous avez jugé juste cet événement précis.</li>
+          <b>Vérifié</b> = vous avez jugé juste cet événement précis. Un exemple dont le score est sous le seuil choisi pour sa classe n'est pas
+          affiché.</li>
         <li>Graphique : événements par heure, soirée par soirée ; hachures = pas d'enregistrement.</li>
         <li>Cliquer ou toucher une soirée ajoute ses enregistrements à la liste à réécouter ci-dessous (export CSV).</li>
         <li>Zoom avec la molette, ou les boutons − + ◀ ▶ sur téléphone.</li></ul>`,
@@ -1394,7 +1395,7 @@ const DEPTS = /*__DEPTS__*/;
     const box = document.getElementById("examples"); box.replaceChildren();
     CLASSES.forEach((c, j) => {
       const ex = examples.get(`${site}|${j}`);
-      if (!ex || !ex.audio) return;
+      if (!ex || !ex.audio || ex.score < state.thr[c] - 1e-9) return;   // below the chosen threshold: not shown
       const row = document.createElement("div"); row.className = "example";
       const btn = document.createElement("button"); btn.type = "button"; btn.className = "play"; btn.textContent = "▶"; btn.setAttribute("aria-label", tr("ex.play", cname(c)));
       const what = document.createElement("div"); what.className = "what";
