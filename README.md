@@ -352,11 +352,15 @@ generation K is trained on every train queue judged before it (gen 2: `train` +
 `train_gen1`). See `HISTORY.md` for what each generation was trained on.
 
 **From gen 3: the full-survey audit verdicts** (step 12) are training material too.
-Generations after `generations.audit_gen` (2) also read every
-`audit_<drive>` / `presence_<drive>` queue. Their **heldout rows are left out**: the
+Generation K also reads the audit and presence queues of every audited generation G < K
+listed in `generations.audits` (G → raw dir of G's full survey): `audit_<drive>` /
+`presence_<drive>` for gen 2, `audit_gen<G>_<drive>` / `presence_gen<G>_<drive>` after it.
+So gen 3 = + gen 2's audit, and **gen 4 = + gen 3's audit**, whose verdicts hold the
+team's review-pack answers once imported. Their **heldout rows are left out**: the
 audit covers both splits by design, and its heldout events become a test set instead.
-Windows are chosen on the recording's 3 s grid from `generations.audit_raw_dir` (gen 2's
-full-survey raw results) and cut from the audit snippets (no drive needed).
+Windows are chosen on the recording's 3 s grid from G's raw results and cut from the
+audit snippets (no drive needed). A window judged as two different classes in two queues
+(a gen 3 event over a gen 2 one) is left out with a warning (`info.csv` counts them).
 
 ```bash
 python src/survey/make_generation.py --gen 3 --dry-run      # counts per class and source
@@ -364,6 +368,7 @@ python src/survey/make_generation.py --gen 3                # cut, build, train
 python src/survey/evaluate.py --gens 2 3 --testset xc       # recall on unseen recordists
 python src/survey/evaluate.py --gens 2 3                    # field false alarms (survey test set)
 python src/survey/evaluate.py --gens 2 3 --testset audit    # heldout audit events
+python src/survey/make_generation.py --gen 4 --dry-run      # + gen 3's audit (review-pack answers)
 ```
 
 `--testset audit` rescores the **heldout** audit events that gen 2 keeps. They are cut
@@ -625,7 +630,9 @@ python src/survey/import_verdicts.py ~/Downloads/verdicts_arb01_name.csv        
   kept in the browser; **Export my verdicts** (name required, always the same one) downloads a CSV.
   Reference examples are never packed items: `review_packs.references` (kind → item_id), else the
   best gen 2 audit event judged correct per class, never for a class being re-checked (set a song
-  you are sure of).
+  you are sure of). `review_packs.show_references: false` (current setting: the reviewers are
+  specialists) leaves them out. Pages are rebuilt only when missing: delete the `.html` files
+  and run the script again (frozen packs and the MP3 cache are reused).
 - **Blind:** the page shows a pack item number (A01-001) only, never the item id, site, date,
   predicted class, score or your previous verdict, and holds no position.
 - **Import** (`import_verdicts.py`; every answer goes to `data/survey/review/packs/verdicts_log.csv`,
