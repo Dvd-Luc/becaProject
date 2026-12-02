@@ -103,7 +103,7 @@ code/
 | `generations` | `make_generation.py`, `evaluate.py`, `detect.py --gen` | training seed, evaluation thresholds |
 | `xc_test` | `annotation_tools.py sample-test`, `evaluate.py --testset xc`, `make_generation.py` | XC test sample: seed, strata, caps |
 | `annotator_xc_test` | `annotator.py --section annotator_xc_test` | annotating the XC test sample (own labels folder) |
-| `review_packs` | `make_review_packs.py`, `import_verdicts.py` | team review packs: frozen pack folder, pages folder, items per pack, MP3 rate |
+| `review_packs` | `make_review_packs.py`, `import_verdicts.py` | team review packs: frozen pack folder, pages folder, items per pack (200), MP3 rate, series = judgments per item (2), kappa bootstrap draws, classes to re-check, reference examples |
 | `viz` | `build_viz.py` | microphone GeoPackages, schedule offset, output page |
 | `drive_detection` | `detect_drive.py` | generation, output folder, thresholds, threads, batch size |
 
@@ -581,33 +581,86 @@ python src/survey/audit_events.py report                        # precision + pr
   Only train-site verdicts may ever be used to train a later generation.
 - The audit gives precision only. Recall still comes from the XC test set.
 
-#### Review packs: let the team judge (nothing to install)
+#### Review packs: the team picks packs, every item judged by two people (nothing to install)
 
 ```bash
-python src/survey/make_review_packs.py --reviewers "Anne,Ben,Chloé" --dry-run   # who gets what, page sizes
-python src/survey/make_review_packs.py --reviewers "Anne,Ben,Chloé"             # freeze the packs, write the pages
+python src/survey/make_review_packs.py --dry-run          # packs, sizes, which packs share items
+python src/survey/make_review_packs.py                    # freeze the packs, write the pages + suivi_lots.xlsx
 python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv --dry-run       # check what came back
-python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv                 # append to the audit judgments
+python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv                 # import it
+python src/survey/make_review_packs.py --refill --dry-run # at the end: items still missing answers
+python src/survey/make_review_packs.py --refill
+python src/survey/make_review_packs.py --arbitration --arbiter "NAME"            # the disagreements, for you
+python src/survey/import_verdicts.py ~/Downloads/verdicts_arb01_name.csv         # your final answers
 ```
 
-- **What goes in:** the current generation's audit events that have no verdict yet (copied
-  verdicts count) and are not in a pack already. They are shuffled (seeded by `review.seed`)
-  and dealt evenly, `--per-reviewer N` at most each, in packs of `review_packs.per_pack`
-  (100) items. Packs are frozen in `data/survey/review/packs/<pack_id>.csv`, so a later run
-  only packs what is left. `--force` releases the packs with no verdict back yet.
-- **The page** (`results/survey/review_packs/<pack_id>.html`, gitignored, ~13 MB) is one
-  file to send by e-mail or a shared drive. It opens by double-click, offline, on a computer
-  or a phone, in French (English switch). Each snippet comes with its spectrogram (0–8 kHz)
-  and the event in a white box. The reviewer picks Drumming / Song / Call / Other sound /
-  Unsure (keys 1–5, ← →, space to play). Verdicts are kept in the browser. **Export my
-  verdicts** downloads a small CSV to send back. Reference examples (one checked event per
-  class, plus a horse taken for Drumming) are in the instructions.
-- **Blind:** the page shows a pack item number (01-001) only, never the item id, site,
-  date, predicted class or score, and holds no position. The mapping stays in the frozen CSV.
-- **Import:** each line is checked against its pack and audit queue, then appended to
-  `audit_gen<K>_<drive>_judgments.csv` with `time = pack:<reviewer>@<time>`, so the team's
-  verdicts can be told from yours (and filtered out of a report if needed). Items already
-  judged are skipped, never overwritten, so re-importing a file adds nothing.
+- **What goes in**, shuffled together so a reviewer can't tell them apart:
+  - `audit`: **every** event of the current generation's audit queues, judged by you or not. A gen 3
+    verdict copied from gen 2 is the same audio: the gen 2 event is linked and gets the same answer;
+  - `recheck`: survey items you labelled with a class of `review_packs.recheck` (Song, since water
+    rails were heard as Song) in the other review queues, except the blind `test` queue;
+  - `xc`: the Xeno-canto annotations of those classes (`review_packs.recheck_xc`), cut as the label
+    span ± 10 s from the recording.
+
+  In December 2026 that is 2,025 gen 3 audit events (991 judged by you, 244 linked to their gen 2
+  event), 185 other survey songs and 121 XC song annotations: 2,331 items, fixed at the first cut.
+- **Nobody is assigned; each item is in two packs.** Series A (A01–A12) holds every item once, series
+  B (B01–B12) every item again (`review_packs.copies`: 2), in equal packs of at most
+  `review_packs.per_pack` (200; here 12 packs of ~195, ~1 h 30 and ~25 MB each). Both series are
+  cut from one shuffled order (seeded by `review.seed`), B shifted by half a pack: two packs of a
+  series never share an item, and each pack shares about half its items with exactly **two** packs
+  of the other series (A03 with B02 and B03). One person can do a whole series without hearing an
+  item twice. Packs are frozen in `data/survey/review/packs/<pack_id>.csv` (with your previous
+  verdict, never shown); `--force` cuts them again, only while no answer came back.
+- **Sign-up sheet** `results/survey/review_packs/suivi_lots.xlsx` (Calc, Excel, Google Sheets): one
+  row per pack with clips, minutes, « Ne pas faire aussi » (the two packs sharing its items),
+  « Pris par », « Terminé » (Oui/Non) and an « Alerte » formula that turns the row red when the same
+  name (case and spaces ignored) is written on a pack to avoid; green when done; a « Mode d'emploi »
+  sheet. Upload it with the pages. Rewritten when packs are added; names already typed are kept.
+- **The page** (`results/survey/review_packs/<pack_id>.html`, gitignored) is one file. It opens by
+  double-click, offline, on a computer or a phone, in French (English switch). Under the name box it
+  says which packs not to take as well (« Ce lot partage des extraits avec B02, B03… »). Each clip
+  comes with its spectrogram (0–8 kHz) and the span to judge in a white box. Answers: Drumming /
+  Song / Call / Other sound / **Water rail** / Unsure (keys 1–6, ← →, space to play). Verdicts are
+  kept in the browser; **Export my verdicts** (name required, always the same one) downloads a CSV.
+  Reference examples are never packed items: `review_packs.references` (kind → item_id), else the
+  best gen 2 audit event judged correct per class, never for a class being re-checked (set a song
+  you are sure of).
+- **Blind:** the page shows a pack item number (A01-001) only, never the item id, site, date,
+  predicted class, score or your previous verdict, and holds no position.
+- **Import** (`import_verdicts.py`; every answer goes to `data/survey/review/packs/verdicts_log.csv`,
+  water rails kept as such, stored as Noise):
+  - first answer of an item: logged, nothing stored;
+  - an answer from the **same name** as the item's first answer: logged as `same reviewer`, not
+    counted; the item still needs someone else;
+  - second answer, **same** as the first (water rail = other sound): the consensus **wins over your
+    verdict**: appended to the item and its linked gen 2 event (`pack:<A>+<B>@<time>`), or, for an
+    XC annotation, the label text is rewritten if it changed (logged in
+    `data/annotation_labels/corrections.csv`). Both Unsure → Unsure (left out everywhere);
+  - second answer, **different**: disputed. A survey item and its linked event get `Unsure`
+    (`disputed:<A>+<B>@…`), so the report, the dashboard and `make_generation.py` leave it out until
+    you decide; an XC annotation only goes to the log;
+  - the summary prints items done, packs not back, items to refill, your earlier verdict → final
+    answer per class, and the agreement between reviewers (share agreeing with a Wilson 95 % CI,
+    Cohen's kappa with a seeded item bootstrap) overall and for pairs sharing ≥ 20 items, all
+    pairs in `data/survey/review/packs/agreement.csv`;
+  - re-importing a file adds nothing; a pack item answered differently after its import keeps its
+    first answer.
+- **Refill** (`--refill`, when no more answers are coming): items still lacking answers from two
+  different people while all their packs are back (skipped clips, same name twice) go in new packs
+  C01, … (next letter each round), whose page and sheet row say who must not take them (the names
+  already on those items). An item that got no answer at all needs a second round.
+- **Arbitration** (`--arbitration --arbiter NAME`): one page with the disagreements, not blind: it
+  shows both reviewers' answers (« Anne : Chant · Ben : Râle d'eau »), not your earlier verdict.
+  Your final answer is appended (`arbitrated:<name>@…`), or rewrites the XC label text (another
+  sound or water rail → `Noise`, Unsure → `Unsure`, which `make_training_clips.py` skips). Then:
+  `audit_events.py report` (gen 3 and gen 2: linked gen 2 verdicts change too), `build_viz.py` and a
+  new generation. If XC labels changed, `outputs/clips` must follow before training; the options the
+  clips were first cut with are not recorded, so fix only the clips of the corrected labels
+  (`metadata.csv` gives each clip's source call) rather than re-cutting everything.
+- **Test sets are not re-judged** (survey `test` queue, XC test labels): correcting a blind test set
+  after its results are known breaks the test-set rule; that is a separate, explicit decision.
+- Needs `openpyxl` in the venv (`pip install openpyxl`, laptop only) for the sign-up sheet.
 
 ### 13. Visualise the full survey (local page)
 
@@ -752,8 +805,8 @@ All paths relative to `code/`.
 | `src/survey/detect.py` | 7 detect | manifest, clips, model | `data/survey/detections/` (or `generations/gen_K/detections/`) |
 | `src/survey/detect_drive.py` | 11 full survey | a survey drive, `sites.csv`, a generation | `data/survey/full/gen_K/` (`files/`, `raw/`, `events.csv`, `file_summary.csv`) |
 | `src/survey/audit_events.py` | 12 audit | full-survey `events.csv` + `files/`, a drive, audit judgments | `data/survey/review/audit_<drive>_{queue,strata}.csv`, `data/survey/full/gen_K/audit/snippets/`, `results/survey/audit_full_gen<K>*.csv` |
-| `src/survey/make_review_packs.py` | 12 audit (team) | current audit queues + judgments, snippets | `data/survey/review/packs/<pack_id>.csv`, `results/survey/review_packs/<pack_id>.html` (gitignored) |
-| `src/survey/import_verdicts.py` | 12 audit (team) | exported pack verdicts, frozen packs, audit queues | `data/survey/review/audit_gen<K>_<drive>_judgments.csv` (appended) |
+| `src/survey/make_review_packs.py` | 12 audit (team, 2 per item), label re-check | review queues + judgments, snippets, XC labels + audio | `data/survey/review/packs/<pack_id>.csv`, `results/survey/review_packs/<pack_id>.html` + `suivi_lots.xlsx` (gitignored) |
+| `src/survey/import_verdicts.py` | 12 audit (team, 2 per item), label re-check | exported pack verdicts, frozen packs, review queues | `data/survey/review/*_judgments.csv` (appended), `packs/verdicts_log.csv`, `packs/agreement.csv`, XC label files + `corrections.csv` |
 | `src/survey/build_viz.py` | 13 visualise | full-survey tables, audit/presence results, microphone GeoPackages | `results/survey/viz/full_gen<K>.html` (local only) |
 | `src/survey/review.py` | 8 review, 12 audit | detections, manifest, clips (or audit snippets) | `data/survey/review/` |
 | `src/survey/make_generation.py` | 9 train | train judgments, XC clips | `generations/gen_K/` |
