@@ -23,6 +23,8 @@ Rules
     label, not overlapping each other. --noise-per-file is a MAXIMUM: short files, or
     files crowded with calls, simply give fewer. --noise-total N then keeps a random
     subset of N over all recordings
+  * labels named Unsure (a disputed label settled as unsure, import_verdicts.py) give no
+    clip, but still keep the noise windows away from them
 """
 import argparse
 import csv
@@ -34,6 +36,7 @@ from pathlib import Path
 import soundfile as sf
 
 WIN = 3.0
+SKIP_LABELS = {"Unsure"}           # no clip for these labels (they still block noise windows)
 AUDIO_EXT = {".wav", ".flac", ".ogg", ".mp3"}
 
 
@@ -274,6 +277,8 @@ def process(audio_path, label_path, args, rng, writer):
                          f"{call_start:.3f}", f"{call_end:.3f}", kind, clip])
 
     for idx, (start, end, label) in enumerate(labels):
+        if label in SKIP_LABELS:
+            continue
         if end <= start:
             print(f"  skip point label at {start:.2f}s in {audio_path.name} "
                   "(use a region label)")

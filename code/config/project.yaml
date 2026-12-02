@@ -147,10 +147,21 @@ review:
 
 review_packs:                             # make_review_packs.py / import_verdicts.py: blind review
                                           # by the team, one offline HTML page per pack
-  dir: data/survey/review/packs           # frozen <pack_id>.csv: pack item -> audit item_id
+  dir: data/survey/review/packs           # frozen <pack_id>.csv: pack item -> item_id, import log
   out: results/survey/review_packs        # <pack_id>.html + audio/ cache (gitignored: audio)
-  per_pack: 100                           # items per page: ~13 MB with the audio, ~45 min of work
+  per_pack: 200                           # items per page at most (equal packs): ~25 MB, ~1 h 30 of work
   rate: 16000                             # MP3 sample rate: the spectrogram shows 0 - rate / 2
+  copies: 2                               # series of packs (A, B): each item in that many packs,
+                                          # judged by different people; agreed = their answer
+                                          # wins, else you arbitrate
+  boot: 1000                              # bootstrap draws of the kappa interval (import_verdicts.py)
+  recheck: [Song]                         # your labels judged again blind, mixed into the packs
+                                          # with every current-gen audit event (water rails were
+                                          # heard as Song, Dec 2026): every queue but the test queue
+  recheck_xc: true                        # also the Xeno-canto annotations of those classes
+  references: {}                          # reference examples, kind -> item_id (Drumming, Song,
+                                          # Call, Noise, WaterRail); unset kinds are chosen
+                                          # automatically, never for a class being re-checked
 
 viz:                                      # build_viz.py: local page of the full survey
   sources:                                # microphone positions (gitignored, never shared)

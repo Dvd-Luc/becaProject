@@ -54,7 +54,7 @@ details.help li { margin: 3px 0; }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
 .row button, .actions button { font: inherit; font-size: 14px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); color: var(--ink); padding: 8px 12px; cursor: pointer; min-height: 42px; }
 .row label { font-size: 13px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 5px; }
-.verdicts { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.verdicts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
 .verdicts button { font: inherit; font-size: 14px; font-weight: 600; border: 1.5px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink);
                    padding: 10px 4px; cursor: pointer; min-height: 56px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .verdicts button .k { font-size: 11px; font-weight: 400; color: var(--ink-3); }
@@ -64,6 +64,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 12px 0 30px; }
 .actions .primary { background: var(--ink); color: var(--bg); border-color: var(--ink); font-weight: 600; }
 .msg { font-size: 13px; color: var(--ink-2); }
+.avoid { margin: 8px 0 0; padding: 6px 10px; border-radius: 6px; background: var(--surface-2); font-size: 14px; }
+.arb { margin: 0 0 8px; padding: 6px 10px; border-radius: 6px; background: var(--surface-2); font-size: 14px; }
 .warn { color: #b3261e; }
 @media (max-width: 600px) {
   .verdicts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -76,7 +78,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 <header class="wrap">
   <div class="toprow"><div><h1 data-t="title"></h1><div class="meta" id="meta"></div></div>
     <div class="seg" id="lang" role="group" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></div></div>
-  <div class="box namebox"><label for="name" data-t="name"></label><input id="name" autocomplete="name"><span class="msg" id="storage"></span></div>
+  <div class="box namebox"><label for="name" data-t="name"></label><input id="name" autocomplete="name"><span class="msg" id="storage"></span>
+    <div class="avoid" id="avoid" hidden></div></div>
   <details class="box help" id="help"><summary data-t="helpTitle"></summary><div data-h="help"></div>
     <div class="refs" id="refs"></div><div class="refspec" id="refspec"></div></details>
 </header>
@@ -84,6 +87,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   <div class="progress"><div class="bar"><span id="bar"></span></div><span id="count"></span></div>
   <section class="box">
     <div class="itemhead"><strong id="item-no"></strong><span class="given" id="given"></span></div>
+    <div class="arb" id="arb" hidden></div>
     <div class="spec" id="spec"><canvas id="canvas"></canvas><div class="span" id="span"></div><div class="head" id="head"></div><div class="wait" id="wait"></div></div>
     <div class="taxis" id="taxis"></div>
     <div class="row">
@@ -104,56 +108,75 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
 (function () {
   "use strict";
   // ---------------------------------------------------------------- text
-  const VERDICTS = ["Drumming", "Song", "Call", "Noise", "Unsure"];        // stored values (import_verdicts.py)
+  const VERDICTS = ["Drumming", "Song", "Call", "Noise", "WaterRail", "Unsure"];   // exported values (import_verdicts.py)
+  const ARBITRATION = PACK.mode === "arbitration";                       // not blind: shows the two reviewers' answers
   const I18N = {
     fr: {title: "Bécassine des marais : écoute à l'aveugle", meta: (id, n, built) => `Lot ${id} · ${n} extraits · préparé le ${built}`,
-         name: "Votre nom :", helpTitle: "Comment faire (à lire une fois)", auto: "écouter le suivant automatiquement",
-         keys: "Clavier : 1–5 = verdict · espace = écouter la zone · A = tout l'extrait · ← → = précédent / suivant · Entrée = prochain sans verdict",
+         name: "Votre nom (toujours le même, dans tous les lots) :", helpTitle: "Comment faire (à lire une fois)",
+         avoid: (ids) => `Ce lot partage des extraits avec ${ids}. Si vous faites aussi d'autres lots, ne prenez pas ${ids.includes(",") ? "ceux-là" : "celui-là"}.`,
+         notFor: (names) => `Lot de complément : à faire par quelqu'un d'autre que ${names}.`, auto: "écouter le suivant automatiquement",
+         keys: "Clavier : 1–6 = verdict · espace = écouter la zone · A = tout l'extrait · ← → = précédent / suivant · Entrée = prochain sans verdict",
          play: "▶ Écouter la zone", all: "Tout l'extrait", pause: "❚❚ Pause", open: "Prochain sans verdict",
          count: (done, n) => `${done} / ${n} jugés`, item: (n, k, total) => `Extrait ${n} (${k} sur ${total})`,
          given: (v) => v ? `votre verdict : ${v}` : "pas encore de verdict", wait: "préparation du spectrogramme…",
-         labels: {Drumming: "Chevrotement", Song: "Chant", Call: "Cri", Noise: "Autre son", Unsure: "Incertain"},
-         refs: {Drumming: "Exemple : chevrotement", Song: "Exemple : chant", Call: "Exemple : cri", Noise: "Exemple : autre son (cheval) pris pour du chevrotement"},
+         labels: {Drumming: "Chevrotement", Song: "Chant", Call: "Cri", Noise: "Autre son", WaterRail: "Râle d'eau", Unsure: "Incertain"},
+         arbTitle: "Bécassine des marais : arbitrage des désaccords",
+         arbLine: (whoA, a, whoB, b) => `${whoA} : ${a} · ${whoB} : ${b}. Votre décision finale ?`,
+         arbHelp: `<ul><li>Chaque extrait a reçu deux réponses différentes lors de l'écoute à l'aveugle de l'équipe. Les deux réponses
+           sont affichées au-dessus des boutons.</li><li>Écoutez le cadre et choisissez la réponse finale (« Incertain » le retire de
+           l'entraînement et de la précision).</li><li>Exportez puis importez le fichier avec import_verdicts.py.</li></ul>`,
+         refs: {Drumming: "Exemple : chevrotement", Song: "Exemple : chant", Call: "Exemple : cri", Noise: "Exemple : autre son (cheval) pris pour du chevrotement",
+                WaterRail: "Exemple : râle d'eau"},
          export: "Exporter mes verdicts (CSV)", exported: (n, file) => `${n} verdicts exportés dans ${file} : envoyez ce fichier.`,
          needName: "Indiquez votre nom avant d'exporter.", none: "Aucun verdict à exporter.",
          stored: "Vos verdicts sont gardés dans ce navigateur : vous pouvez fermer et rouvrir ce fichier.",
          noStore: "Ce navigateur ne garde pas les verdicts de ce fichier : exportez avant de fermer la page.",
          done: "Tous les extraits ont un verdict : exportez-les et envoyez le fichier. Merci !",
          help: `<ul>
-           <li>Chaque extrait dure environ 25 s : 10 s de contexte, le son détecté par le modèle (dans le <b>cadre blanc</b>), puis 10 s de contexte.
-             On ne vous dit pas ce que le modèle a cru entendre : c'est voulu.</li>
+           <li>Chaque extrait dure environ 25 s : 10 s de contexte, le son à juger (dans le <b>cadre blanc</b>), puis 10 s de contexte.
+             On ne vous dit pas ce que le modèle ou une écoute précédente y a entendu : c'est voulu.</li>
            <li>Écoutez la zone (▶ ou espace), regardez le spectrogramme (de 0 à 8 kHz, le temps de gauche à droite ; toucher le spectrogramme
              fait écouter à partir de cet endroit).</li>
            <li>Choisissez ce que vous entendez <b>dans le cadre</b> : <b>Chevrotement</b>, <b>Chant</b> ou <b>Cri</b> de bécassine,
-             <b>Autre son</b> (tout le reste : autres oiseaux, chevaux, bétail, voix, vent, pluie, bruit…), ou <b>Incertain</b> si vous ne
+             <b>Râle d'eau</b>, <b>Autre son</b> (tout le reste : autres oiseaux, chevaux, bétail, voix, vent, pluie, bruit…), ou <b>Incertain</b> si vous ne
              pouvez pas trancher. En cas de doute, « Incertain » vaut mieux qu'un verdict au hasard.</li>
            <li>Si plusieurs sons de bécassine sont dans le cadre, choisissez le principal. Le contexte aide, mais seul le son du cadre compte.</li>
            <li>Un verdict passe à l'extrait suivant ; on peut revenir en arrière (←) et changer d'avis. Rien n'est envoyé tout seul.</li>
+           <li>Écrivez toujours le même nom, dans tous les lots : il sert à vérifier que deux personnes différentes jugent chaque extrait.</li>
            <li>Quand vous avez fini (ou pour une pause), cliquez <b>Exporter mes verdicts</b> et envoyez le fichier CSV téléchargé.</li>
            <li>Exemples de référence (déjà vérifiés) :</li></ul>`},
     en: {title: "Common Snipe: blind listening", meta: (id, n, built) => `Pack ${id} · ${n} clips · prepared on ${built}`,
-         name: "Your name:", helpTitle: "How to judge (read once)", auto: "play the next one automatically",
-         keys: "Keys: 1–5 = verdict · space = play the box · A = whole clip · ← → = previous / next · Enter = next without a verdict",
+         name: "Your name (always the same, in every pack):", helpTitle: "How to judge (read once)",
+         avoid: (ids) => `This pack shares clips with ${ids}. If you take other packs too, do not take ${ids.includes(",") ? "those" : "that one"}.`,
+         notFor: (names) => `Top-up pack: to be done by someone other than ${names}.`, auto: "play the next one automatically",
+         keys: "Keys: 1–6 = verdict · space = play the box · A = whole clip · ← → = previous / next · Enter = next without a verdict",
          play: "▶ Play the box", all: "Whole clip", pause: "❚❚ Pause", open: "Next without a verdict",
          count: (done, n) => `${done} / ${n} judged`, item: (n, k, total) => `Clip ${n} (${k} of ${total})`,
          given: (v) => v ? `your verdict: ${v}` : "no verdict yet", wait: "preparing the spectrogram…",
-         labels: {Drumming: "Drumming", Song: "Song", Call: "Call", Noise: "Other sound", Unsure: "Unsure"},
-         refs: {Drumming: "Example: drumming", Song: "Example: song", Call: "Example: call", Noise: "Example: other sound (horse) taken for drumming"},
+         labels: {Drumming: "Drumming", Song: "Song", Call: "Call", Noise: "Other sound", WaterRail: "Water rail", Unsure: "Unsure"},
+         arbTitle: "Common Snipe: arbitration of disagreements",
+         arbLine: (whoA, a, whoB, b) => `${whoA}: ${a} · ${whoB}: ${b}. Your final answer?`,
+         arbHelp: `<ul><li>Each clip got two different answers in the team's blind listening. Both answers are shown above the buttons.</li>
+           <li>Play the box and pick the final answer ("Unsure" takes it out of training and precision).</li>
+           <li>Export, then import the file with import_verdicts.py.</li></ul>`,
+         refs: {Drumming: "Example: drumming", Song: "Example: song", Call: "Example: call", Noise: "Example: other sound (horse) taken for drumming",
+                WaterRail: "Example: water rail"},
          export: "Export my verdicts (CSV)", exported: (n, file) => `${n} verdicts exported to ${file}: send this file.`,
          needName: "Enter your name before exporting.", none: "No verdict to export yet.",
          stored: "Your verdicts are kept in this browser: you can close and reopen this file.",
          noStore: "This browser does not keep the verdicts of this file: export before closing the page.",
          done: "Every clip has a verdict: export them and send the file. Thank you!",
          help: `<ul>
-           <li>Each clip lasts about 25 s: 10 s of context, the sound the model detected (in the <b>white box</b>), then 10 s of context.
-             You are not told what the model thought it heard: that is on purpose.</li>
+           <li>Each clip lasts about 25 s: 10 s of context, the sound to judge (in the <b>white box</b>), then 10 s of context.
+             You are not told what the model, or an earlier listener, heard there: that is on purpose.</li>
            <li>Play the box (▶ or space) and look at the spectrogram (0 to 8 kHz, time left to right; tapping the spectrogram plays from
              there).</li>
-           <li>Choose what you hear <b>in the box</b>: snipe <b>Drumming</b>, <b>Song</b> or <b>Call</b>, <b>Other sound</b> (anything
+           <li>Choose what you hear <b>in the box</b>: snipe <b>Drumming</b>, <b>Song</b> or <b>Call</b>, <b>Water rail</b>, <b>Other sound</b> (anything
              else: other birds, horses, cattle, voices, wind, rain, noise…), or <b>Unsure</b> if you cannot decide. When in doubt, "Unsure"
              is better than a guess.</li>
            <li>If several snipe sounds are in the box, pick the main one. Context helps, but only the sound in the box counts.</li>
            <li>A verdict moves to the next clip; you can go back (←) and change your mind. Nothing is sent by itself.</li>
+           <li>Always type the same name, in every pack: it is how we check that two different people judge each clip.</li>
            <li>When you are done (or for a break), click <b>Export my verdicts</b> and send the downloaded CSV file.</li>
            <li>Reference examples (already checked):</li></ul>`},
   };
@@ -254,6 +277,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     stop();
     const it = items[pos]; saved.pos = pos; save();
     document.getElementById("item-no").textContent = tr("item", it.n, pos + 1, items.length);
+    const arb = document.getElementById("arb"); arb.hidden = !ARBITRATION;
+    if (ARBITRATION) arb.textContent = tr("arbLine", it.whoA, label(it.a), it.whoB, label(it.b));
     const v = saved.verdicts[it.n];
     document.getElementById("given").textContent = tr("given", v ? label(v[0]) : "");
     document.querySelectorAll("#verdicts button").forEach(b => b.setAttribute("aria-pressed", String(!!v && b.dataset.v === v[0])));
@@ -318,6 +343,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     document.querySelectorAll("[data-t]").forEach(el => { el.textContent = tr(el.dataset.t); });
     document.querySelectorAll("[data-h]").forEach(el => { el.innerHTML = tr(el.dataset.h); });
     document.getElementById("meta").textContent = tr("meta", PACK.id, items.length, PACK.built);
+    const avoid = document.getElementById("avoid"), avoidIds = PACK.avoid || [], notFor = PACK.notFor || [];
+    avoid.hidden = ARBITRATION || (!avoidIds.length && !notFor.length);
+    avoid.textContent = notFor.length ? tr("notFor", notFor.join(", ")) : avoidIds.length ? tr("avoid", avoidIds.join(", ")) : "";
+    if (ARBITRATION) { document.title = tr("arbTitle"); document.querySelector("h1").textContent = tr("arbTitle");
+                       document.querySelector("[data-h]").innerHTML = tr("arbHelp"); }
     document.getElementById("storage").textContent = storable ? tr("stored") : tr("noStore");
     document.getElementById("storage").classList.toggle("warn", !storable);
     ["play", "all", "open", "export"].forEach(id => { document.getElementById(id).textContent = tr(id); });
@@ -355,7 +385,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   document.addEventListener("keydown", (e) => {
     if (e.target === nameInput || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key;
-    if (k >= "1" && k <= "5") { judge(VERDICTS[+k - 1]); e.preventDefault(); }
+    if (k >= "1" && k <= String(VERDICTS.length)) { judge(VERDICTS[+k - 1]); e.preventDefault(); }
     else if (k === " ") { if (playingBtn) stop(); else playBox(); e.preventDefault(); }
     else if (k === "a" || k === "A") playAll();
     else if (k === "ArrowLeft") go(-1);
