@@ -4,19 +4,25 @@
     python src/survey/make_generation.py --gen 1             # cut clips, link, train
     python src/survey/make_generation.py --gen 1 --no-train  # build the training folder only
     python src/survey/make_generation.py --gen 2 --dry-run   # + verdicts on gen 1's detections
-    python src/survey/make_generation.py --gen 3 --dry-run   # + full-survey audit verdicts (train sites)
+    python src/survey/make_generation.py --gen 3 --dry-run   # + gen 2 full-survey audit verdicts (train sites)
+    python src/survey/make_generation.py --gen 4 --dry-run   # + gen 3's audit (review-pack answers)
 
 gen_0 is the existing model (detection.model): it is only linked, never retrained.
 gen_K (K >= 1) uses ALL current verdicts (last verdict per item) of the train queues
 judged before it: <review.dir>/train_judgments.csv (v0's detections) and
 train_gen<J>_judgments.csv for J < K (gen J's detections, review.py --queue train
 --gen J). So gen 1 = train queue only; gen 2 = train + train_gen1; ...
-Gens after generations.audit_gen (2) also use the full-survey audit and presence
-verdicts (<review.dir>/{audit,presence}_<drive>_judgments.csv, every drive), whose
-events are gen_<audit_gen>'s: their windows are chosen from generations.audit_raw_dir
-on the recording's 3 s grid and cut from the audit snippets. These queues cover train
-and heldout sites by design: their heldout rows are left out (and counted), never
-trained on. Every other queue must hold train-split sites only (else an error). The XC
+gen_K also uses the full-survey audit and presence verdicts of every generation G < K
+listed in generations.audits (G -> raw dir of G's full-survey run), every drive:
+<review.dir>/{audit,presence}_<drive>_judgments.csv for gen 2,
+{audit,presence}_gen<G>_<drive>_judgments.csv after it (review.audit_queue_name()).
+So gen 3 = + gen 2's audit; gen 4 = + gen 3's audit too, whose verdicts include the
+review-pack answers (import_verdicts.py). Their windows are chosen from G's raw dir on
+the recording's 3 s grid and cut from the audit snippets. These queues cover train and
+heldout sites by design: their heldout rows are left out (and counted), never trained
+on. Every other queue must hold train-split sites only (else an error). A window judged
+as two different classes (e.g. a gen 3 event and the gen 2 event it overlaps) is left
+out, with a warning. The XC
 clips (--base-clips) must not come from a recordist of the XC test sample
 (<xc_test.dir>/sample.csv), or the run stops.
 Survey verdicts are used as follows:
@@ -45,13 +51,15 @@ import os
 import shutil
 import subprocess
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
 
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from review import audit_queue_name
+
 from common.config import load
 
 WIN = 3.0
@@ -209,19 +217,29 @@ def windows_of(item, raw_dir, max_n):
     return [index * WIN for index in window_indices]
 
 
-def audit_sources(review_dir, raw_dir):
-    """Judged audit and presence queues of the full survey (review.dir/{audit,presence}_<drive>).
+def audit_sources(review_dir, audits, gen):
+    """Judged full-survey audit and presence queues of the generations audited before gen.
 
     Args:
         review_dir (Path): review.dir.
-        raw_dir (Path): Raw results of the full survey the queues were drawn from.
+        audits (dict): generations.audits: audited generation -> raw dir of its full-survey run.
+        gen (int): Generation being built: the audits of generations < gen are used.
 
     Returns:
-        list[tuple[str, Path]]: (queue name, raw_dir) for each queue with judgments.
+        list[tuple[str, Path]]: (queue name, raw dir of the audited run) for each queue with
+            judgments, e.g. ("audit_D1", gen 2 raw), ("audit_gen3_D1", gen 3 raw).
     """
-    names = sorted(path.name[:-len("_judgments.csv")] for kind in ("audit", "presence")
-                   for path in review_dir.glob(f"{kind}_D*_judgments.csv"))
-    return [(name, raw_dir) for name in names]
+    sources = []
+    for audited, raw_dir in sorted((int(key), Path(value)) for key, value in (audits or {}).items()):
+        if audited >= gen:
+            continue
+        for kind in ("audit", "presence"):
+            prefix = audit_queue_name(kind, "", audited)       # "audit_" or "audit_gen3_"
+            for path in sorted(review_dir.glob(f"{prefix}D*_judgments.csv")):
+                name = path.name[:-len("_judgments.csv")]
+                if name == audit_queue_name(kind, name[len(prefix):], audited):
+                    sources.append((name, raw_dir))
+    return sources
 
 
 def link(src, dst):
@@ -301,10 +319,9 @@ def main():
     sources = [("train", Path(detection_cfg["dir"]) / "raw")]
     sources += [(f"train_gen{k}", gens_dir / f"gen_{k}" / "detections" / "raw")
                 for k in range(1, args.gen)]
-    # full-survey audit / presence verdicts (on gen_<audit_gen>'s events): train sites only
-    audit_gen = gen_cfg.get("audit_gen")
-    if audit_gen is not None and args.gen > audit_gen:
-        sources += audit_sources(review_dir, Path(gen_cfg["audit_raw_dir"]))
+    # full-survey audit / presence verdicts of the gens audited before gen K: train sites only
+    audits = {int(key): value for key, value in (gen_cfg.get("audits") or {}).items() if int(key) < args.gen}
+    sources += audit_sources(review_dir, audits, args.gen)
     queue, raw_dir_of, verdicts, used_queues, heldout_skipped = {}, {}, {}, [], Counter()
     for queue_name, raw_dir in sources:
         judgments_path = review_dir / f"{queue_name}_judgments.csv"
@@ -355,6 +372,14 @@ def main():
                          "_read_s": max(0.0, start - offset)})
     dup_counts = Counter(entry["file"] for entry in plan)               # same window judged twice
     plan = list({entry["file"]: entry for entry in plan}.values())
+    classes_of = defaultdict(set)                                       # same window, two classes
+    for entry in plan:
+        classes_of[Path(entry["file"]).name].add(entry["class"])
+    conflicting = {name for name, classes in classes_of.items() if len(classes) > 1}
+    if conflicting:
+        print(f"warning: {len(conflicting)} windows judged as different classes in two queues, left out "
+              f"(e.g. {sorted(conflicting)[0]}: {sorted(classes_of[sorted(conflicting)[0]])})")
+        plan = [entry for entry in plan if Path(entry["file"]).name not in conflicting]
 
     n_test_recordists = check_xc_test_leak(args.base_clips, cfg)
     if n_test_recordists:
@@ -401,6 +426,8 @@ def main():
     write_dicts(gen_dir / "info.csv", ["key", "value"], [
         {"key": "built", "value": datetime.now().isoformat(timespec="seconds")},
         {"key": "judgments", "value": "; ".join(used_queues)},
+        {"key": "audits", "value": audits},
+        {"key": "conflicting_windows_left_out", "value": len(conflicting)},
         {"key": "n_judged", "value": len(verdicts)},
         {"key": "base_clips", "value": args.base_clips},
         {"key": "params_from", "value": detection_cfg["model"]},
