@@ -155,6 +155,8 @@ review_packs:                             # make_review_packs.py / import_verdic
                                           # judged by different people; agreed = their answer
                                           # wins, else you arbitrate
   boot: 1000                              # bootstrap draws of the kappa interval (import_verdicts.py)
+  show_references: false                  # no reference examples in the pages (reviewers are
+                                          # specialists, Dec 2026)
   recheck: [Song]                         # your labels judged again blind, mixed into the packs
                                           # with every current-gen audit event (water rails were
                                           # heard as Song, Dec 2026): every queue but the test queue
@@ -192,7 +194,8 @@ generations:
   dir: generations
   train_seed: 1                           # BirdNET RANDOM_SEED for gen >= 1
   max_windows_per_item: 3                 # 3 s windows taken from one reviewed event
-  audit_gen: 2                            # the audit_<drive> / presence_<drive> verdicts judge
-  audit_raw_dir: data/survey/full/gen_2/raw   # this gen's full-survey events: they train
-                                          # gens > audit_gen, train sites only
+  audits:                                 # audited gen -> raw dir of its full-survey run: its
+    2: data/survey/full/gen_2/raw         # audit / presence verdicts (audit_<drive> for gen 2,
+    3: data/survey/full/gen_3/raw         # audit_gen<G>_<drive> after it) train gens > G,
+                                          # train sites only (gen 3's hold the review-pack answers)
   eval_thresholds: [0.35, 0.5, 0.7]       # evaluate.py precision / recall points

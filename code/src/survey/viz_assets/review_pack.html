@@ -37,6 +37,8 @@ details.help li { margin: 3px 0; }
 .refs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .refs button { font: inherit; font-size: 13px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); padding: 5px 12px; cursor: pointer; }
 .refspec { margin-top: 8px; display: none; }
+.refs-title { margin: 8px 0 0; }
+.refs[hidden], .refs-title[hidden] { display: none; }
 .progress { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .progress .bar { flex: 1; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
 .progress .bar span { display: block; height: 100%; width: 0; background: var(--done); }
@@ -81,7 +83,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   <div class="box namebox"><label for="name" data-t="name"></label><input id="name" autocomplete="name"><span class="msg" id="storage"></span>
     <div class="avoid" id="avoid" hidden></div></div>
   <details class="box help" id="help"><summary data-t="helpTitle"></summary><div data-h="help"></div>
-    <div class="refs" id="refs"></div><div class="refspec" id="refspec"></div></details>
+    <p class="refs-title" id="refs-title" data-t="refsTitle"></p><div class="refs" id="refs"></div><div class="refspec" id="refspec"></div></details>
 </header>
 <main class="wrap">
   <div class="progress"><div class="bar"><span id="bar"></span></div><span id="count"></span></div>
@@ -112,7 +114,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   const ARBITRATION = PACK.mode === "arbitration";                       // not blind: shows the two reviewers' answers
   const I18N = {
     fr: {title: "Bécassine des marais : écoute à l'aveugle", meta: (id, n, built) => `Lot ${id} · ${n} extraits · préparé le ${built}`,
-         name: "Votre nom (toujours le même, dans tous les lots) :", helpTitle: "Comment faire (à lire une fois)",
+         name: "Votre nom (toujours le même, dans tous les lots) :", helpTitle: "Comment faire",
          avoid: (ids) => `Ce lot partage des extraits avec ${ids}. Si vous faites aussi d'autres lots, ne prenez pas ${ids.includes(",") ? "ceux-là" : "celui-là"}.`,
          notFor: (names) => `Lot de complément : à faire par quelqu'un d'autre que ${names}.`, auto: "écouter le suivant automatiquement",
          keys: "Clavier : 1–6 = verdict · espace = écouter la zone · A = tout l'extrait · ← → = précédent / suivant · Entrée = prochain sans verdict",
@@ -143,10 +145,10 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
            <li>Si plusieurs sons de bécassine sont dans le cadre, choisissez le principal. Le contexte aide, mais seul le son du cadre compte.</li>
            <li>Un verdict passe à l'extrait suivant ; on peut revenir en arrière (←) et changer d'avis. Rien n'est envoyé tout seul.</li>
            <li>Écrivez toujours le même nom, dans tous les lots : il sert à vérifier que deux personnes différentes jugent chaque extrait.</li>
-           <li>Quand vous avez fini (ou pour une pause), cliquez <b>Exporter mes verdicts</b> et envoyez le fichier CSV téléchargé.</li>
-           <li>Exemples de référence (déjà vérifiés) :</li></ul>`},
+           <li>Quand vous avez fini (ou pour une pause), cliquez <b>Exporter mes verdicts</b> et envoyez le fichier CSV téléchargé.</li></ul>`,
+         refsTitle: "Exemples de référence (déjà vérifiés) :"},
     en: {title: "Common Snipe: blind listening", meta: (id, n, built) => `Pack ${id} · ${n} clips · prepared on ${built}`,
-         name: "Your name (always the same, in every pack):", helpTitle: "How to judge (read once)",
+         name: "Your name (always the same, in every pack):", helpTitle: "How to judge",
          avoid: (ids) => `This pack shares clips with ${ids}. If you take other packs too, do not take ${ids.includes(",") ? "those" : "that one"}.`,
          notFor: (names) => `Top-up pack: to be done by someone other than ${names}.`, auto: "play the next one automatically",
          keys: "Keys: 1–6 = verdict · space = play the box · A = whole clip · ← → = previous / next · Enter = next without a verdict",
@@ -177,8 +179,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
            <li>If several snipe sounds are in the box, pick the main one. Context helps, but only the sound in the box counts.</li>
            <li>A verdict moves to the next clip; you can go back (←) and change your mind. Nothing is sent by itself.</li>
            <li>Always type the same name, in every pack: it is how we check that two different people judge each clip.</li>
-           <li>When you are done (or for a break), click <b>Export my verdicts</b> and send the downloaded CSV file.</li>
-           <li>Reference examples (already checked):</li></ul>`},
+           <li>When you are done (or for a break), click <b>Export my verdicts</b> and send the downloaded CSV file.</li></ul>`,
+         refsTitle: "Reference examples (already checked):"},
   };
   let lang = "fr";
   try { const saved = localStorage.getItem("snipe-lang"); if (saved === "fr" || saved === "en") lang = saved; } catch (err) { /* private mode */ }
@@ -357,6 +359,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
       b.append(document.createTextNode(label(v))); const key = document.createElement("span"); key.className = "k"; key.textContent = String(k + 1); b.append(key);
       b.addEventListener("click", () => judge(v)); box.append(b); });
     const refs = document.getElementById("refs"); refs.replaceChildren();
+    document.getElementById("refs-title").hidden = refs.hidden = !(PACK.refs || []).length;   // none: no heading
     (PACK.refs || []).forEach(ref => { const b = document.createElement("button"); b.type = "button"; b.textContent = "▶ " + (tr("refs")[ref.kind] || ref.kind);
       b.addEventListener("click", () => showRef(ref, b)); refs.append(b); });
   }

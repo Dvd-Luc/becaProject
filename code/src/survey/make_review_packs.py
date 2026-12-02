@@ -47,7 +47,8 @@ Call, Other sound, Water rail, Unsure. Reference examples (8 s each) are never p
 items: review_packs.references (kind -> item_id) when given, else for each class the
 best-scoring event of an earlier generation's audit judged correct, and the best-scoring
 Drumming judged as another sound (often a horse); none automatic for a class being
-re-checked (it could be wrong).
+re-checked (it could be wrong). review_packs.show_references: false leaves them out
+(pages for specialists).
 
 --arbitration: the items whose two answers differ (import log status "disputed", not
 arbitrated yet) go in one page for --arbiter, NOT blind: it shows both reviewers' answers
@@ -864,9 +865,13 @@ def main():
     missing = [row["audio"] for rows in new_rows.values() for row in rows if not Path(row["audio"]).exists()]
     if missing:
         raise SystemExit(f"{len(missing)} audio files missing (audit_events.py cut first?), e.g. {missing[0]}")
-    refs = reference_rows(cfg, queues, cfg["classes"], recheck, packed)
-    print("reference examples: " + (", ".join(f"{kind} ({row['item_id']})" for kind, row in refs) or "none")
-          + (f"; none automatic for {'/'.join(recheck)}: set review_packs.references" if recheck else ""))
+    if cfg["review_packs"].get("show_references", True):
+        refs = reference_rows(cfg, queues, cfg["classes"], recheck, packed)
+        print("reference examples: " + (", ".join(f"{kind} ({row['item_id']})" for kind, row in refs) or "none")
+              + (f"; none automatic for {'/'.join(recheck)}: set review_packs.references" if recheck else ""))
+    else:
+        refs = []
+        print("reference examples: hidden (review_packs.show_references: false)")
     if args.dry_run:
         print("nothing written (--dry-run)")
         return
