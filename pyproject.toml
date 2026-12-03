@@ -8,3 +8,14 @@ src = ["code/src"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B"]   # pycodestyle, pyflakes, warnings, import order, bugbear
 ignore = ["E501"]                    # long lines tolerated for now
+
+[tool.pytest.ini_options]
+# pytest from the repo root or code/: quiet, one summary line when all pass (see code/tests/conftest.py)
+testpaths = ["code/tests"]
+markers = [
+    "data: reads the local data (skipped when missing)",
+    "browser: headless Chrome (skipped when chrome.exe is missing)",
+    "slow: longer than ~30 s",
+]
+addopts = "-q --no-header --tb=short -m 'not browser and not slow'"
+filterwarnings = ["ignore::DeprecationWarning"]

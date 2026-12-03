@@ -44,3 +44,14 @@ CLAUDE.md
 # Review packs: reviewer names stay local (committed files hold codes R01, R02 ...)
 code/data/survey/review/packs/reviewers.csv
 code/data/survey/review/packs/received/
+
+# Tests
+code/tests/_failures/
+.pytest_cache/
+
+# Progress report: PDFs and pages stay local (metrics.csv, examples.csv are committed)
+code/results/report/*.pdf
+code/results/report/*.html
+code/results/report/archive/
+# Project book: built PDFs stay local
+docs/book/build/

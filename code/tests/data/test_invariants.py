@@ -1,0 +1,106 @@
+"""Experiment-hygiene rules checked on the real artefacts (queues, packs, generations, test sets)."""
+from collections import Counter
+from pathlib import Path
+
+import pytest
+from conftest import CODE_DIR, need, read_csv
+from make_review_packs import conflicts_of, read_packs
+
+from common.config import load
+
+CFG = load(CODE_DIR / "config" / "project.yaml")
+REVIEW_DIR = CODE_DIR / CFG["review"]["dir"]
+QUEUES = sorted(REVIEW_DIR.glob("*_queue.csv"))
+
+
+def split_of():
+    """Train / heldout split of every survey site.
+
+    Returns:
+        dict[str, str]: site -> split.
+    """
+    (sites_path,) = need(Path(CFG["survey"]["dir"]) / "sites.csv")
+    return {row["site"]: row["split"] for row in read_csv(sites_path)}
+
+
+@pytest.mark.parametrize("queue", QUEUES, ids=[path.stem for path in QUEUES])
+def test_queue_ids_unique_and_judgments_known(queue):
+    """A queue's item ids are unique, and every judgment points to one of its items."""
+    ids = [row["item_id"] for row in read_csv(queue)]
+    assert len(ids) == len(set(ids))
+    judgments = queue.with_name(queue.name.replace("_queue.csv", "_judgments.csv"))
+    unknown = {row["item_id"] for row in read_csv(judgments)} - set(ids) if judgments.exists() else set()
+    assert not unknown, f"{len(unknown)} judged items not in the queue, e.g. {sorted(unknown)[:2]}"
+
+
+def test_queue_splits_match_sites():
+    """Queue rows carry their site's split (train queues: train sites only; test queue: heldout only)."""
+    splits = split_of()
+    for queue in QUEUES:
+        rows = read_csv(queue)
+        wrong = [row["item_id"] for row in rows if row["site"] in splits and row["split"] != splits[row["site"]]]
+        assert not wrong, f"{queue.name}: {len(wrong)} rows with another split than sites.csv"
+        if queue.name.startswith("train"):
+            assert {row["split"] for row in rows} <= {"train"}, queue.name
+        if queue.name == "test_queue.csv":
+            assert {row["split"] for row in rows} == {"heldout"}
+
+
+def test_test_set_not_rejudged():
+    """The survey test set keeps its own blind verdicts: none written by other tools (packs, copies)."""
+    (path,) = need(REVIEW_DIR / "test_judgments.csv")
+    other = Counter(row["time"].split(":")[0] for row in read_csv(path) if "@" in row["time"])
+    assert not other, f"test verdicts written by other tools: {dict(other)}"
+
+
+def test_generation_clips_from_train_sites():
+    """Every survey clip a generation trained on comes from a train site."""
+    splits = split_of()
+    metas = sorted((CODE_DIR / CFG["generations"]["dir"]).glob("gen_*/survey_clips/metadata.csv"))
+    if not metas:
+        pytest.skip("no generation survey clips here")
+    for meta in metas:
+        leak = Counter(row["site"] for row in read_csv(meta) if splits.get(row["site"]) != "train")
+        assert not leak, f"{meta.parent.parent.name}: clips from non-train sites {dict(leak)}"
+
+
+def test_xc_training_clips_avoid_xc_test_recordists(monkeypatch):
+    """No XC training clip comes from a recording or recordist of the XC test sample."""
+    from make_generation import check_xc_test_leak
+    need(Path(CFG["xc_test"]["dir"]) / "sample.csv", Path(CFG["xc"]["clips_dir"]) / "metadata.csv")
+    monkeypatch.chdir(CODE_DIR)
+    assert check_xc_test_leak(CFG["xc"]["clips_dir"], CFG) > 0
+
+
+def test_packs_two_series_two_conflicts():
+    """Each packed item sits in `copies` packs (one per series); each A/B pack shares items with exactly 2."""
+    packs = read_packs(CODE_DIR / CFG["review_packs"]["dir"])
+    series = {pack_id: rows for pack_id, rows in packs.items() if pack_id[0] in "AB"}
+    if not series:
+        pytest.skip("no review packs here")
+    copies = int(CFG["review_packs"].get("copies", 2))
+    holders = Counter(f"{row['queue']}:{row['item_id']}" for rows in series.values() for row in rows)
+    assert set(holders.values()) == {copies}
+    assert all(len(others) == 2 for others in conflicts_of(series).values())
+
+
+def test_frozen_pack_rows_hold_no_names():
+    """Frozen packs and the import log hold reviewer codes (R01 ...) or nothing, never names."""
+    packs_dir = CODE_DIR / CFG["review_packs"]["dir"]
+    rows = [row for rows in read_packs(packs_dir).values() for row in rows]
+    log_path = packs_dir / "verdicts_log.csv"
+    rows += read_csv(log_path) if log_path.exists() else []
+    names = {row["reviewer"] for row in rows if row.get("reviewer")}
+    assert all(name[0] == "R" and name[1:].isdigit() for name in names), sorted(names)[:3]
+
+
+@pytest.mark.xfail(strict=True, reason="known: 104 duplicated rows (two windows rounding to one file name) and 6 "
+                   "'Other' rows without files in outputs/clips/metadata.csv; training reads the files, decision pending")
+def test_clips_metadata_matches_files():
+    """outputs/clips/metadata.csv lists each clip file once, and every listed clip exists."""
+    clips_dir = CODE_DIR / CFG["xc"]["clips_dir"]
+    (meta,) = need(clips_dir / "metadata.csv")
+    listed = Counter(row["clip"] for row in read_csv(meta))
+    files = {str(path.relative_to(CODE_DIR)) for path in clips_dir.glob("*/*.wav")}
+    assert not [clip for clip, n in listed.items() if n > 1], "duplicated rows"
+    assert set(listed) == files, "rows without files or files without rows"
