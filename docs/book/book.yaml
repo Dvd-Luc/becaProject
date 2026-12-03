@@ -1,0 +1,27 @@
+# Project book (built by ~/.claude/skills/book/build_book.py from the repo root; /book in Claude Code)
+title: "Listening for snipe"
+titles: {en: "Listening for snipe", fr: "À l'écoute de la bécassine"}
+subtitles:
+  en: "Detecting Common Snipe with BirdNET: the becaProject pipeline, from Xeno-canto to a season of field recordings"
+  fr: "Détecter la bécassine des marais avec BirdNET : la chaîne becaProject, de Xeno-canto à une saison d'enregistrements"
+kicker: "becaProject handbook"
+author: "becaProject"
+languages: [en, fr]            # the first one is written first; the others are translations of it
+glossary: glossary.yaml
+figures_cmd: "cd code && ../.becavenv/bin/python src/tools/make_report.py --figures ../docs/book/figures"
+chapters:
+  - 00-preface
+  - 01-the-snipe-and-its-sounds
+  - 02-getting-set-up
+  - 03-a-training-set-from-xeno-canto
+  - 04-training-and-validating-birdnet
+  - 05-into-the-field
+  - 06-learning-from-the-field
+  - 07-measuring-honestly
+  - 08-the-full-survey-on-the-cluster
+  - 09-auditing-detections
+  - 10-two-pairs-of-ears
+  - 11-the-dashboard
+  - 12-keeping-the-project-healthy
+  - a-data-contracts
+  - b-config-reference

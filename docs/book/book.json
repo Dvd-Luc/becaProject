@@ -1,0 +1,36 @@
+{
+ "en": {
+  "00-preface": {
+   "date": "2026-12-03",
+   "sources": {
+    "HISTORY.md": "afbd576e5f86",
+    "README.md": "55eaf024d614"
+   }
+  },
+  "06-learning-from-the-field": {
+   "date": "2026-12-03",
+   "sources": {
+    "code/src/survey/make_generation.py": "ee6cd6ff3ecd",
+    "code/src/survey/review.py": "82ca7b312dbf"
+   }
+  }
+ },
+ "fr": {
+  "00-preface": {
+   "based_on": "cc00e274bd99",
+   "date": "2026-12-03",
+   "sources": {
+    "HISTORY.md": "afbd576e5f86",
+    "README.md": "55eaf024d614"
+   }
+  },
+  "06-learning-from-the-field": {
+   "based_on": "921988b2a292",
+   "date": "2026-12-03",
+   "sources": {
+    "code/src/survey/make_generation.py": "ee6cd6ff3ecd",
+    "code/src/survey/review.py": "82ca7b312dbf"
+   }
+  }
+ }
+}
