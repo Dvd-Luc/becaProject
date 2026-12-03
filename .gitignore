@@ -40,3 +40,7 @@ code/data/2026_Beca_SMMICRO_070_25_Bouverans/
 CLAUDE.md
 .claude/
 .~lock.*
+
+# Review packs: reviewer names stay local (committed files hold codes R01, R02 ...)
+code/data/survey/review/packs/reviewers.csv
+code/data/survey/review/packs/received/

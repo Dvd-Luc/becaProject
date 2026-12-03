@@ -59,6 +59,10 @@ Writes:
                                             item_id, queue, previous, linked, audio,
                                             cut_start, cut_len, start_s, end_s (frozen)
     <review_packs.dir>/arbitration/<id>.csv the same + answer_a, reviewer_a, answer_b, reviewer_b
+                                            (reviewer codes; arbitration pack id arbNN_<code>)
+    <review_packs.dir>/reviewers.csv        code, name: R01, R02 ... (gitignored; with --arbitration
+                                            for a new arbiter). Committed files hold codes only;
+                                            pages and the sign-up sheet show the names
     <review_packs.out>/<pack_id>.html       the page to share (audio inside, gitignored)
     <review_packs.out>/suivi_lots.xlsx      sign-up sheet: pack, clips, minutes, packs not to
                                             take too, taken by, done, alert (names typed in
@@ -93,6 +97,9 @@ PACK_HEADER = ["pack_id", "reviewer", "pack_item", "source", "item_id", "queue",
 ARB_HEADER = PACK_HEADER + ["answer_a", "reviewer_a", "answer_b", "reviewer_b"]
 LOG_NAME = "verdicts_log.csv"     # import_verdicts.py: every imported answer
 AGREEMENT_NAME = "agreement.csv"  # import_verdicts.py: agreement between reviewers
+REVIEWERS_NAME = "reviewers.csv"  # reviewer code <-> name, local only (gitignored): every other file holds codes
+REVIEWER_HEADER = ["code", "name"]
+NOT_PACKS = (LOG_NAME, AGREEMENT_NAME, REVIEWERS_NAME)    # CSVs of review_packs.dir that are no pack
 SHEET_NAME = "suivi_lots.xlsx"     # sign-up sheet for the reviewers, in review_packs.out
 ANSWER_STATUSES = ("waiting", "agreed", "disputed")   # log statuses of a pack answer (vs "arbitrated", "extra")
 LOG_HEADER = ["imported", "pack_id", "pack_item", "source", "item_id", "queue", "linked", "previous", "verdict",
@@ -161,7 +168,7 @@ def read_packs(packs_dir):
         dict[str, list[dict]]: pack_id -> rows in pack order.
     """
     return {path.stem: read_dicts(path) for path in sorted(packs_dir.glob("*.csv"))
-            if path.name not in (LOG_NAME, AGREEMENT_NAME)} if packs_dir.exists() else {}
+            if path.name not in NOT_PACKS} if packs_dir.exists() else {}
 
 
 def read_log(packs_dir):
@@ -188,6 +195,66 @@ def slug(name):
     """
     ascii_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode()
     return "_".join("".join(ch if ch.isalnum() else " " for ch in ascii_name.lower()).split()) or "reviewer"
+
+
+def read_reviewers(packs_dir):
+    """The reviewer code table (local only, never committed).
+
+    Args:
+        packs_dir (Path): review_packs.dir.
+
+    Returns:
+        dict[str, dict]: slug(name) -> {code, name}, in code order.
+    """
+    path = packs_dir / REVIEWERS_NAME
+    return {slug(row["name"]): row for row in read_dicts(path)} if path.exists() else {}
+
+
+def write_reviewers(packs_dir, reviewers):
+    """Save the reviewer code table.
+
+    Args:
+        packs_dir (Path): review_packs.dir.
+        reviewers (dict): read_reviewers() table.
+    """
+    packs_dir.mkdir(parents=True, exist_ok=True)
+    write_dicts(packs_dir / REVIEWERS_NAME, REVIEWER_HEADER, list(reviewers.values()))
+
+
+def reviewer_code(reviewers, name):
+    """The code standing for a reviewer (R01, R02 ...); a new name gets the next code.
+
+    Names are matched as slug() does (case, accents and spaces ignored). A code already in
+    the table is returned as it is, so code or name can be passed.
+
+    Args:
+        reviewers (dict): read_reviewers() table, updated in place for a new name.
+        name (str): Name as typed, or a code.
+
+    Returns:
+        str: The code ("" for an empty name).
+    """
+    name = (name or "").strip()
+    if not name:
+        return ""
+    if name in {row["code"] for row in reviewers.values()}:
+        return name
+    if slug(name) not in reviewers:
+        reviewers[slug(name)] = {"code": f"R{len(reviewers) + 1:02d}", "name": name}
+    return reviewers[slug(name)]["code"]
+
+
+def reviewer_name(reviewers, code):
+    """The name behind a code, for the local pages, sheet and console only.
+
+    Args:
+        reviewers (dict): read_reviewers() table.
+        code (str): Reviewer code (a name passes through unchanged).
+
+    Returns:
+        str: The name, or the code itself when unknown.
+    """
+    return next((row["name"] for row in reviewers.values() if row["code"] == code), code)
 
 
 def unique_names(names):
@@ -748,15 +815,21 @@ def run_arbitration(cfg, args, packs_dir, out_dir, rate):
         print("nothing written" + (" (--dry-run)" if args.dry_run else ""))
         return
     number = max((int(pack_id[3:].split("_", 1)[0]) for pack_id in arb_packs), default=0) + 1
-    pack_id = f"arb{number:02d}_{slug(args.arbiter)}"
+    reviewers = read_reviewers(packs_dir)
+    arbiter = reviewer_code(reviewers, args.arbiter)                  # files hold codes, the page names
+    pack_id = f"arb{number:02d}_{arbiter.lower()}"
     rows = []
     for k, (key, (first, second)) in enumerate(disputes, start=1):
-        rows.append({**{h: frozen[key][h] for h in PACK_HEADER}, "pack_id": pack_id, "reviewer": args.arbiter,
-                     "pack_item": f"ARB{number:02d}-{k:03d}", "answer_a": first["verdict"], "reviewer_a": first["reviewer"],
-                     "answer_b": second["verdict"], "reviewer_b": second["reviewer"]})
+        rows.append({**{h: frozen[key][h] for h in PACK_HEADER}, "pack_id": pack_id, "reviewer": arbiter,
+                     "pack_item": f"ARB{number:02d}-{k:03d}", "answer_a": first["verdict"],
+                     "reviewer_a": reviewer_code(reviewers, first["reviewer"]), "answer_b": second["verdict"],
+                     "reviewer_b": reviewer_code(reviewers, second["reviewer"])})
+    write_reviewers(packs_dir, reviewers)
     arb_dir.mkdir(parents=True, exist_ok=True)
     write_dicts(arb_dir / f"{pack_id}.csv", ARB_HEADER, rows)
-    data = page_data(pack_id, args.arbiter, rows, [], rate, out_dir / "audio", mode="arbitration")
+    shown = [{**row, "reviewer_a": reviewer_name(reviewers, row["reviewer_a"]),
+              "reviewer_b": reviewer_name(reviewers, row["reviewer_b"])} for row in rows]
+    data = page_data(pack_id, args.arbiter, shown, [], rate, out_dir / "audio", mode="arbitration")
     page = write_page(TEMPLATE.read_text(encoding="utf-8"), out_dir, pack_id, data)
     print(f"wrote {page} ({len(rows)} items, {page.stat().st_size / 1e6:.1f} MB) for {args.arbiter}; frozen in {arb_dir}")
 
@@ -801,6 +874,7 @@ def main():
     queues = review_queues(cfg)
     recheck = list(packs_cfg.get("recheck") or [])
     packs, log = read_packs(packs_dir), read_log(packs_dir)
+    reviewers = read_reviewers(packs_dir)                     # the log holds codes; pages and sheet show names
     if args.force and packs:
         if log:
             raise SystemExit(f"--force: {len({row['pack_id'] for row in log})} packs already have answers back; "
@@ -836,6 +910,7 @@ def main():
               f"{len({row['pack_id'] for row in log})} packs have answers back")
         if args.refill:
             need, names = refill_keys(rows_of, packs, log, copies)
+            names = {key: {reviewer_name(reviewers, code) for code in codes} for key, codes in names.items()}
             letter = chr(max(ord(pack_id[0]) for pack_id in packs) + 1)
             for pack_id, keys in build_series(list(need), 1, per_pack, f"{cfg['review']['seed']}-refill-{letter}", first_letter=letter).items():
                 new_rows[pack_id] = [{**rows_of[key], "pack_id": pack_id, "pack_item": f"{pack_id}-{k:03d}"} for k, key in enumerate(keys, start=1)]
@@ -878,7 +953,7 @@ def main():
 
     if args.force:
         for path in packs_dir.glob("*.csv"):
-            if path.name not in (LOG_NAME, AGREEMENT_NAME):
+            if path.name not in NOT_PACKS:
                 path.unlink()
         for path in out_dir.glob("*.html"):
             if not path.name.startswith("arb"):
@@ -887,6 +962,7 @@ def main():
         packs_dir.mkdir(parents=True, exist_ok=True)
         write_dicts(packs_dir / f"{pack_id}.csv", PACK_HEADER, rows)
     _, names, _ = answer_state(log, all_packs)
+    names = {key: {reviewer_name(reviewers, code) for code in codes} for key, codes in names.items()}   # pages, sheet: local
     last_series = chr(ord("A") + copies - 1)
     refill_names = {pack_id: unique_names(name for row in rows for name in names.get(f"{row['queue']}:{row['item_id']}", ()))
                     for pack_id, rows in all_packs.items() if pack_id[0] > last_series}

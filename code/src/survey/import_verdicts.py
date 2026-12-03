@@ -1,13 +1,15 @@
 """Bring the team's pack verdicts back: two answers per item, consensus, arbitration.
 
-    python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv --dry-run   # check, write nothing
-    python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv             # import them
+    cp --update=none /mnt/c/Users/<you>/Downloads/verdicts_*.csv data/survey/review/packs/received/   # keep the exports (WSL)
+    python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_*.csv --dry-run   # check, write nothing
+    python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_*.csv             # import them
     python src/survey/make_review_packs.py --arbitration --arbiter "NAME"        # the disagreements, for you
-    python src/survey/import_verdicts.py ~/Downloads/verdicts_arb01_name.csv     # your decisions
+    python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_arb01_name.csv   # your decisions
     python src/survey/audit_events.py report                                    # then as usual
 
 Each file is the CSV exported from a pack page (make_review_packs.py): pack_id, pack_item,
-verdict, reviewer, time. Every line is checked against its frozen pack and goes to the
+verdict, reviewer, time. Keep them as received in data/survey/review/packs/received/ (never in the packs
+folder itself, where every CSV is read as a frozen pack). Every line is checked against its frozen pack and goes to the
 import log. Each item sits in review_packs.copies (2) packs, for two different people:
 
 first answer   logged ("waiting"), nothing stored.
@@ -26,7 +28,11 @@ second answer  compared with the first, "Water rail" counting as "Other sound" (
                "disputed:<A>+<B>@<time>"), so audit_events.py report, build_viz.py and
                make_generation.py leave it out until you settle it; XC: logged only.
 arbitration    (pages from make_review_packs.py --arbitration): your final answer, appended
-               (time "arbitrated:<name>@<time>") or written in the XC label file.
+               (time "arbitrated:<code>@<time>") or written in the XC label file.
+
+Reviewers are stored as codes (R01, R02 ..., <review_packs.dir>/reviewers.csv, gitignored):
+every file written here holds codes only; names are shown on screen only. A log written
+with names is converted on the next import.
 
 "Water rail" answers are kept as such in the import log; in judgments and labels they are
 stored as Noise (never a new class). An answer imported before is skipped; a pack item
@@ -40,7 +46,8 @@ share of agreeing answers (Wilson 95 % CI) and Cohen's
 kappa (item bootstrap, review_packs.boot draws seeded by review.seed, 2.5-97.5 %).
 
 Writes:
-    <review_packs.dir>/verdicts_log.csv     every imported answer (raw verdict, stored, status)
+    <review_packs.dir>/verdicts_log.csv     every imported answer (raw verdict, stored, status, reviewer code)
+    <review_packs.dir>/reviewers.csv        code, name (local only, gitignored)
     <review_packs.dir>/agreement.csv        pair, n, agree, agreement (+ CI), kappa (+ CI)
     <review.dir>/<queue>_judgments.csv      verdicts appended
     <xc.labels_dir>/<stem>.txt              label text changed (consensus or arbitration)
@@ -67,9 +74,13 @@ from make_review_packs import (
     label_lines,
     read_log,
     read_packs,
+    read_reviewers,
     refill_keys,
     review_queues,
+    reviewer_code,
+    reviewer_name,
     slug,
+    write_reviewers,
 )
 from review import append_judgment, read_dicts, write_dicts
 
@@ -161,7 +172,7 @@ def relabel(cfg, item_id, new_label, arbiter, time, reviewer, reviewer_verdict, 
         cfg (dict): The whole project config (xc.labels_dir).
         item_id (str): "xc:<stem>:<line>".
         new_label (str): New label text.
-        arbiter (str): Who decided ("consensus:<A>+<B>" or the arbiter's name).
+        arbiter (str): Who decided ("consensus:<A>+<B>" or the arbiter's code).
         time (str): When.
         reviewer (str): The reviewers ("A+B").
         reviewer_verdict (str): Their answers ("Song/WaterRail").
@@ -274,6 +285,9 @@ def main():
     arb_rows = {(row["pack_id"], row["pack_item"]): row for rows in read_packs(packs_dir / "arbitration").values() for row in rows}
     queues = review_queues(cfg)
     log = read_log(packs_dir)
+    reviewers = read_reviewers(packs_dir)                          # names never leave this table (gitignored)
+    for row in log:
+        row["reviewer"] = reviewer_code(reviewers, row["reviewer"])    # a log written before codes: converted
     given = {(row["pack_id"], row["pack_item"]): row["verdict"] for row in log}     # pack items imported before
     status_of, answers = {}, {}
     for row in log:
@@ -303,9 +317,10 @@ def main():
             counts["imported before"] += 1
             continue
         given[(pack_id, pack_item)] = verdict
-        reviewer = line["reviewer"].strip() or row["reviewer"]
-        if row["reviewer"] and reviewer != row["reviewer"]:             # arbitration pages name their arbiter
-            other_names[(pack_id, row["reviewer"], reviewer)] += 1
+        expected = reviewer_code(reviewers, row["reviewer"])         # arbitration packs: the arbiter's code
+        reviewer = reviewer_code(reviewers, line["reviewer"]) or expected
+        if expected and reviewer != expected:
+            other_names[(pack_id, expected, reviewer)] += 1
         stored = stored_of(verdict)
         source, key = row.get("source") or "audit", f"{row['queue']}:{row['item_id']}"
         entry = {"imported": imported, "pack_id": pack_id, "pack_item": pack_item, "source": source, "item_id": row["item_id"],
@@ -313,7 +328,8 @@ def main():
                  "stored": "", "status": "", "reviewer": reviewer, "time": time}
         if (pack_id, pack_item) in arb_rows:                       # your final answer on a disagreement
             entry["status"] = "arbitrated"
-            both = (f"{row['reviewer_a']}+{row['reviewer_b']}", f"{row['answer_a']}/{row['answer_b']}")
+            both = (f"{reviewer_code(reviewers, row['reviewer_a'])}+{reviewer_code(reviewers, row['reviewer_b'])}",
+                f"{row['answer_a']}/{row['answer_b']}")
             if source == "xc":
                 if stored != row["previous"]:
                     relabels.append((row["item_id"], stored, reviewer, time, *both))
@@ -363,7 +379,8 @@ def main():
     for text in warnings:
         print(f"warning: {text}")
     for (pack_id, expected, signed), n in sorted(other_names.items()):
-        print(f"note: pack {pack_id} was for {expected}, {n} verdicts signed {signed}")
+        print(f"note: pack {pack_id} was for {reviewer_name(reviewers, expected)}, {n} verdicts signed "
+              f"{reviewer_name(reviewers, signed)}")
     print(f"{len(lines)} lines in {len(args.files)} files:")
     for what, n in sorted(counts.items()):
         print(f"  {what}: {n}")
@@ -400,7 +417,8 @@ def main():
         if len(shown) < len(agreement):
             print(f"  ({len(agreement) - len(shown)} pairs sharing fewer than 20 items: in {AGREEMENT_NAME} only)")
         for row in shown:
-            print(f"  {row['pair']}: {row['agree']}/{row['n']} = {row['agreement']:.0%} [{row['agreement_lo']:.0%}-{row['agreement_hi']:.0%}], "
+            names = " + ".join(reviewer_name(reviewers, code) for code in row["pair"].split("+")) if row["pair"] != "all" else ""
+            print(f"  {row['pair']}{f' ({names})' if names else ''}: {row['agree']}/{row['n']} = {row['agreement']:.0%} [{row['agreement_lo']:.0%}-{row['agreement_hi']:.0%}], "
                   f"kappa {row['kappa']:.2f} [{row['kappa_lo']:.2f}-{row['kappa_hi']:.2f}]")
     frozen = read_packs(packs_dir)
     pack_keys = {f"{row['queue']}:{row['item_id']}" for rows in frozen.values() for row in rows}
@@ -418,6 +436,7 @@ def main():
     if args.dry_run:
         print("nothing written (--dry-run)")
         return
+    write_reviewers(packs_dir, reviewers)
     for name, judgment in appends:
         append_judgment(queues[name]["judgments"], judgment)
     for item_id, new_label, arbiter, time, reviewer, reviewer_verdict in relabels:
