@@ -4,7 +4,14 @@ from Xeno-canto (API v3) and save a metadata CSV alongside the audio.
 Usage:
     export XC_API_KEY="your_key"      # from your xeno-canto account page
     python src/tools/recording_fetch_xc.py      # run from code/
+
+Writes:
+    data/xc_gallinago_gallinago/metadata.csv     Xeno-canto fields of every recording
+    data/xc_gallinago_gallinago/<file-name>      the audio (existing files are skipped)
+
+Run from code/.
 """
+import argparse
 import csv
 import os
 import time
@@ -114,6 +121,7 @@ def main():
     Raises:
         SystemExit: If XC_API_KEY is not set.
     """
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter).parse_args()
     if not API_KEY:
         raise SystemExit("XC_API_KEY is not set: export XC_API_KEY=... (from your xeno-canto account page)")
     os.makedirs(OUT_DIR, exist_ok=True)
