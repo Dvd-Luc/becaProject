@@ -255,10 +255,10 @@ flowchart LR
 
 ## Le jour même
 
-Depuis `code/`, avec les fichiers reçus dans `~/Downloads` :
+Depuis `code/`, avec les fichiers reçus copiés dans `data/survey/review/packs/received/` :
 
 ```bash
-python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv --dry-run
+python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_*.csv --dry-run
 ```
 
 - Donne les lots rendus, les extraits ayant leurs deux réponses, l'accord par paire et global

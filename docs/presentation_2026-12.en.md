@@ -243,10 +243,10 @@ flowchart LR
 
 ## On the day
 
-From `code/`, with the exports received so far in `~/Downloads`:
+From `code/`, with the exports received so far copied into `data/survey/review/packs/received/`:
 
 ```bash
-python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv --dry-run
+python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_*.csv --dry-run
 ```
 
 - Gives packs back, items with two answers, agreement per pair and overall (Wilson CI) and

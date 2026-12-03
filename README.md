@@ -591,13 +591,22 @@ python src/survey/audit_events.py report                        # precision + pr
 ```bash
 python src/survey/make_review_packs.py --dry-run          # packs, sizes, which packs share items
 python src/survey/make_review_packs.py                    # freeze the packs, write the pages + suivi_lots.xlsx
-python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv --dry-run       # check what came back
-python src/survey/import_verdicts.py ~/Downloads/verdicts_*.csv                 # import it
+cp --update=none /mnt/c/Users/<you>/Downloads/verdicts_*.csv data/survey/review/packs/received/   # keep the exports (WSL: Windows Downloads)
+python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_*.csv --dry-run   # check what came back
+python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_*.csv             # import it (answers imported before are skipped)
 python src/survey/make_review_packs.py --refill --dry-run # at the end: items still missing answers
 python src/survey/make_review_packs.py --refill
 python src/survey/make_review_packs.py --arbitration --arbiter "NAME"            # the disagreements, for you
-python src/survey/import_verdicts.py ~/Downloads/verdicts_arb01_name.csv         # your final answers
+python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_arb01_name.csv   # your final answers
 ```
+
+Keep every export as received in `data/survey/review/packs/received/`: not in `packs/` itself, where
+every CSV is read as a frozen pack. **Reviewer names stay local**: the exports (`received/`) and the
+code table `packs/reviewers.csv` (R01, R02 …, first import first) are gitignored; every file the
+import writes (log, `agreement.csv`, judgments `pack:R01+R02@…`, XC `corrections.csv`, arbitration
+packs `arbNN_<code>.csv`) holds codes only, and only the local pages, sign-up sheet and console show
+names. Back `received/` and `reviewers.csv` up yourself (they are the only link to the names). A second export of the same pack keeps both
+files (rename the new one, e.g. `verdicts_A01_2.csv`): the later answer of an item wins.
 
 - **What goes in**, shuffled together so a reviewer can't tell them apart:
   - `audit`: **every** event of the current generation's audit queues, judged by you or not. A gen 3
