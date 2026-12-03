@@ -60,7 +60,6 @@ import argparse
 import sys
 from collections import Counter
 from datetime import datetime
-from math import sqrt
 from pathlib import Path
 
 import numpy as np
@@ -82,9 +81,11 @@ from make_review_packs import (
     slug,
     write_reviewers,
 )
-from review import append_judgment, read_dicts, write_dicts
+from review import append_judgment
 
 from common.config import load
+from common.io import read_dicts, write_dicts
+from common.stats import kappa, wilson
 
 EXPORT_HEADER = ["pack_id", "pack_item", "verdict", "reviewer", "time"]
 WATER_RAIL = "WaterRail"
@@ -202,40 +203,6 @@ def relabel(cfg, item_id, new_label, arbiter, time, reviewer, reviewer_verdict, 
                      "arbiter": arbiter, "time": time, "reviewer": reviewer, "reviewer_verdict": reviewer_verdict})
         write_dicts(log, CORRECTION_HEADER, rows)
     return old
-
-
-def wilson(k, n, z=1.96):
-    """Wilson score interval of a proportion.
-
-    Args:
-        k (int): Successes.
-        n (int): Trials.
-        z (float): Normal quantile.
-
-    Returns:
-        tuple[float, float]: (low, high); (nan, nan) when n is 0.
-    """
-    if not n:
-        return float("nan"), float("nan")
-    p = k / n
-    centre, half = (p + z * z / (2 * n)) / (1 + z * z / n), z * sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return centre - half, centre + half
-
-
-def kappa(first, second):
-    """Cohen's kappa of two answer lists.
-
-    Args:
-        first (np.ndarray): First answers (category codes).
-        second (np.ndarray): Second answers, same items.
-
-    Returns:
-        float: Kappa (nan when chance agreement is 1).
-    """
-    observed = float(np.mean(first == second))
-    cats = np.union1d(first, second)
-    chance = float(sum(np.mean(first == c) * np.mean(second == c) for c in cats))
-    return float("nan") if chance >= 1 else (observed - chance) / (1 - chance)
 
 
 def agreement_rows(pairs, n_boot, seed):

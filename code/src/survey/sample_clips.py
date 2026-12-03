@@ -28,6 +28,7 @@ import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.config import load
+from common.io import write_rows
 
 SITE_HEADER = ["site", "drive", "n_files", "first_date", "last_date", "split"]
 SYSTEM_DIRS = {"$RECYCLE.BIN", "System Volume Information"}   # Windows, never sites
@@ -183,21 +184,6 @@ def read_rows(path):
     """
     with open(path, newline="", encoding="utf-8") as f:
         return list(csv.reader(f))[1:]
-
-
-def write_rows(path, header, rows):
-    """Write a CSV file with a header row, creating parent folders.
-
-    Args:
-        path (Path): Output CSV file.
-        header (list[str]): Column names.
-        rows (list[list]): Rows, in header order.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(header)
-        writer.writerows(rows)
 
 
 def check_duplicates(survey_cfg, plan_dir, drive, sites):

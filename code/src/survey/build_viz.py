@@ -107,7 +107,6 @@ Run from code/.
 """
 import argparse
 import base64
-import csv
 import json
 import re
 import sqlite3
@@ -129,6 +128,7 @@ from detect_drive import KEYS
 from review import load_judgments
 
 from common.config import load
+from common.io import read_dicts
 
 TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
 NUMBER_IN_SITE = re.compile(r"SMMICRO_(\d+)", re.IGNORECASE)
@@ -141,19 +141,6 @@ EXAMPLE_RATE = 16000            # Hz: keeps sound up to 8 kHz (drumming, song, c
 PRIOR_STRENGTH = 2.0            # pseudo-verdicts of the class x bin precision added to each site x class x bin
 N_DRAWS = 2000                  # Monte Carlo draws for the corrected counts
 MIN_JUDGED_FLAG = 3             # a site is flagged 'unreliable' (✕) with precision < 0.5 and this many verdicts
-
-
-def read_dicts(path):
-    """Rows of a CSV file as dicts.
-
-    Args:
-        path (str | Path): CSV file with a header row.
-
-    Returns:
-        list[dict[str, str]]: One dict per row.
-    """
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
 
 
 # ---------------------------------------------------------------- positions

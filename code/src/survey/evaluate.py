@@ -74,7 +74,9 @@ import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.config import load
-from training.make_training_clips import overlap, read_labels
+from common.io import read_dicts
+from common.labels import read_labels
+from training.make_training_clips import overlap
 
 WIN = 3.0
 TAU = 1.0                      # s, as make_training_clips.py --tau
@@ -82,19 +84,6 @@ warnings.filterwarnings("ignore", "All-NaN slice")   # precision is NaN when not
 NOISE, UNSURE = "Noise", "Unsure"
 ANY = "any"
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]  # fixed order
-
-
-def read_dicts(path):
-    """Rows of a CSV file as dicts.
-
-    Args:
-        path (str | Path): CSV file with a header row.
-
-    Returns:
-        list[dict[str, str]]: One dict per row, keyed by column name.
-    """
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
 
 
 def cut_window(src, start_s, dst, subtype=None):

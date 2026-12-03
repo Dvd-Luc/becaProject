@@ -10,28 +10,12 @@ With --clips-csv, the same for the 3 s clips made by make_training_clips.py.
 import argparse
 import csv
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
-
-def read_labels(path):
-    """Read an Audacity label file.
-
-    Args:
-        path (str | Path): Label file.
-
-    Returns:
-        list[tuple[float, float, str]]: (start s, end s, label).
-    """
-    labels = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if not line.strip() or line.startswith("\\"):
-            continue
-        parts = line.split("\t")
-        if len(parts) >= 3:
-            start, end = float(parts[0].replace(",", ".")), float(parts[1].replace(",", "."))
-            labels.append((start, end, parts[2].strip()))
-    return labels
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common.labels import read_labels
 
 
 def recordist_map(xc_csv, file_col, rec_col):

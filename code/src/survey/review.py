@@ -61,6 +61,7 @@ import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.config import load
+from common.io import read_dicts, write_dicts
 from tools.annotator import compute_spectrogram
 
 WIN = 3.0
@@ -89,32 +90,6 @@ NOISE, UNSURE = "Noise", "Unsure"
 
 
 # ---------------------------------------------------------------- IO
-def read_dicts(path):
-    """Rows of a CSV file as dicts.
-
-    Args:
-        path (str | Path): CSV file with a header row.
-
-    Returns:
-        list[dict[str, str]]: One dict per row, keyed by column name.
-    """
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
-
-
-def write_dicts(path, header, rows):
-    """Write dicts to a CSV file with the given header, creating parent folders.
-
-    Args:
-        path (Path): Output CSV file.
-        header (list[str]): Column names, in order.
-        rows (list[dict]): Rows keyed by column name.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=header)
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def append_judgment(path, row):

@@ -61,10 +61,11 @@ import soundfile as sf
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from detect import birdnet_command, check_params, link_audio, post, raw_path, read_dicts, write_rows
+from detect import birdnet_command, check_params, link_audio, post, raw_path
 from sample_clips import scan
 
 from common.config import load
+from common.io import read_dicts, write_rows
 
 FILE_HEADER = ["file_id", "site", "split", "drive", "start", "duration_s", "rel_path"]
 KEYS = ["file_id", "site", "split", "drive", "start", "duration_s"]

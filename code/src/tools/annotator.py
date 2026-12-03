@@ -42,7 +42,10 @@ Controls
     b                       go back to the previous recording
 """
 import argparse
+import csv
+import sys
 import time
+from collections import Counter
 from dataclasses import dataclass, field, fields
 from pathlib import Path
 
@@ -50,10 +53,11 @@ import matplotlib
 import numpy as np
 import soundfile as sf
 import yaml
-import csv
-from collections import Counter
 from matplotlib.patches import Patch
 from matplotlib.widgets import Slider, SpanSelector
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common.labels import read_labels as read_label_tuples
 
 AUDIO_EXT = {".wav", ".flac", ".ogg", ".mp3"}
 CAT_KEYS = "1234567890"
@@ -160,15 +164,7 @@ def read_labels(path):
     Returns:
         list[dict]: Labels with start (float s), end (float s) and cat (str).
     """
-    labels = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if not line.strip() or line.startswith("\\"):      # skip frequency-range lines
-            continue
-        parts = line.split("\t")
-        if len(parts) >= 3:
-            labels.append({"start": float(parts[0].replace(",", ".")),
-                           "end": float(parts[1].replace(",", ".")),
-                           "cat": parts[2].strip()})
+    labels = [{"start": start, "end": end, "cat": cat} for start, end, cat in read_label_tuples(path)]
     return sorted(labels, key=lambda label: label["start"])
 
 

@@ -88,9 +88,9 @@ import soundfile as sf
 from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from review import read_dicts, write_dicts
 
 from common.config import load
+from common.io import read_dicts, write_dicts
 
 PACK_HEADER = ["pack_id", "reviewer", "pack_item", "source", "item_id", "queue", "previous", "linked",
                "audio", "cut_start", "cut_len", "start_s", "end_s"]

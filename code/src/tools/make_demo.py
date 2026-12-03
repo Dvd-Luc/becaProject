@@ -68,9 +68,10 @@ from make_review_packs import (
     review_queues,
     write_page,
 )
-from review import audit_queue_name, read_dicts, write_dicts
+from review import audit_queue_name
 
 from common.config import load
+from common.io import read_dicts, write_dicts
 from tools.annotator import compute_spectrogram
 
 KINDS = {                                  # demo kind -> (predicted, your verdict)

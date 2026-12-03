@@ -81,7 +81,6 @@ Writes:
 Run from code/.
 """
 import argparse
-import math
 import random
 import re
 import sys
@@ -99,11 +98,11 @@ from review import (
     append_judgment,
     audit_queue_name,
     load_judgments,
-    read_dicts,
-    write_dicts,
 )
 
 from common.config import load
+from common.io import read_dicts, write_dicts
+from common.stats import wilson
 
 AUDIT_HEADER = QUEUE_HEADER + ["drive", "rel_path", "offset_s", "snippet_s"]
 STRATA_HEADER = ["kind", "drive", "stratum", "population", "sampled", "n_sites"]
@@ -844,24 +843,6 @@ def bootstrap(items, keys, population, n_boot, rng):
     if not values:
         return float("nan"), float("nan")
     return float(np.percentile(values, 2.5)), float(np.percentile(values, 97.5))
-
-
-def wilson(successes, n):
-    """Wilson 95 % interval of a proportion.
-
-    Args:
-        successes (int): Number of successes.
-        n (int): Number of trials.
-
-    Returns:
-        tuple[float, float]: (low, high), nan when n is 0.
-    """
-    if not n:
-        return float("nan"), float("nan")
-    z, share = 1.96, successes / n
-    centre = (share + z * z / (2 * n)) / (1 + z * z / n)
-    half = z * math.sqrt(share * (1 - share) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return centre - half, centre + half
 
 
 def precision_rows(cfg, items, population, sampled, rng):

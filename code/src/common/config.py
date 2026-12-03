@@ -5,7 +5,9 @@ generations...) from the dict returned by load(). Paths in the file are relative
 code/, so scripts must be run from there.
 """
 from pathlib import Path
+
 import yaml
+
 
 def load(path="config/project.yaml"):
     """Read a YAML config file.

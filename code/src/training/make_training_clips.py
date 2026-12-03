@@ -30,10 +30,14 @@ import argparse
 import csv
 import random
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 import soundfile as sf
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common.labels import read_labels
 
 WIN = 3.0
 SKIP_LABELS = {"Unsure"}           # no clip for these labels (they still block noise windows)
@@ -41,26 +45,6 @@ AUDIO_EXT = {".wav", ".flac", ".ogg", ".mp3"}
 
 
 # ---------- helpers ----------
-def read_labels(path):
-    """Parse an Audacity label export.
-
-    Args:
-        path (str | Path): Label file.
-
-    Returns:
-        list[tuple[float, float, str]]: (start s, end s, label).
-    """
-    labels = []
-    for line in Path(path).read_text(encoding="utf-8").splitlines():
-        if not line.strip() or line.startswith("\\"):  # skip freq-range lines
-            continue
-        parts = line.split("\t")
-        if len(parts) < 3:
-            continue
-        start = float(parts[0].replace(",", "."))
-        end = float(parts[1].replace(",", "."))
-        labels.append((start, end, parts[2].strip()))
-    return labels
 
 
 def overlap(a_start, a_end, b_start, b_end):

@@ -29,7 +29,6 @@ match: the script stops; delete raw/ (or use --force) to re-run everything.
 Run from code/.
 """
 import argparse
-import csv
 import subprocess
 import sys
 import tempfile
@@ -38,40 +37,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from common.config import load
+from common.io import read_dicts, write_rows
 
 MANIFEST_KEYS = ["clip_id", "site", "split", "period", "drive"]
 EVENT_HEADER = MANIFEST_KEYS + ["label", "start_s", "end_s", "n_windows",
                                 "max_conf", "mean_conf"]
 SUMMARY_HEADER = MANIFEST_KEYS + ["label", "n_events", "n_windows", "max_conf"]
 PARAM_KEYS = ["model", "overlap", "raw_min_conf"]
-
-
-def read_dicts(path):
-    """Rows of a CSV file as dicts.
-
-    Args:
-        path (str | Path): CSV file with a header row.
-
-    Returns:
-        list[dict[str, str]]: One dict per row, keyed by column name.
-    """
-    with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
-
-
-def write_rows(path, header, rows):
-    """Write a CSV file with a header row, creating parent folders.
-
-    Args:
-        path (Path): Output CSV file.
-        header (list[str]): Column names.
-        rows (list[list]): Rows, in header order.
-    """
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        writer.writerow(header)
-        writer.writerows(rows)
 
 
 def raw_path(raw_dir, clip_id):
