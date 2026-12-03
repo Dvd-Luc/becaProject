@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<style>
+@page { size: A4; margin: 18mm 16mm 18mm 16mm;
+  @top-right { content: "{{ title }} · {{ built }}"; font-size: 7.5pt; color: #85847e; }
+  @bottom-center { content: counter(page) " / " counter(pages); font-size: 7.5pt; color: #85847e; } }
+@page :first { @top-right { content: none; } }
+html { font-family: "DejaVu Sans", "Helvetica", sans-serif; font-size: 9pt; color: #0b0b0b; line-height: 1.4; }
+h1 { font-size: 20pt; margin: 0 0 2mm; }
+h2 { font-size: 13pt; margin: 8mm 0 2mm; border-bottom: 0.6pt solid #dcdbd5; padding-bottom: 1mm; break-after: avoid; }
+h3 { font-size: 10.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+p, li { margin: 1mm 0; }
+.sub { color: #52514e; }
+.cover { margin-bottom: 6mm; }
+.tag { display: inline-block; border: 0.6pt solid #dcdbd5; border-radius: 3pt; padding: 0.5mm 2mm; margin-right: 2mm;
+  color: #52514e; font-size: 8pt; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0 3mm; font-size: 8pt; break-inside: auto; }
+th, td { text-align: left; padding: 1mm 2mm; border-bottom: 0.4pt solid #e6e5e0; vertical-align: top; }
+th { color: #52514e; font-weight: 600; border-bottom: 0.8pt solid #c9c8c1; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr { break-inside: avoid; }
+.problem { color: #b3261e; }
+figure { margin: 3mm 0 4mm; break-inside: avoid; }
+figure img { width: 100%; }
+figcaption { font-size: 8pt; color: #52514e; margin-top: 1mm; }
+.gallery figure { display: inline-block; width: 49%; vertical-align: top; margin: 0 0 3mm; }
+.history table { font-size: 7.5pt; }
+.history h1 { display: none; }
+.history h2 { font-size: 11.5pt; }
+.log h2 { font-size: 10.5pt; border: none; margin-top: 4mm; }
+.note { border-left: 2pt solid #c9c8c1; padding-left: 3mm; color: #52514e; }
+code { font-family: "DejaVu Sans Mono", monospace; font-size: 7.5pt; }
+.pagebreak { break-before: page; }
+</style>
+</head>
+<body>
+<div class="cover">
+  <h1>{{ title }}</h1>
+  <p class="sub">Common Snipe (<i>Gallinago gallinago</i>) detection with BirdNET · built {{ built }} · commit <code>{{ commit }}</code></p>
+  <p><span class="tag">{{ version_label }}</span>{% for tag in tags %}<span class="tag">{{ tag }}</span>{% endfor %}</p>
+  {% if share %}<p class="note">Shareable version: sites appear as their recorder number and département; no session notes.</p>{% endif %}
+</div>
+
+<h2>1. Where we are</h2>
+<table>
+  <tr><th>Stage</th><th>Item</th><th>State</th></tr>
+  {% for r in status %}<tr><td>{{ r.section }}</td><td>{{ r.item }}</td><td>{{ r.value }}{% if r.problem %} <span class="problem">· {{ r.problem }}</span>{% endif %}</td></tr>{% endfor %}
+</table>
+{% if next_steps %}<h3>Next (from the last session log entry)</h3>{{ next_steps | safe }}{% endif %}
+
+<h2>2. Progress over time</h2>
+{% for fig in progress_figures %}<figure>{{ fig.img | safe }}<figcaption>{{ fig.caption }}</figcaption></figure>{% endfor %}
+{% if metrics_table %}<h3>Key numbers at each report</h3>{{ metrics_table | safe }}{% endif %}
+
+<h2>3. Models across generations</h2>
+{% for fig in model_figures %}<figure>{{ fig.img | safe }}<figcaption>{{ fig.caption }}</figcaption></figure>{% endfor %}
+{% if audit_table %}<h3>Heldout audit events: what each generation keeps</h3>{{ audit_table | safe }}{% endif %}
+
+<h2>4. Field results</h2>
+{% for fig in field_figures %}<figure>{{ fig.img | safe }}<figcaption>{{ fig.caption }}</figcaption></figure>{% endfor %}
+{% if presence_table %}<h3>Presence per site</h3>{{ presence_table | safe }}{% endif %}
+
+<h2>5. Team review</h2>
+{{ packs_tables | safe }}
+
+<h2 class="pagebreak">6. Examples</h2>
+<p class="sub">Spectrograms (0–8 kHz) of judged audit events; the coloured bar marks the detected span. Drawn once
+(seeded) and kept from report to report.</p>
+<div class="gallery">
+{% for ex in examples %}<figure>{{ ex.img | safe }}<figcaption>{{ ex.caption }}</figcaption></figure>{% endfor %}
+</div>
+
+<h2 class="pagebreak">7. Project history</h2>
+<div class="history">{{ history | safe }}</div>
+
+{% if session_log %}<h2 class="pagebreak">8. Recent sessions</h2>
+<div class="log">{{ session_log | safe }}</div>{% endif %}
+</body>
+</html>

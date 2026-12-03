@@ -199,3 +199,11 @@ generations:
     3: data/survey/full/gen_3/raw         # audit_gen<G>_<drive> after it) train gens > G,
                                           # train sites only (gen 3's hold the review-pack answers)
   eval_thresholds: [0.35, 0.5, 0.7]       # evaluate.py precision / recall points
+
+# ---------- progress report ----------
+report:                                   # make_report.py: progress report (PDF), rebuilt by /wrap-up
+  dir: results/report                     # PDFs and pages gitignored; metrics.csv, examples.csv committed
+  examples_per_class: 2                   # per class: true events (score >= 0.9 / < 0.9) and false alarms
+  seed: 7                                 # example draw, frozen in examples.csv (--force redraws)
+  session_entries: 3                      # last session-log entries in the full version
+  session_log: ../.claude/session-log.md  # local only, never in the shareable version
