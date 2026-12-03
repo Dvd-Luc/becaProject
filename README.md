@@ -818,6 +818,7 @@ All paths relative to `code/`.
 | `src/survey/review.py` | 8 review, 12 audit | detections, manifest, clips (or audit snippets) | `data/survey/review/` |
 | `src/survey/make_generation.py` | 9 train | train judgments, XC clips | `generations/gen_K/` |
 | `src/survey/evaluate.py` | 9, 10 compare | test judgments or XC test labels, generations | `results/survey/`, `gen_K/{test,xc}_scores.csv` |
+| `src/tools/make_demo.py` | presentation | review queues + packs (never shows a packed item), XC labels, result CSVs | `results/survey/review_packs/demo/` (gitignored): `DEMO.html`, demo `review.py` queue, `demo_config.yaml` (section `annotator_demo`), answer keys, `figures/<lang>/`; talk notes in `docs/presentation_2026-12.{en,fr}.md` |
 | `src/common/config.py` | all | `config/project.yaml` | – |
 
 ---
