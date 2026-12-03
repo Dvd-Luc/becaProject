@@ -119,6 +119,22 @@ def load_judgments(path):
     return {row["item_id"]: row["verdict"] for row in read_dicts(path)} if path.exists() else {}
 
 
+def judged_at(time_text):
+    """When a verdict was given, from a judgments time column.
+
+    The column holds an ISO time ("2026-11-25T17:35:53"), or "<origin>@<ISO time>" for
+    verdicts written by other tools ("copied:audit_D4@...", "pack:R01+R02@...",
+    "disputed:...@...", "arbitrated:R03@...").
+
+    Args:
+        time_text (str): Time column of a judgment row.
+
+    Returns:
+        str: "YYYY-MM-DDTHH:MM:SS", comparable as text ("" when empty).
+    """
+    return (time_text or "").rsplit("@", 1)[-1].strip()[:19]
+
+
 def classes_from(cfg):
     """Classes in annotator key order, checked against the model's labels.
 

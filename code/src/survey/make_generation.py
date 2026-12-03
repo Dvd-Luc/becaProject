@@ -6,6 +6,8 @@
     python src/survey/make_generation.py --gen 2 --dry-run   # + verdicts on gen 1's detections
     python src/survey/make_generation.py --gen 3 --dry-run   # + gen 2 full-survey audit verdicts (train sites)
     python src/survey/make_generation.py --gen 4 --dry-run   # + gen 3's audit (review-pack answers)
+    python src/survey/make_generation.py --gen 3 --dry-run --as-of 2026-11-25T17:35:53
+                                    # the verdicts as they were when gen 3 was built (its info.csv)
 
 gen_0 is the existing model (detection.model): it is only linked, never retrained.
 gen_K (K >= 1) uses ALL current verdicts (last verdict per item) of the train queues
@@ -22,7 +24,9 @@ the recording's 3 s grid and cut from the audit snippets. These queues cover tra
 heldout sites by design: their heldout rows are left out (and counted), never trained
 on. Every other queue must hold train-split sites only (else an error). A window judged
 as two different classes (e.g. a gen 3 event and the gen 2 event it overlaps) is left
-out, with a warning. The XC
+out, with a warning. --as-of <ISO time> keeps only the verdicts given at or before that
+time (judged_at() reads the time column, including "pack:...@<time>"), so an earlier
+generation's training set can be rebuilt exactly; it is recorded in info.csv. The XC
 clips (--base-clips) must not come from a recordist of the XC test sample
 (<xc_test.dir>/sample.csv), or the run stops.
 Survey verdicts are used as follows:
@@ -57,7 +61,7 @@ from pathlib import Path
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from review import audit_queue_name
+from review import audit_queue_name, judged_at
 
 from common.config import load
 from common.io import read_dicts, write_dicts
@@ -272,6 +276,8 @@ def main():
     parser.add_argument("--gen-dir", help="default: generations.dir")
     parser.add_argument("--base-clips", default="outputs/clips", help="XC training clips")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--as-of", help="use only verdicts given at or before this ISO time "
+                        "(e.g. a generation's info.csv 'built'); default: all")
     parser.add_argument("--no-train", action="store_true")
     parser.add_argument("--force", action="store_true", help="retrain if model.tflite exists")
     parser.add_argument("--keep-train", action="store_true",
@@ -281,6 +287,12 @@ def main():
     args = parser.parse_args()
     if args.gen < 1:
         raise SystemExit("--gen must be >= 1 (gen_0 is the existing model)")
+    as_of = ""
+    if args.as_of:
+        try:
+            as_of = datetime.fromisoformat(args.as_of).isoformat(timespec="seconds")[:19]
+        except ValueError:
+            raise SystemExit(f"--as-of {args.as_of!r}: expected an ISO time, e.g. 2026-11-25T17:35:53") from None
     cfg = load(args.config)
     gen_cfg, detection_cfg = cfg["generations"], cfg["detection"]
     gens_dir = Path(args.gen_dir or gen_cfg["dir"])
@@ -303,7 +315,8 @@ def main():
             print(f"warning: no {judgments_path.name} yet: gen {args.gen} gets nothing from it")
             continue
         queue_rows = {row["item_id"]: row for row in read_dicts(review_dir / f"{queue_name}_queue.csv")}
-        queue_verdicts = {row["item_id"]: row["verdict"] for row in read_dicts(judgments_path)}
+        queue_verdicts = {row["item_id"]: row["verdict"] for row in read_dicts(judgments_path)
+                          if not as_of or judged_at(row["time"]) <= as_of}
         missing = [item_id for item_id in queue_verdicts if item_id not in queue_rows]
         if missing:
             raise SystemExit(f"{len(missing)} judged items are not in {queue_name}_queue.csv "
@@ -320,7 +333,7 @@ def main():
         verdicts.update(queue_verdicts)
         raw_dir_of.update({item_id: raw_dir for item_id in queue_rows})
         used_queues.append(f"{queue_name} ({len(queue_verdicts)})")
-    print("train queues used:", ", ".join(used_queues))
+    print("train queues used:", ", ".join(used_queues) + (f" (verdicts as of {as_of})" if as_of else ""))
     if heldout_skipped:
         print(f"heldout-site verdicts left out (never trained on): {sum(heldout_skipped.values())} "
               f"({', '.join(f'{name} {n}' for name, n in sorted(heldout_skipped.items()) if n)})")
@@ -401,6 +414,7 @@ def main():
         {"key": "audits", "value": audits},
         {"key": "conflicting_windows_left_out", "value": len(conflicting)},
         {"key": "n_judged", "value": len(verdicts)},
+        {"key": "as_of", "value": as_of},
         {"key": "base_clips", "value": args.base_clips},
         {"key": "params_from", "value": detection_cfg["model"]},
         {"key": "train_seed", "value": gen_cfg["train_seed"]},
