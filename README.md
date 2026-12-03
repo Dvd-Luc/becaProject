@@ -26,6 +26,7 @@ holds its full usage (`python <script> --help`, or the documentation site below)
 - [Part 1: training on Xeno-canto](#part-1-training-on-xeno-canto)
 - [Part 2: the survey](#part-2-the-survey)
 - [Script reference](#script-reference)
+- [Tests, commit guard, status, report and book](#tests-commit-guard-status-report-and-book)
 - [Documentation site](#documentation-site)
 - [Good to know](#good-to-know)
 
@@ -42,13 +43,17 @@ cd code                            # every command below is run from code/
 The virtualenv contains `birdnet_analyzer` 2.4 (called as `python -m
 birdnet_analyzer.train` / `.analyze`, with TensorFlow), `numpy`, `soundfile`,
 `matplotlib`, `pyyaml`, `requests`, `sounddevice` (audio playback in the GUIs) and
-`pdoc` (documentation).
+`pdoc` (documentation). Tooling: `pytest` (tests), `ruff` (lint), `pandas`, `jinja2`,
+`markdown-it-py` + `mdit-py-plugins` and `weasyprint` (progress report and book PDFs),
+`pypdfium2` (renders PDF pages to images, to check them), `openpyxl` (pack sign-up sheet).
 
 To create it from scratch:
 
 ```bash
 python3 -m venv .becavenv && source .becavenv/bin/activate
 pip install birdnet-analyzer==2.4.* numpy soundfile matplotlib pyyaml requests sounddevice pdoc
+pip install pytest ruff pandas jinja2 markdown-it-py mdit-py-plugins weasyprint pypdfium2 openpyxl
+python src/tools/check_commit.py --install     # from code/: the pre-commit privacy guard
 ```
 
 Downloading from Xeno-canto needs an API key from your xeno-canto account page:
@@ -70,8 +75,8 @@ and CSV results are versioned. **Back up the `.tflite` models yourself**, in par
 code/
 ├── config/project.yaml          unified configuration, one section per stage
 ├── src/
-│   ├── common/config.py         YAML loader
-│   ├── tools/                   fetching, annotation, confusion matrices
+│   ├── common/                  config.py (YAML loader), io.py, labels.py, stats.py (shared helpers)
+│   ├── tools/                   fetching, annotation, status, report, commit guard
 │   ├── training/                training clips, folds, learning curve
 │   └── survey/                  sampling, detection, review, generations, evaluation
 ├── data/
@@ -81,7 +86,9 @@ code/
 ├── outputs/                     clips/, folds/, lc/ (training material)
 ├── models/                      final/ (v0 model), lc/ (learning-curve models + metrics)
 ├── generations/                 gen_0 (= v0), gen_1, ... (created by make_generation.py)
-└── results/                     lc/ (learning curve), survey/ (generation comparison)
+├── results/                     lc/ (learning curve), survey/ (generation comparison), report/
+└── tests/                       pytest suite: unit, data/ (local data), browser/ (headless Chrome)
+docs/book/                       project book (EN + FR chapters, figures; PDFs in build/, gitignored)
 ```
 
 ---
@@ -369,7 +376,11 @@ python src/survey/evaluate.py --gens 2 3 --testset xc       # recall on unseen r
 python src/survey/evaluate.py --gens 2 3                    # field false alarms (survey test set)
 python src/survey/evaluate.py --gens 2 3 --testset audit    # heldout audit events
 python src/survey/make_generation.py --gen 4 --dry-run      # + gen 3's audit (review-pack answers)
+python src/survey/make_generation.py --gen 3 --dry-run --as-of 2026-11-25T17:35:53   # gen 3's set as built
 ```
+
+`--as-of <ISO time>` keeps only the verdicts given at or before that time (the `time` column, also
+`pack:...@<time>`), so a past generation's training set is rebuilt exactly (its `info.csv` holds `built`).
 
 `--testset audit` rescores the **heldout** audit events that gen 2 keeps. They are cut
 into their 3 s windows (`review/audit_windows/`). An event is kept if its best window
@@ -828,7 +839,55 @@ All paths relative to `code/`.
 | `src/survey/make_generation.py` | 9 train | train judgments, XC clips | `generations/gen_K/` |
 | `src/survey/evaluate.py` | 9, 10 compare | test judgments or XC test labels, generations | `results/survey/`, `gen_K/{test,xc}_scores.csv` |
 | `src/tools/make_demo.py` | presentation | review queues + packs (never shows a packed item), XC labels, result CSVs | `results/survey/review_packs/demo/` (gitignored): `DEMO.html`, demo `review.py` queue, `demo_config.yaml` (section `annotator_demo`), answer keys, `figures/<lang>/`; talk notes in `docs/presentation_2026-12.{en,fr}.md` |
+| `src/tools/project_status.py` | all | queues, packs, generations, full-survey folders, result files | console: where each stage stands, stale outputs (`--problems`: only what needs action) |
+| `src/tools/make_report.py` | all | result CSVs, judgments, packs, HISTORY.md, session log (full version) | `results/report/progress_{full,share}.pdf` (+ `.html`, `archive/`; gitignored), `metrics.csv`, `examples.csv`; `--figures DIR`: chart SVGs |
+| `src/tools/check_commit.py` | git | staged changes (or `--all` tracked files), local reviewer table | nothing (refuses the commit); `--install` writes `.git/hooks/pre-commit` |
 | `src/common/config.py` | all | `config/project.yaml` | – |
+| `src/common/io.py`, `labels.py`, `stats.py` | all | – | shared helpers (CSV IO, Audacity labels, Wilson interval, Cohen's kappa) |
+
+---
+
+## Tests, commit guard, status, report and book
+
+**Tests** (`code/tests/`, run from the repo root or `code/`):
+
+```bash
+pytest               # unit tests (synthetic data) + data tests (your local data): < 1 min, one summary line
+pytest -m slow       # whole-repo privacy scan, pack pages, full-survey events rebuilt from raw
+pytest -m browser    # dashboard and pack pages in headless Chrome (Windows chrome.exe from WSL)
+pytest --lf          # only what failed last time
+```
+
+Tests are quiet: a passing run prints one line. A failing comparison gives a count and a
+few differences, and writes the full list to `code/tests/_failures/<name>.txt`. The data
+tier checks that committed results are reproduced (`compare.csv`, `compare_xc.csv`, gen 3's
+training set with `make_generation.py --as-of`, `events.csv` from raw) and the
+experiment-hygiene rules on the real files (train-site clips only, no XC test recordist in
+training, queue ids unique, the test set never re-judged, packs and reviewer codes). Two
+known issues are recorded as expected failures (`xfail`) until decided.
+
+**Commit guard**: `python src/tools/check_commit.py --install` (once) makes git run it
+before every commit. It refuses audio, images, models, Claude files, microphone positions,
+the dashboard and pack pages, the local reviewer table and received exports, and any added
+line naming a reviewer (reported by code). `--all` audits every tracked file. A deliberate
+exception: `git commit --no-verify`.
+
+**Status**: `python src/tools/project_status.py` shows where each stage stands (generations,
+full survey per drive, audit, packs) and which outputs are older than their inputs;
+`--problems` prints only what needs action.
+
+**Progress report**: `python src/tools/make_report.py` (run at the end of each work session)
+builds `results/report/progress_full.pdf` (for you: site names, recent session notes) and
+`progress_share.pdf` (to share: sites as "site 041 (25)", no notes; the build stops if a
+site name is left). Both hold progress over time, models across generations, field
+results, the team review and spectrogram examples, then HISTORY.md. `metrics.csv` keeps key
+numbers per build date; `examples.csv` freezes the example gallery (`--force` redraws).
+
+**Book**: `docs/book/` holds a handbook for whoever takes the project over, in English and
+French (chapters in `en/`, `fr/`, figures from `make_report.py --figures`). It is written
+and updated chapter by chapter with the `/book` skill of Claude Code, and built with
+`python ~/.claude/skills/book/build_book.py` (from the repo root) into
+`docs/book/build/book_{en,fr}.pdf`; `--stale` lists the chapters whose sources changed.
 
 ---
 
@@ -838,7 +897,7 @@ Every module, function and class has a Google-style docstring (arguments, return
 errors). To browse them as a website with search, from `code/`:
 
 ```bash
-pdoc --docformat google src/common/config.py src/survey/*.py src/tools/*.py src/training/*.py
+pdoc --docformat google src/common/*.py src/survey/*.py src/tools/*.py src/training/*.py
 ```
 
 This opens http://localhost:8080; the page reloads when a file is saved, and Ctrl+C
