@@ -10,6 +10,13 @@
     "code/src/survey/make_generation.py": "ee6cd6ff3ecd",
     "code/src/survey/review.py": "82ca7b312dbf"
    }
+  },
+  "07-measuring-honestly": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/evaluate.py": "5860ed0cf426",
+    "code/src/tools/annotation_tools.py": "faa9e2fc651d"
+   }
   }
  },
  "fr": {
@@ -24,6 +31,14 @@
    "sources": {
     "code/src/survey/make_generation.py": "ee6cd6ff3ecd",
     "code/src/survey/review.py": "82ca7b312dbf"
+   }
+  },
+  "07-measuring-honestly": {
+   "based_on": "e4a83c4079b8",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/evaluate.py": "5860ed0cf426",
+    "code/src/tools/annotation_tools.py": "faa9e2fc651d"
    }
   }
  }
