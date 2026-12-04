@@ -199,6 +199,12 @@ generations:
     3: data/survey/full/gen_3/raw         # audit_gen<G>_<drive> after it) train gens > G,
                                           # train sites only (gen 3's hold the review-pack answers)
   eval_thresholds: [0.35, 0.5, 0.7]       # evaluate.py precision / recall points
+  audit_test:                             # evaluate.py --testset audit: the heldout audit events,
+                                          # frozen on first use in <review.dir>/audit_testset.csv
+    floors: {Drumming: 0.5, Song: 0.5, Call: 0.9}   # kept if best window >= floor: the floors of
+                                          # gen 3's evaluation, NOT the survey's current ones
+    as_of: "2026-11-25T17:53:57"          # verdicts given up to then (gen 3's compare_audit.csv);
+                                          # later ones (pack consensus) never re-judge this test set
 
 # ---------- progress report ----------
 report:                                   # make_report.py: progress report (PDF), rebuilt by /wrap-up

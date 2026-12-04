@@ -20,10 +20,8 @@ def test_evaluate_reproduces_committed(tmp_path, testset, name):
                      keys=["gen", "class", "metric"])
 
 
-@pytest.mark.xfail(strict=True, reason="heldout audit set follows the current Song floor (0.7 since 11-26) "
-                   "and the pack consensus on linked gen 2 events: decision pending (freeze it or re-baseline)")
 def test_evaluate_audit_reproduces_committed(tmp_path):
-    """evaluate.py --testset audit rebuilds compare_audit.csv (the heldout audit test set is unchanged)."""
+    """evaluate.py --testset audit rebuilds compare_audit.csv from the frozen heldout audit test set."""
     (expected,) = need("results/survey/compare_audit.csv")
     run_script("src/survey/evaluate.py", "--gens", "2", "3", "--testset", "audit", "--out", tmp_path)
     assert_same_rows(read_csv(tmp_path / "compare_audit.csv"), read_csv(expected), "evaluate_audit",
@@ -68,3 +66,16 @@ def test_full_survey_events_rebuilt_from_raw():
     columns = ["file_id", "label", "start_s", "end_s", "n_windows", "max_conf", "mean_conf"]
     assert_same_rows(rebuilt, read_csv(events_path), "full_survey_events", keys=["file_id", "label", "start_s"],
                      columns=columns)
+
+
+def test_audit_test_set_refuses_changed_settings(tmp_path):
+    """Changing generations.audit_test (e.g. the survey's new Song floor) under the frozen set stops the run."""
+    import yaml
+    need("data/survey/review/audit_testset.csv")
+    cfg = yaml.safe_load((CODE_DIR / "config" / "project.yaml").read_text(encoding="utf-8"))
+    cfg["generations"]["audit_test"]["floors"]["Song"] = 0.7
+    cfg_path = tmp_path / "project.yaml"
+    cfg_path.write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    done = run_script("src/survey/evaluate.py", "--gens", "2", "--testset", "audit", "--dry-run",
+                      "--config", cfg_path, check=False)
+    assert done.returncode != 0 and "was frozen with" in done.stderr
