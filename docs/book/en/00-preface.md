@@ -2,9 +2,7 @@
 title: "Preface"
 chapter: 0
 status: written
-sources:
-  - README.md
-  - HISTORY.md
+sources: []      # an overview: README.md and HISTORY.md change every session, so not tracked
 ---
 
 This book is the handbook of becaProject: a research pipeline that finds Common Snipe

@@ -382,11 +382,16 @@ python src/survey/make_generation.py --gen 3 --dry-run --as-of 2026-11-25T17:35:
 `--as-of <ISO time>` keeps only the verdicts given at or before that time (the `time` column, also
 `pack:...@<time>`), so a past generation's training set is rebuilt exactly (its `info.csv` holds `built`).
 
-`--testset audit` rescores the **heldout** audit events that gen 2 keeps. They are cut
-into their 3 s windows (`review/audit_windows/`). An event is kept if its best window
-inside the event reaches the class floor (`drive_detection.min_conf` /
-`min_event_conf`). These floors are fixed and never tuned on this set. Per class it
-reports:
+`--testset audit` rescores the **heldout** audit events that gen 2 keeps. The set is
+**frozen** on first use in `review/audit_testset.csv` (event, verdict, weight, floor) with
+its settings in `audit_testset_settings.json`, from `generations.audit_test`: the class
+floors (Drumming 0.5, Song 0.5, Call 0.9: those of gen 3's evaluation, independent of the
+survey's current `min_event_conf`) and `as_of` (only verdicts given up to gen 3's
+evaluation, so the team's later consensus never re-judges it). Later runs use the frozen
+file and stop if those settings change; `--force` re-freezes it (a new test set: re-run
+every generation and record it in HISTORY.md). Events are cut into their 3 s windows
+(`review/audit_windows/`). An event is kept if its best window inside the event reaches
+its floor. Per class it reports:
 - the share of true events kept (weighted by audit strata)
 - the share of false events removed
 - the precision of the kept events
@@ -863,8 +868,8 @@ few differences, and writes the full list to `code/tests/_failures/<name>.txt`. 
 tier checks that committed results are reproduced (`compare.csv`, `compare_xc.csv`, gen 3's
 training set with `make_generation.py --as-of`, `events.csv` from raw) and the
 experiment-hygiene rules on the real files (train-site clips only, no XC test recordist in
-training, queue ids unique, the test set never re-judged, packs and reviewer codes). Two
-known issues are recorded as expected failures (`xfail`) until decided.
+training, queue ids unique, the test set never re-judged, the frozen heldout audit test
+set, one row per clip file, no XC label `Other`, packs and reviewer codes).
 
 **Commit guard**: `python src/tools/check_commit.py --install` (once) makes git run it
 before every commit. It refuses audio, images, models, Claude files, microphone positions,

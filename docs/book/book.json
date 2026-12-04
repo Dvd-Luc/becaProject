@@ -1,11 +1,8 @@
 {
  "en": {
   "00-preface": {
-   "date": "2026-12-03",
-   "sources": {
-    "HISTORY.md": "afbd576e5f86",
-    "README.md": "55eaf024d614"
-   }
+   "date": "2026-12-04",
+   "sources": {}
   },
   "06-learning-from-the-field": {
    "date": "2026-12-03",
@@ -17,12 +14,9 @@
  },
  "fr": {
   "00-preface": {
-   "based_on": "cc00e274bd99",
-   "date": "2026-12-03",
-   "sources": {
-    "HISTORY.md": "afbd576e5f86",
-    "README.md": "55eaf024d614"
-   }
+   "based_on": "e7d1e7339800",
+   "date": "2026-12-04",
+   "sources": {}
   },
   "06-learning-from-the-field": {
    "based_on": "921988b2a292",

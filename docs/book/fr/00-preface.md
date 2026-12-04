@@ -2,9 +2,7 @@
 title: "Préface"
 chapter: 0
 status: written
-sources:
-  - README.md
-  - HISTORY.md
+sources: []      # an overview: README.md and HISTORY.md change every session, so not tracked
 ---
 
 Ce livre est le manuel de becaProject : une chaîne de traitement de recherche qui
