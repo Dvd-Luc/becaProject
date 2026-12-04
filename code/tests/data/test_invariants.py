@@ -94,8 +94,6 @@ def test_frozen_pack_rows_hold_no_names():
     assert all(name[0] == "R" and name[1:].isdigit() for name in names), sorted(names)[:3]
 
 
-@pytest.mark.xfail(strict=True, reason="known: 104 duplicated rows (two windows rounding to one file name) and 6 "
-                   "'Other' rows without files in outputs/clips/metadata.csv; training reads the files, decision pending")
 def test_clips_metadata_matches_files():
     """outputs/clips/metadata.csv lists each clip file once, and every listed clip exists."""
     clips_dir = CODE_DIR / CFG["xc"]["clips_dir"]
@@ -104,3 +102,11 @@ def test_clips_metadata_matches_files():
     files = {str(path.relative_to(CODE_DIR)) for path in clips_dir.glob("*/*.wav")}
     assert not [clip for clip, n in listed.items() if n > 1], "duplicated rows"
     assert set(listed) == files, "rows without files or files without rows"
+
+
+def test_no_xc_label_is_other():
+    """No XC label says Other: a re-cut would make an Other folder, which make_generation.py turns into a class."""
+    labels_dir = CODE_DIR / CFG["xc"]["labels_dir"]
+    others = [path.name for path in labels_dir.glob("*.txt")
+              if any(line.split("\t")[2:3] == ["Other"] for line in path.read_text(encoding="utf-8").splitlines())]
+    assert not others, f"relabel as Noise (import_verdicts convention): {others[:3]}"

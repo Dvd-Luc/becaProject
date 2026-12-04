@@ -25,6 +25,10 @@ Rules
     subset of N over all recordings
   * labels named Unsure (a disputed label settled as unsure, import_verdicts.py) give no
     clip, but still keep the noise windows away from them
+  * clips are named <recording>_<start>s.wav (start to 0.01 s): a window whose name was
+    already written for this recording and class (the same window drawn again, e.g. a
+    call at the edge of a short recording, where every draw is shifted to the same
+    place) is skipped, so metadata.csv lists each clip file once
 """
 import argparse
 import csv
@@ -205,8 +209,22 @@ def noise_windows(labels, rec_len, max_n, rng, margin, max_tries=200):
 
 
 # ---------- I/O ----------
+def clip_path(audio_path, win_start, folder):
+    """File name of the clip of one window.
+
+    Args:
+        audio_path (Path): Source recording.
+        win_start (float): Window start, seconds.
+        folder (Path): Class folder.
+
+    Returns:
+        Path: folder/<recording>_<start>s.wav (start to 0.01 s).
+    """
+    return folder / f"{audio_path.stem}_{win_start:07.2f}s.wav"
+
+
 def save_clip(audio_path, sample_rate, win_start, folder):
-    """Write the 3 s window starting at w0 to folder/<recording>_<start>s.wav.
+    """Write the 3 s window starting at win_start to clip_path().
 
     Args:
         audio_path (Path): Source recording.
@@ -220,7 +238,7 @@ def save_clip(audio_path, sample_rate, win_start, folder):
     data, _ = sf.read(audio_path, start=int(round(win_start * sample_rate)),
                       frames=int(round(WIN * sample_rate)))
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{audio_path.stem}_{win_start:07.2f}s.wav"
+    path = clip_path(audio_path, win_start, folder)
     sf.write(path, data, sample_rate)
     return path
 
@@ -229,7 +247,8 @@ def process(audio_path, label_path, args, rng, writer):
     """Cut the call windows of one recording and draw its noise windows.
 
     Call clips are written at once; noise windows are only returned so that
-    --noise-total can subsample them over all recordings.
+    --noise-total can subsample them over all recordings. A window whose clip file was
+    already written for this recording and class is skipped (counted).
 
     Args:
         audio_path (Path): Recording.
@@ -239,11 +258,13 @@ def process(audio_path, label_path, args, rng, writer):
         writer (csv.writer): metadata.csv writer.
 
     Returns:
-        list[tuple[Path, float]]: (recording, window start) of the noise windows.
+        tuple[list[tuple[Path, float]], int]: (recording, window start) of the noise
+            windows, and the number of duplicate windows skipped.
     """
     info = sf.info(audio_path)
     sample_rate, rec_len = info.samplerate, info.frames / info.samplerate
     labels = read_labels(label_path)
+    written, skipped = set(), 0
 
     def emit(win_start, label, call_start, call_end, kind):
         """Save one call clip and write its metadata row.
@@ -255,8 +276,13 @@ def process(audio_path, label_path, args, rng, writer):
             call_end (float): Call end, seconds.
             kind (str): "short" or "long".
         """
+        nonlocal skipped
         folder = Path(args.out_dir) / safe(label)
+        if clip_path(audio_path, win_start, folder) in written:        # same window drawn again
+            skipped += 1
+            return
         clip = save_clip(audio_path, sample_rate, win_start, folder)
+        written.add(clip)
         writer.writerow([audio_path.name, label, f"{win_start:.3f}", f"{win_start + WIN:.3f}",
                          f"{call_start:.3f}", f"{call_end:.3f}", kind, clip])
 
@@ -278,8 +304,9 @@ def process(audio_path, label_path, args, rng, writer):
             for win_start in starts:
                 emit(win_start, label, start, end, kind)
 
-    return [(audio_path, win_start) for win_start in
-            noise_windows(labels, rec_len, args.noise_per_file, rng, args.noise_margin)]
+    noise = [(audio_path, win_start) for win_start in
+             noise_windows(labels, rec_len, args.noise_per_file, rng, args.noise_margin)]
+    return noise, skipped
 
 
 def main():
@@ -311,7 +338,7 @@ def main():
     rng = random.Random(args.seed)
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    n_files = n_unlabelled = 0
+    n_files = n_unlabelled = n_skipped = 0
     noise = []
     with open(out_dir / "metadata.csv", "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
@@ -326,7 +353,9 @@ def main():
                 continue
             n_files += 1
             print(audio.name)
-            noise += process(audio, label_path, args, rng, writer)
+            file_noise, file_skipped = process(audio, label_path, args, rng, writer)
+            noise += file_noise
+            n_skipped += file_skipped
 
         n_found = len(noise)
         if args.noise_total is not None and n_found > args.noise_total:
@@ -345,6 +374,8 @@ def main():
         print(f"  {label:<30} {count:>6} clips")
     print(f"noise windows: {n_found} possible with --noise-per-file {args.noise_per_file}, "
           f"{len(noise)} kept")
+    if n_skipped:
+        print(f"{n_skipped} windows drawn twice (same clip file) skipped")
 
 
 if __name__ == "__main__":

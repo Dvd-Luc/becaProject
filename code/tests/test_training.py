@@ -148,3 +148,16 @@ def test_make_folds_subsets_nested(tmp_path):
                             recordists_in(out / f"fold_{k}" / "val", recordist_of)) for k in range(4)]
     for (small_train, small_val), (large_train, large_val) in zip(parts["0.25"], parts["0.5"], strict=True):
         assert small_train <= large_train and small_val == large_val
+
+
+def test_make_training_clips_lists_each_clip_once(tmp_path):
+    """A window drawn again (short recording, call at its edge, --runs 3) gives one file and one row."""
+    from conftest import make_wav, read_csv
+    make_wav(tmp_path / "audio" / "rec.wav", 4.345)
+    (tmp_path / "labels").mkdir()
+    (tmp_path / "labels" / "rec.txt").write_text("2.399\t3.780\tCall\n", encoding="utf-8")
+    out = run_script("src/training/make_training_clips.py", "--audio-dir", tmp_path / "audio", "--labels-dir",
+                     tmp_path / "labels", "--out-dir", tmp_path / "clips", "--runs", "3", "--noise-per-file", "0").stdout
+    rows = read_csv(tmp_path / "clips" / "metadata.csv")
+    files = list((tmp_path / "clips").glob("*/*.wav"))
+    assert len(rows) == len(files) == 1 and "2 windows drawn twice" in out
