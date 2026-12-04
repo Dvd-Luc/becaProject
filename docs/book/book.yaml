@@ -5,6 +5,7 @@ subtitles:
   en: "Detecting Common Snipe with BirdNET: the becaProject pipeline, from Xeno-canto to a season of field recordings"
   fr: "Détecter la bécassine des marais avec BirdNET : la chaîne becaProject, de Xeno-canto à une saison d'enregistrements"
 kicker: "becaProject handbook"
+kickers: {en: "becaProject handbook", fr: "Manuel becaProject"}
 author: "becaProject"
 languages: [en, fr]            # the first one is written first; the others are translations of it
 glossary: glossary.yaml
@@ -25,3 +26,11 @@ chapters:
   - 12-keeping-the-project-healthy
   - a-data-contracts
   - b-config-reference
+cover:                         # white handbook cover; the image is not committed (no images in git)
+  image: assets/cover.jpg      # remade by: build_book.py --fetch-cover
+  source: https://upload.wikimedia.org/wikipedia/commons/0/0f/Gallinago_gallinago_1869.jpg
+  page: https://commons.wikimedia.org/wiki/File:Gallinago_gallinago_1869.jpg
+  engraving: true              # greyscale, paper to white, edges faded
+  credit:
+    en: "Cover: Common Snipe (Scolopax gallinago), lithograph by John Gerrard Keulemans, from Onze vogels in huis en tuin (1869). Public domain, via Wikimedia Commons."
+    fr: "Couverture : bécassine des marais (Scolopax gallinago), lithographie de John Gerrard Keulemans, tirée de Onze vogels in huis en tuin (1869). Domaine public, via Wikimedia Commons."
