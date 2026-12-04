@@ -4,6 +4,40 @@
    "date": "2026-12-04",
    "sources": {}
   },
+  "02-getting-set-up": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/cluster/requirements.txt": "98d30d204d10",
+    "code/src/common/config.py": "40a56d5c060b",
+    "pyproject.toml": "29a384afafef"
+   }
+  },
+  "03-a-training-set-from-xeno-canto": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/common/labels.py": "d55e0c990ed5",
+    "code/src/tools/annotation_tools.py": "faa9e2fc651d",
+    "code/src/tools/annotator.py": "e4c587284470",
+    "code/src/tools/recording_fetch_xc.py": "85d19dc407b5",
+    "code/src/training/make_training_clips.py": "41057033e4d4"
+   }
+  },
+  "04-training-and-validating-birdnet": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/training/birdnet_training.sh": "68da2935508d",
+    "code/src/training/make_folds.py": "c9577e95fcf8",
+    "code/src/training/plot_learning_curve.py": "3898858e6384",
+    "code/src/training/run_learning_curve.py": "a62b8d3e9971"
+   }
+  },
+  "05-into-the-field": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/detect.py": "7f4af52dfbd3",
+    "code/src/survey/sample_clips.py": "9d6c8eac8874"
+   }
+  },
   "06-learning-from-the-field": {
    "date": "2026-12-03",
    "sources": {
@@ -17,6 +51,58 @@
     "code/src/survey/evaluate.py": "5860ed0cf426",
     "code/src/tools/annotation_tools.py": "faa9e2fc651d"
    }
+  },
+  "08-the-full-survey-on-the-cluster": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/cluster/detect_drive.sbatch": "5b452fa61144",
+    "code/src/survey/detect_drive.py": "48c8f4c6d89e"
+   }
+  },
+  "09-auditing-detections": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/audit_events.py": "71eeb16837b5"
+   }
+  },
+  "10-two-pairs-of-ears": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/import_verdicts.py": "7f2832b32b0d",
+    "code/src/survey/make_review_packs.py": "e021c4e7663d",
+    "code/src/survey/viz_assets/review_pack.html": "5b4fbc58a01d"
+   }
+  },
+  "11-the-dashboard": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/build_viz.py": "02dd65a9b629",
+    "code/src/survey/viz_assets/viz_page.html": "aa66b8c6a4e5"
+   }
+  },
+  "12-keeping-the-project-healthy": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/tools/check_commit.py": "088e02802bea",
+    "code/src/tools/make_report.py": "9f12fcee87ef",
+    "code/src/tools/project_status.py": "7fb7d9f9f38b",
+    "code/tests/conftest.py": "d226d96495cc"
+   }
+  },
+  "a-data-contracts": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/detect.py": "7f4af52dfbd3",
+    "code/src/survey/detect_drive.py": "48c8f4c6d89e",
+    "code/src/survey/make_review_packs.py": "e021c4e7663d",
+    "code/src/survey/review.py": "82ca7b312dbf"
+   }
+  },
+  "b-config-reference": {
+   "date": "2026-12-04",
+   "sources": {
+    "code/config/project.yaml": "7156946c9498"
+   }
   }
  },
  "fr": {
@@ -24,6 +110,44 @@
    "based_on": "e7d1e7339800",
    "date": "2026-12-04",
    "sources": {}
+  },
+  "02-getting-set-up": {
+   "based_on": "bf709c5022d6",
+   "date": "2026-12-04",
+   "sources": {
+    "code/cluster/requirements.txt": "98d30d204d10",
+    "code/src/common/config.py": "40a56d5c060b",
+    "pyproject.toml": "29a384afafef"
+   }
+  },
+  "03-a-training-set-from-xeno-canto": {
+   "based_on": "dd720fa99028",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/common/labels.py": "d55e0c990ed5",
+    "code/src/tools/annotation_tools.py": "faa9e2fc651d",
+    "code/src/tools/annotator.py": "e4c587284470",
+    "code/src/tools/recording_fetch_xc.py": "85d19dc407b5",
+    "code/src/training/make_training_clips.py": "41057033e4d4"
+   }
+  },
+  "04-training-and-validating-birdnet": {
+   "based_on": "250fab9782eb",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/training/birdnet_training.sh": "68da2935508d",
+    "code/src/training/make_folds.py": "c9577e95fcf8",
+    "code/src/training/plot_learning_curve.py": "3898858e6384",
+    "code/src/training/run_learning_curve.py": "a62b8d3e9971"
+   }
+  },
+  "05-into-the-field": {
+   "based_on": "87f9ae7ad930",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/detect.py": "7f4af52dfbd3",
+    "code/src/survey/sample_clips.py": "9d6c8eac8874"
+   }
   },
   "06-learning-from-the-field": {
    "based_on": "921988b2a292",
@@ -39,6 +163,65 @@
    "sources": {
     "code/src/survey/evaluate.py": "5860ed0cf426",
     "code/src/tools/annotation_tools.py": "faa9e2fc651d"
+   }
+  },
+  "08-the-full-survey-on-the-cluster": {
+   "based_on": "ba68c808e478",
+   "date": "2026-12-04",
+   "sources": {
+    "code/cluster/detect_drive.sbatch": "5b452fa61144",
+    "code/src/survey/detect_drive.py": "48c8f4c6d89e"
+   }
+  },
+  "09-auditing-detections": {
+   "based_on": "01c7a57df70b",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/audit_events.py": "71eeb16837b5"
+   }
+  },
+  "10-two-pairs-of-ears": {
+   "based_on": "3d20a6f93a99",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/import_verdicts.py": "7f2832b32b0d",
+    "code/src/survey/make_review_packs.py": "e021c4e7663d",
+    "code/src/survey/viz_assets/review_pack.html": "5b4fbc58a01d"
+   }
+  },
+  "11-the-dashboard": {
+   "based_on": "f08f422fa88f",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/build_viz.py": "02dd65a9b629",
+    "code/src/survey/viz_assets/viz_page.html": "aa66b8c6a4e5"
+   }
+  },
+  "12-keeping-the-project-healthy": {
+   "based_on": "d1f8f84b9746",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/tools/check_commit.py": "088e02802bea",
+    "code/src/tools/make_report.py": "9f12fcee87ef",
+    "code/src/tools/project_status.py": "7fb7d9f9f38b",
+    "code/tests/conftest.py": "d226d96495cc"
+   }
+  },
+  "a-data-contracts": {
+   "based_on": "dbbff0c656bf",
+   "date": "2026-12-04",
+   "sources": {
+    "code/src/survey/detect.py": "7f4af52dfbd3",
+    "code/src/survey/detect_drive.py": "48c8f4c6d89e",
+    "code/src/survey/make_review_packs.py": "e021c4e7663d",
+    "code/src/survey/review.py": "82ca7b312dbf"
+   }
+  },
+  "b-config-reference": {
+   "based_on": "50ad69f76326",
+   "date": "2026-12-04",
+   "sources": {
+    "code/config/project.yaml": "7156946c9498"
    }
   }
  }
