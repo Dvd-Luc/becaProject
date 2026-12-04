@@ -2,10 +2,6 @@ recording,label,win_start,win_end,call_start,call_end,kind,clip
 05190.100530.watersniproep2.HafnirIJsland.SEL.mp3,Song,0.000,3.000,0.122,2.039,short,outputs/clips/Song/05190.100530.watersniproep2.HafnirIJsland.SEL_0000.00s.wav
 05190.100530.watersniproep2.HafnirIJsland.SEL.mp3,Song,0.095,3.095,0.122,2.039,short,outputs/clips/Song/05190.100530.watersniproep2.HafnirIJsland.SEL_0000.09s.wav
 05190.100530.watersniproep2.HafnirIJsland.SEL.mp3,Song,1.345,4.345,2.399,3.780,short,outputs/clips/Song/05190.100530.watersniproep2.HafnirIJsland.SEL_0001.34s.wav
-05190.100530.watersniproep2.HafnirIJsland.SEL.mp3,Song,1.345,4.345,2.399,3.780,short,outputs/clips/Song/05190.100530.watersniproep2.HafnirIJsland.SEL_0001.34s.wav
-1358.mp3,Call,0.000,3.000,0.841,1.025,short,outputs/clips/Call/1358_0000.00s.wav
-1358.mp3,Call,0.000,3.000,0.841,1.025,short,outputs/clips/Call/1358_0000.00s.wav
-1358.mp3,Call,0.000,3.000,1.311,1.520,short,outputs/clips/Call/1358_0000.00s.wav
 1358.mp3,Call,0.000,3.000,1.311,1.520,short,outputs/clips/Call/1358_0000.00s.wav
 1358.mp3,Call,1.663,4.663,1.742,1.952,short,outputs/clips/Call/1358_0001.66s.wav
 1358.mp3,Call,1.615,4.615,1.742,1.952,short,outputs/clips/Call/1358_0001.62s.wav
@@ -23,7 +19,6 @@ recording,label,win_start,win_end,call_start,call_end,kind,clip
 1358.mp3,Call,3.642,6.642,5.918,6.089,short,outputs/clips/Call/1358_0003.64s.wav
 1358.mp3,Call,4.670,7.670,6.590,6.787,short,outputs/clips/Call/1358_0004.67s.wav
 1358.mp3,Call,5.757,8.757,6.590,6.787,short,outputs/clips/Call/1358_0005.76s.wav
-1358.mp3,Call,6.543,9.543,7.466,7.650,short,outputs/clips/Call/1358_0006.54s.wav
 1358.mp3,Call,6.543,9.543,7.466,7.650,short,outputs/clips/Call/1358_0006.54s.wav
 Calls of snipe.mp3,Call,0.166,3.166,0.432,2.911,short,outputs/clips/Call/Calls of snipe_0000.17s.wav
 Calls of snipe.mp3,Call,0.087,3.087,0.432,2.911,short,outputs/clips/Call/Calls of snipe_0000.09s.wav
@@ -54,7 +49,6 @@ Calls of snipe.mp3,Call,33.479,36.479,30.536,45.750,long,outputs/clips/Call/Call
 Calls of snipe.mp3,Call,36.187,39.187,30.536,45.750,long,outputs/clips/Call/Calls of snipe_0036.19s.wav
 Calls of snipe.mp3,Call,38.759,41.759,30.536,45.750,long,outputs/clips/Call/Calls of snipe_0038.76s.wav
 Calls of snipe.mp3,Call,40.949,43.949,30.536,45.750,long,outputs/clips/Call/Calls of snipe_0040.95s.wav
-Calls of snipe.mp3,Call,42.897,45.897,30.536,45.750,long,outputs/clips/Call/Calls of snipe_0042.90s.wav
 Calls of snipe.mp3,Call,42.897,45.897,30.536,45.750,long,outputs/clips/Call/Calls of snipe_0042.90s.wav
 Calls of snipe.mp3,Call,40.774,43.774,30.536,45.750,long,outputs/clips/Call/Calls of snipe_0040.77s.wav
 Calls of snipe.mp3,Call,38.102,41.102,30.536,45.750,long,outputs/clips/Call/Calls of snipe_0038.10s.wav
@@ -148,7 +142,6 @@ Enkelbeckasin-markspel-Ryholm2010-04-16.mp3,Song,79.083,82.083,80.804,110.280,lo
 Enkelbeckasin-markspel-Ryholm2010-04-16.mp3,Call,109.873,112.873,110.941,111.258,short,outputs/clips/Call/Enkelbeckasin-markspel-Ryholm2010-04-16_0109.87s.wav
 Enkelbeckasin-markspel-Ryholm2010-04-16.mp3,Call,109.532,112.532,110.941,111.258,short,outputs/clips/Call/Enkelbeckasin-markspel-Ryholm2010-04-16_0109.53s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,0.000,3.000,0.022,2.699,short,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0000.00s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,0.000,3.000,0.022,2.699,short,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0000.00s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,1.232,4.232,1.948,4.101,short,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0001.23s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,1.214,4.214,1.948,4.101,short,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0001.21s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,4.859,7.859,4.979,7.005,short,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0004.86s.wav
@@ -161,12 +154,6 @@ Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,18.766,21.766,17.090,21.427,lo
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,16.312,19.312,17.090,21.427,long,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0016.31s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,16.279,19.279,17.090,21.427,long,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0016.28s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,19.249,22.249,17.090,21.427,long,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0019.25s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Other,21.655,24.655,21.753,31.442,long,outputs/clips/Other/Enkelbeckasin-spel-Timaden2010-04-20_0021.65s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Other,24.386,27.386,21.753,31.442,long,outputs/clips/Other/Enkelbeckasin-spel-Timaden2010-04-20_0024.39s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Other,30.078,33.078,21.753,31.442,long,outputs/clips/Other/Enkelbeckasin-spel-Timaden2010-04-20_0030.08s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Other,20.176,23.176,21.753,31.442,long,outputs/clips/Other/Enkelbeckasin-spel-Timaden2010-04-20_0020.18s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Other,22.819,25.819,21.753,31.442,long,outputs/clips/Other/Enkelbeckasin-spel-Timaden2010-04-20_0022.82s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Other,29.269,32.269,21.753,31.442,long,outputs/clips/Other/Enkelbeckasin-spel-Timaden2010-04-20_0029.27s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,33.061,36.061,34.374,37.996,long,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0033.06s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,33.476,36.476,34.374,37.996,long,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0033.48s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,37.378,40.378,36.405,41.631,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0037.38s.wav
@@ -197,7 +184,6 @@ Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,95.711,98.711,95.824,99.379,long,o
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,98.026,101.026,95.824,99.379,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0098.03s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,94.152,97.152,95.824,99.379,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0094.15s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,96.912,99.912,95.824,99.379,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0096.91s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,105.740,108.740,100.812,108.382,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0105.74s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,104.041,107.041,100.812,108.382,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0104.04s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,101.410,104.410,100.812,108.382,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0101.41s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,105.740,108.740,100.812,108.382,long,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0105.74s.wav
@@ -222,7 +208,6 @@ Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25.mp3,Song,17.680,20
 Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25.mp3,Song,20.441,23.441,16.326,25.546,long,outputs/clips/Song/Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25_0020.44s.wav
 Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25.mp3,Song,22.689,25.689,16.326,25.546,long,outputs/clips/Song/Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25_0022.69s.wav
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,0.000,3.000,0.908,1.127,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0000.00s.wav
-Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,0.000,3.000,0.908,1.127,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0000.00s.wav
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,0.403,3.403,2.107,2.304,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0000.40s.wav
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,1.758,4.758,2.107,2.304,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0001.76s.wav
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,1.903,4.903,3.495,3.695,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0001.90s.wav
@@ -235,7 +220,6 @@ Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Drumming,7.238,10.238,8.131,9.216,sh
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Drumming,6.282,9.282,8.131,9.216,short,outputs/clips/Drumming/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0006.28s.wav
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,7.903,10.903,9.249,9.446,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0007.90s.wav
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,6.883,9.883,9.249,9.446,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0006.88s.wav
-Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,8.934,11.934,10.351,10.533,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0008.93s.wav
 Enkelbeckasin-uppflog-Ryholm-2010-04-24.mp3,Call,8.934,11.934,10.351,10.533,short,outputs/clips/Call/Enkelbeckasin-uppflog-Ryholm-2010-04-24_0008.93s.wav
 Enkelbeckasin2-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25.mp3,Drumming,0.000,3.000,0.631,2.600,short,outputs/clips/Drumming/Enkelbeckasin2-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25_0000.00s.wav
 Enkelbeckasin2-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25.mp3,Drumming,0.138,3.138,0.631,2.600,short,outputs/clips/Drumming/Enkelbeckasin2-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25_0000.14s.wav
@@ -278,7 +262,6 @@ Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,26.
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,29.137,32.137,27.534,30.608,long,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0029.14s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,30.840,33.840,31.457,32.859,short,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0030.84s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,30.065,33.065,31.457,32.859,short,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0030.07s.wav
-Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,34.493,37.493,34.998,37.265,short,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0034.49s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,34.488,37.488,34.998,37.265,short,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0034.49s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,38.937,41.937,37.902,41.783,long,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0038.94s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,36.276,39.276,37.902,41.783,long,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0036.28s.wav
@@ -330,7 +313,6 @@ Enkelbeckasinmarkspel.mp3,Song,9.656,12.656,0.000,12.529,long,outputs/clips/Song
 Enkelbeckasinmarkspel.mp3,Song,7.393,10.393,0.000,12.529,long,outputs/clips/Song/Enkelbeckasinmarkspel_0007.39s.wav
 Enkelbeckasinmarkspel.mp3,Song,4.423,7.423,0.000,12.529,long,outputs/clips/Song/Enkelbeckasinmarkspel_0004.42s.wav
 Enkelbeckasinmarkspel.mp3,Song,2.225,5.225,0.000,12.529,long,outputs/clips/Song/Enkelbeckasinmarkspel_0002.22s.wav
-Enkelbeckasinmarkspel.mp3,Song,0.000,3.000,0.000,12.529,long,outputs/clips/Song/Enkelbeckasinmarkspel_0000.00s.wav
 Enkelbeckasinmarkspel.mp3,Song,11.264,14.264,0.000,12.529,long,outputs/clips/Song/Enkelbeckasinmarkspel_0011.26s.wav
 Enkelbeckasinmarkspel.mp3,Song,8.906,11.906,0.000,12.529,long,outputs/clips/Song/Enkelbeckasinmarkspel_0008.91s.wav
 Enkelbeckasinmarkspel.mp3,Song,5.976,8.976,0.000,12.529,long,outputs/clips/Song/Enkelbeckasinmarkspel_0005.98s.wav
@@ -527,8 +509,6 @@ XC1025846-snipe.wav,Call,7.690,10.690,8.904,9.222,short,outputs/clips/Call/XC102
 XC1025846-snipe.wav,Call,9.533,12.533,10.094,10.422,short,outputs/clips/Call/XC1025846-snipe_0009.53s.wav
 XC1025846-snipe.wav,Call,8.720,11.720,10.094,10.422,short,outputs/clips/Call/XC1025846-snipe_0008.72s.wav
 XC1025846-snipe.wav,Call,9.834,12.834,11.494,11.767,short,outputs/clips/Call/XC1025846-snipe_0009.83s.wav
-XC1025846-snipe.wav,Call,9.834,12.834,11.494,11.767,short,outputs/clips/Call/XC1025846-snipe_0009.83s.wav
-XC1032189-Common-Snipe_Wuerqihan.wav,Drumming,0.000,3.000,0.078,1.410,short,outputs/clips/Drumming/XC1032189-Common-Snipe_Wuerqihan_0000.00s.wav
 XC1032189-Common-Snipe_Wuerqihan.wav,Drumming,0.000,3.000,0.078,1.410,short,outputs/clips/Drumming/XC1032189-Common-Snipe_Wuerqihan_0000.00s.wav
 XC1032189-Common-Snipe_Wuerqihan.wav,Drumming,5.942,8.942,6.594,8.691,short,outputs/clips/Drumming/XC1032189-Common-Snipe_Wuerqihan_0005.94s.wav
 XC1032189-Common-Snipe_Wuerqihan.wav,Drumming,5.887,8.887,6.594,8.691,short,outputs/clips/Drumming/XC1032189-Common-Snipe_Wuerqihan_0005.89s.wav
@@ -544,7 +524,6 @@ XC1053625-280925-112738.wav,Call,0.555,3.555,1.319,1.566,short,outputs/clips/Cal
 XC1053625-280925-112738.wav,Call,0.642,3.642,1.319,1.566,short,outputs/clips/Call/XC1053625-280925-112738_0000.64s.wav
 XC1053625-280925-112738.wav,Call,0.137,3.137,2.467,2.693,short,outputs/clips/Call/XC1053625-280925-112738_0000.14s.wav
 XC1053625-280925-112738.wav,Call,1.273,4.273,2.467,2.693,short,outputs/clips/Call/XC1053625-280925-112738_0001.27s.wav
-XC1057483-becmar-17h40-16nov25-loudon.wav,Call,0.000,3.000,0.997,1.284,short,outputs/clips/Call/XC1057483-becmar-17h40-16nov25-loudon_0000.00s.wav
 XC1057483-becmar-17h40-16nov25-loudon.wav,Call,0.279,3.279,0.997,1.284,short,outputs/clips/Call/XC1057483-becmar-17h40-16nov25-loudon_0000.28s.wav
 XC1057483-becmar-17h40-16nov25-loudon.wav,Call,1.386,4.386,2.337,2.590,short,outputs/clips/Call/XC1057483-becmar-17h40-16nov25-loudon_0001.39s.wav
 XC1057483-becmar-17h40-16nov25-loudon.wav,Call,0.000,3.000,2.337,2.590,short,outputs/clips/Call/XC1057483-becmar-17h40-16nov25-loudon_0000.00s.wav
@@ -558,7 +537,6 @@ XC1057483-becmar-17h40-16nov25-loudon.wav,Call,8.459,11.459,10.676,10.981,short,
 XC1057483-becmar-17h40-16nov25-loudon.wav,Call,9.282,12.282,10.676,10.981,short,outputs/clips/Call/XC1057483-becmar-17h40-16nov25-loudon_0009.28s.wav
 XC1070930-Gallinago_gallinago_05-06-2025.wav,Song,0.445,3.445,0.738,2.290,short,outputs/clips/Song/XC1070930-Gallinago_gallinago_05-06-2025_0000.45s.wav
 XC1070930-Gallinago_gallinago_05-06-2025.wav,Song,0.278,3.278,0.738,2.290,short,outputs/clips/Song/XC1070930-Gallinago_gallinago_05-06-2025_0000.28s.wav
-XC1105400-default-project.mp3,Call,0.000,3.000,2.066,2.410,short,outputs/clips/Call/XC1105400-default-project_0000.00s.wav
 XC1105400-default-project.mp3,Call,0.000,3.000,2.066,2.410,short,outputs/clips/Call/XC1105400-default-project_0000.00s.wav
 XC1105400-default-project.mp3,Call,4.613,7.613,5.279,5.491,short,outputs/clips/Call/XC1105400-default-project_0004.61s.wav
 XC1105400-default-project.mp3,Call,2.991,5.991,5.279,5.491,short,outputs/clips/Call/XC1105400-default-project_0002.99s.wav
@@ -588,7 +566,6 @@ XC1105400-default-project.mp3,Call,7.142,10.142,9.573,9.775,short,outputs/clips/
 "XC1139222-Gallinago-gallinago-drumming-good-29-V-2026-Biebrza-Długa-luka,-Podlaskie,-Poland_Tascam-DR-05X_Dodotronic-HI-Sound-Stereo_edited.wav",Drumming,31.754,34.754,32.269,34.521,short,"outputs/clips/Drumming/XC1139222-Gallinago-gallinago-drumming-good-29-V-2026-Biebrza-Długa-luka,-Podlaskie,-Poland_Tascam-DR-05X_Dodotronic-HI-Sound-Stereo_edited_0031.75s.wav"
 "XC1139222-Gallinago-gallinago-drumming-good-29-V-2026-Biebrza-Długa-luka,-Podlaskie,-Poland_Tascam-DR-05X_Dodotronic-HI-Sound-Stereo_edited.wav",Drumming,38.422,41.422,38.807,41.229,short,"outputs/clips/Drumming/XC1139222-Gallinago-gallinago-drumming-good-29-V-2026-Biebrza-Długa-luka,-Podlaskie,-Poland_Tascam-DR-05X_Dodotronic-HI-Sound-Stereo_edited_0038.42s.wav"
 "XC1139222-Gallinago-gallinago-drumming-good-29-V-2026-Biebrza-Długa-luka,-Podlaskie,-Poland_Tascam-DR-05X_Dodotronic-HI-Sound-Stereo_edited.wav",Drumming,38.745,41.745,38.807,41.229,short,"outputs/clips/Drumming/XC1139222-Gallinago-gallinago-drumming-good-29-V-2026-Biebrza-Długa-luka,-Podlaskie,-Poland_Tascam-DR-05X_Dodotronic-HI-Sound-Stereo_edited_0038.74s.wav"
-XC1153385-Becassine-marais-260530_007-3.wav,Drumming,1.793,4.793,2.231,3.860,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0001.79s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Drumming,1.790,4.790,2.231,3.860,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0001.79s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Song,3.796,6.796,5.149,9.512,long,outputs/clips/Song/XC1153385-Becassine-marais-260530_007-3_0003.80s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Song,6.049,9.049,5.149,9.512,long,outputs/clips/Song/XC1153385-Becassine-marais-260530_007-3_0006.05s.wav
@@ -629,7 +606,6 @@ XC1153385-Becassine-marais-260530_007-3.wav,Drumming,137.369,140.369,138.328,140
 XC1153385-Becassine-marais-260530_007-3.wav,Drumming,137.995,140.995,138.328,140.311,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0138.00s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Drumming,145.196,148.196,146.036,148.147,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0145.20s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Drumming,145.624,148.624,146.036,148.147,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0145.62s.wav
-XC1153385-Becassine-marais-260530_007-3.wav,Drumming,152.323,155.323,153.020,154.989,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0152.32s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Drumming,152.319,155.319,153.020,154.989,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0152.32s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Drumming,160.680,163.680,161.172,163.184,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0160.68s.wav
 XC1153385-Becassine-marais-260530_007-3.wav,Drumming,160.962,163.962,161.172,163.184,short,outputs/clips/Drumming/XC1153385-Becassine-marais-260530_007-3_0160.96s.wav
@@ -655,13 +631,8 @@ XC1179668-扇尾沙锥惊飞叫_01.mp3,Call,6.541,9.541,6.781,6.977,short,output
 XC1179668-扇尾沙锥惊飞叫_01.mp3,Call,4.062,7.062,6.781,6.977,short,outputs/clips/Call/XC1179668-扇尾沙锥惊飞叫_01_0004.06s.wav
 XC1179668-扇尾沙锥惊飞叫_01.mp3,Call,5.630,8.630,7.754,7.957,short,outputs/clips/Call/XC1179668-扇尾沙锥惊飞叫_01_0005.63s.wav
 XC1179668-扇尾沙锥惊飞叫_01.mp3,Call,5.667,8.667,7.754,7.957,short,outputs/clips/Call/XC1179668-扇尾沙锥惊飞叫_01_0005.67s.wav
-XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.094,3.094,0.356,0.534,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.09s.wav
-XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.000,3.000,0.356,0.534,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.00s.wav
 XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.011,3.011,1.075,1.285,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.01s.wav
-XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.000,3.000,1.075,1.285,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.00s.wav
 XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.000,3.000,1.789,1.980,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.00s.wav
-XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.094,3.094,1.789,1.980,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.09s.wav
-XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.094,3.094,2.655,2.777,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.09s.wav
 XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin.mp3,Call,0.094,3.094,2.655,2.777,short,outputs/clips/Call/XC1187726-2026-10-20_01-39-35_CommonSnipe_Hitchin_0000.09s.wav
 XC1190956-261029_1306_Bécassine-des-marais.mp3,Call,1.595,4.595,1.651,1.948,short,outputs/clips/Call/XC1190956-261029_1306_Bécassine-des-marais_0001.59s.wav
 XC1190956-261029_1306_Bécassine-des-marais.mp3,Call,0.373,3.373,1.651,1.948,short,outputs/clips/Call/XC1190956-261029_1306_Bécassine-des-marais_0000.37s.wav
@@ -693,7 +664,6 @@ XC134176-130506_00 (Snippet) 2.mp3,Drumming,1.526,4.526,1.707,4.087,short,output
 XC134176-130506_00 (Snippet) 2.mp3,Drumming,1.475,4.475,1.707,4.087,short,outputs/clips/Drumming/XC134176-130506_00 (Snippet) 2_0001.47s.wav
 XC134176-130506_00 (Snippet) 2.mp3,Drumming,10.372,13.372,10.660,13.181,short,outputs/clips/Drumming/XC134176-130506_00 (Snippet) 2_0010.37s.wav
 XC134176-130506_00 (Snippet) 2.mp3,Drumming,10.323,13.323,10.660,13.181,short,outputs/clips/Drumming/XC134176-130506_00 (Snippet) 2_0010.32s.wav
-XC134176-130506_00 (Snippet) 2.mp3,Drumming,18.630,21.630,18.668,21.246,short,outputs/clips/Drumming/XC134176-130506_00 (Snippet) 2_0018.63s.wav
 XC134176-130506_00 (Snippet) 2.mp3,Drumming,18.633,21.633,18.668,21.246,short,outputs/clips/Drumming/XC134176-130506_00 (Snippet) 2_0018.63s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,2.477,5.477,0.772,4.668,long,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0002.48s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,0.000,3.000,0.772,4.668,long,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0000.00s.wav
@@ -706,13 +676,11 @@ XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,9.409,12.
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,11.427,14.427,8.818,12.558,long,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0011.43s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,15.169,18.169,15.362,18.082,short,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0015.17s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,15.201,18.201,15.362,18.082,short,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0015.20s.wav
-XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Song,18.038,21.038,18.109,21.027,short,outputs/clips/Song/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0018.04s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Song,18.041,21.041,18.109,21.027,short,outputs/clips/Song/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0018.04s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,19.592,22.592,19.950,21.494,short,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0019.59s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,19.836,22.836,19.950,21.494,short,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0019.84s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,21.124,24.124,22.330,23.534,short,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0021.12s.wav
 XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN.mp3,Drumming,20.888,23.888,22.330,23.534,short,outputs/clips/Drumming/XC138249-1996060710 Gallinago g faeroensis_M__F DEROUSSEN_0020.89s.wav
-XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30.mp3,Song,0.000,3.000,0.163,2.430,short,outputs/clips/Song/XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30_0000.00s.wav
 XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30.mp3,Song,0.000,3.000,0.163,2.430,short,outputs/clips/Song/XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30_0000.00s.wav
 XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30.mp3,Song,2.756,5.756,2.826,4.654,short,outputs/clips/Song/XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30_0002.76s.wav
 XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30.mp3,Song,2.636,5.636,2.826,4.654,short,outputs/clips/Song/XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30_0002.64s.wav
@@ -751,7 +719,6 @@ XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30.mp3,Song,49.814,52.81
 XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30.mp3,Song,52.765,55.765,50.881,54.620,long,outputs/clips/Song/XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30_0052.77s.wav
 XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30.mp3,Song,50.202,53.202,50.881,54.620,long,outputs/clips/Song/XC138367-Enkeltbekkasin XC Høsbjør 13.juni 2013 kl.23.30_0050.20s.wav
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,0.000,3.000,0.377,0.594,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0000.00s.wav
-XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,0.000,3.000,0.377,0.594,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0000.00s.wav
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,0.802,3.802,0.926,1.079,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0000.80s.wav
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,0.536,3.536,0.926,1.079,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0000.54s.wav
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,1.713,4.713,2.013,2.171,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0001.71s.wav
@@ -762,7 +729,6 @@ XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,3.303,6.303,5.168
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,3.939,6.939,5.168,5.327,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0003.94s.wav
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,3.587,6.587,5.596,5.802,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0003.59s.wav
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,3.818,6.818,5.596,5.802,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0003.82s.wav
-XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,4.450,7.450,6.598,6.741,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0004.45s.wav
 XC147214-bécassines des marais Ayguelongue 6 sept 13.mp3,Call,4.450,7.450,6.598,6.741,short,outputs/clips/Call/XC147214-bécassines des marais Ayguelongue 6 sept 13_0004.45s.wav
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,54.225,57.225,0.843,56.921,long,outputs/clips/Song/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0054.23s.wav
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,52.225,55.225,0.843,56.921,long,outputs/clips/Song/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0052.23s.wav
@@ -825,9 +791,6 @@ XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,72.321,75.321,66.178,82.
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,74.603,77.603,66.178,82.461,long,outputs/clips/Song/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0074.60s.wav
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,77.509,80.509,66.178,82.461,long,outputs/clips/Song/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0077.51s.wav
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,79.879,82.879,66.178,82.461,long,outputs/clips/Song/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0079.88s.wav
-XC181155-Snipe_01 odd display!!.mp3,Call,0.000,3.000,0.220,0.517,short,outputs/clips/Call/XC181155-Snipe_01 odd display!!_0000.00s.wav
-XC181155-Snipe_01 odd display!!.mp3,Call,0.000,3.000,0.220,0.517,short,outputs/clips/Call/XC181155-Snipe_01 odd display!!_0000.00s.wav
-XC181155-Snipe_01 odd display!!.mp3,Call,0.000,3.000,1.027,1.282,short,outputs/clips/Call/XC181155-Snipe_01 odd display!!_0000.00s.wav
 XC181155-Snipe_01 odd display!!.mp3,Call,0.000,3.000,1.027,1.282,short,outputs/clips/Call/XC181155-Snipe_01 odd display!!_0000.00s.wav
 XC181155-Snipe_01 odd display!!.mp3,Song,2.966,5.966,1.835,5.758,long,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0002.97s.wav
 XC181155-Snipe_01 odd display!!.mp3,Song,0.692,3.692,1.835,5.758,long,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0000.69s.wav
@@ -839,7 +802,6 @@ XC181155-Snipe_01 odd display!!.mp3,Song,16.919,19.919,18.538,19.842,short,outpu
 XC181155-Snipe_01 odd display!!.mp3,Song,18.149,21.149,18.538,19.842,short,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0018.15s.wav
 XC181155-Snipe_01 odd display!!.mp3,Song,23.669,26.669,24.063,26.273,short,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0023.67s.wav
 XC181155-Snipe_01 odd display!!.mp3,Song,23.353,26.353,24.063,26.273,short,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0023.35s.wav
-XC197187-Kszyk.mp3,Call,0.000,3.000,0.473,0.648,short,outputs/clips/Call/XC197187-Kszyk_0000.00s.wav
 XC197187-Kszyk.mp3,Call,0.126,3.126,0.473,0.648,short,outputs/clips/Call/XC197187-Kszyk_0000.13s.wav
 XC197187-Kszyk.mp3,Call,0.000,3.000,1.346,1.503,short,outputs/clips/Call/XC197187-Kszyk_0000.00s.wav
 XC197187-Kszyk.mp3,Call,0.319,3.319,1.346,1.503,short,outputs/clips/Call/XC197187-Kszyk_0000.32s.wav
@@ -849,15 +811,11 @@ XC197187-Kszyk.mp3,Call,2.591,5.591,3.598,3.737,short,outputs/clips/Call/XC19718
 XC197187-Kszyk.mp3,Call,3.119,6.119,3.598,3.737,short,outputs/clips/Call/XC197187-Kszyk_0003.12s.wav
 XC197187-Kszyk.mp3,Call,2.309,5.309,4.436,4.616,short,outputs/clips/Call/XC197187-Kszyk_0002.31s.wav
 XC197187-Kszyk.mp3,Call,2.016,5.016,4.436,4.616,short,outputs/clips/Call/XC197187-Kszyk_0002.02s.wav
-XC197187-Kszyk.mp3,Call,3.750,6.750,5.700,5.989,short,outputs/clips/Call/XC197187-Kszyk_0003.75s.wav
 XC197187-Kszyk.mp3,Call,3.753,6.753,5.700,5.989,short,outputs/clips/Call/XC197187-Kszyk_0003.75s.wav
 XC217214-bécassine des marais.mp3,Call,0.000,3.000,0.883,1.002,short,outputs/clips/Call/XC217214-bécassine des marais_0000.00s.wav
 XC217214-bécassine des marais.mp3,Call,0.098,3.098,0.883,1.002,short,outputs/clips/Call/XC217214-bécassine des marais_0000.10s.wav
 XC217214-bécassine des marais.mp3,Call,1.442,4.442,2.219,2.383,short,outputs/clips/Call/XC217214-bécassine des marais_0001.44s.wav
-XC217214-bécassine des marais.mp3,Call,1.525,4.525,2.219,2.383,short,outputs/clips/Call/XC217214-bécassine des marais_0001.52s.wav
 XC217214-bécassine des marais.mp3,Call,1.525,4.525,4.024,4.152,short,outputs/clips/Call/XC217214-bécassine des marais_0001.52s.wav
-XC217214-bécassine des marais.mp3,Call,1.525,4.525,4.024,4.152,short,outputs/clips/Call/XC217214-bécassine des marais_0001.52s.wav
-XC237476-gallinago gallinago 150424012.mp3,Call,0.000,3.000,0.244,0.400,short,outputs/clips/Call/XC237476-gallinago gallinago 150424012_0000.00s.wav
 XC237476-gallinago gallinago 150424012.mp3,Call,0.000,3.000,0.244,0.400,short,outputs/clips/Call/XC237476-gallinago gallinago 150424012_0000.00s.wav
 XC237476-gallinago gallinago 150424012.mp3,Call,1.339,4.339,1.549,1.747,short,outputs/clips/Call/XC237476-gallinago gallinago 150424012_0001.34s.wav
 XC237476-gallinago gallinago 150424012.mp3,Call,0.434,3.434,1.549,1.747,short,outputs/clips/Call/XC237476-gallinago gallinago 150424012_0000.43s.wav
@@ -878,7 +836,6 @@ XC317690-common_snipe_10_husavik_06052016.mp3,Song,14.412,17.412,0.177,39.727,lo
 XC317690-common_snipe_10_husavik_06052016.mp3,Song,8.742,11.742,0.177,39.727,long,outputs/clips/Song/XC317690-common_snipe_10_husavik_06052016_0008.74s.wav
 XC317690-common_snipe_10_husavik_06052016.mp3,Song,6.376,9.376,0.177,39.727,long,outputs/clips/Song/XC317690-common_snipe_10_husavik_06052016_0006.38s.wav
 XC317690-common_snipe_10_husavik_06052016.mp3,Song,1.368,4.368,0.177,39.727,long,outputs/clips/Song/XC317690-common_snipe_10_husavik_06052016_0001.37s.wav
-XC317690-common_snipe_10_husavik_06052016.mp3,Song,0.000,3.000,0.177,39.727,long,outputs/clips/Song/XC317690-common_snipe_10_husavik_06052016_0000.00s.wav
 XC317690-common_snipe_10_husavik_06052016.mp3,Song,37.121,40.121,0.177,39.727,long,outputs/clips/Song/XC317690-common_snipe_10_husavik_06052016_0037.12s.wav
 XC317690-common_snipe_10_husavik_06052016.mp3,Song,35.052,38.052,0.177,39.727,long,outputs/clips/Song/XC317690-common_snipe_10_husavik_06052016_0035.05s.wav
 XC317690-common_snipe_10_husavik_06052016.mp3,Song,32.811,35.811,0.177,39.727,long,outputs/clips/Song/XC317690-common_snipe_10_husavik_06052016_0032.81s.wav
@@ -928,10 +885,7 @@ XC323473-CommonSnipeLS110175.mp3,Drumming,52.512,55.512,52.572,55.405,short,outp
 XC323473-CommonSnipeLS110175.mp3,Song,62.142,65.142,59.159,64.952,long,outputs/clips/Song/XC323473-CommonSnipeLS110175_0062.14s.wav
 XC323473-CommonSnipeLS110175.mp3,Song,59.157,62.157,59.159,64.952,long,outputs/clips/Song/XC323473-CommonSnipeLS110175_0059.16s.wav
 XC323473-CommonSnipeLS110175.mp3,Song,62.117,65.117,59.159,64.952,long,outputs/clips/Song/XC323473-CommonSnipeLS110175_0062.12s.wav
-XC343692-CommonSnipe_Djoudj_161117_1900_edited.mp3,Call,0.000,3.000,0.156,0.441,short,outputs/clips/Call/XC343692-CommonSnipe_Djoudj_161117_1900_edited_0000.00s.wav
-XC343692-CommonSnipe_Djoudj_161117_1900_edited.mp3,Call,0.000,3.000,0.156,0.441,short,outputs/clips/Call/XC343692-CommonSnipe_Djoudj_161117_1900_edited_0000.00s.wav
 XC343692-CommonSnipe_Djoudj_161117_1900_edited.mp3,Call,0.823,3.823,1.080,1.288,short,outputs/clips/Call/XC343692-CommonSnipe_Djoudj_161117_1900_edited_0000.82s.wav
-XC343692-CommonSnipe_Djoudj_161117_1900_edited.mp3,Call,0.000,3.000,1.080,1.288,short,outputs/clips/Call/XC343692-CommonSnipe_Djoudj_161117_1900_edited_0000.00s.wav
 XC343692-CommonSnipe_Djoudj_161117_1900_edited.mp3,Call,0.000,3.000,1.795,2.038,short,outputs/clips/Call/XC343692-CommonSnipe_Djoudj_161117_1900_edited_0000.00s.wav
 XC343692-CommonSnipe_Djoudj_161117_1900_edited.mp3,Call,0.582,3.582,1.795,2.038,short,outputs/clips/Call/XC343692-CommonSnipe_Djoudj_161117_1900_edited_0000.58s.wav
 XC343692-CommonSnipe_Djoudj_161117_1900_edited.mp3,Call,2.064,5.064,2.774,3.003,short,outputs/clips/Call/XC343692-CommonSnipe_Djoudj_161117_1900_edited_0002.06s.wav
@@ -960,18 +914,13 @@ XC345261-Beccaccino_alarm call_1542.mp3,Call,4.776,7.776,6.489,6.641,short,outpu
 XC345261-Beccaccino_alarm call_1542.mp3,Call,3.894,6.894,6.489,6.641,short,outputs/clips/Call/XC345261-Beccaccino_alarm call_1542_0003.89s.wav
 XC345261-Beccaccino_alarm call_1542.mp3,Call,6.026,9.026,7.450,7.647,short,outputs/clips/Call/XC345261-Beccaccino_alarm call_1542_0006.03s.wav
 XC345261-Beccaccino_alarm call_1542.mp3,Call,5.836,8.836,7.450,7.647,short,outputs/clips/Call/XC345261-Beccaccino_alarm call_1542_0005.84s.wav
-XC363806-Bekassine2.mp3,Call,0.000,3.000,0.854,1.000,short,outputs/clips/Call/XC363806-Bekassine2_0000.00s.wav
 XC363806-Bekassine2.mp3,Call,0.800,3.800,0.854,1.000,short,outputs/clips/Call/XC363806-Bekassine2_0000.80s.wav
-XC363806-Bekassine2.mp3,Call,0.000,3.000,1.712,1.822,short,outputs/clips/Call/XC363806-Bekassine2_0000.00s.wav
 XC363806-Bekassine2.mp3,Call,0.000,3.000,1.712,1.822,short,outputs/clips/Call/XC363806-Bekassine2_0000.00s.wav
 XC363806-Bekassine2.mp3,Call,0.466,3.466,2.597,2.737,short,outputs/clips/Call/XC363806-Bekassine2_0000.47s.wav
 XC363806-Bekassine2.mp3,Call,0.822,3.822,2.597,2.737,short,outputs/clips/Call/XC363806-Bekassine2_0000.82s.wav
-XC375142-170529_1021 2200 Murnauer Moss_Snipe.mp3,Song,2.700,5.700,0.987,4.841,long,outputs/clips/Song/XC375142-170529_1021 2200 Murnauer Moss_Snipe_0002.70s.wav
 XC375142-170529_1021 2200 Murnauer Moss_Snipe.mp3,Song,0.767,3.767,0.987,4.841,long,outputs/clips/Song/XC375142-170529_1021 2200 Murnauer Moss_Snipe_0000.77s.wav
 XC375142-170529_1021 2200 Murnauer Moss_Snipe.mp3,Song,2.700,5.700,0.987,4.841,long,outputs/clips/Song/XC375142-170529_1021 2200 Murnauer Moss_Snipe_0002.70s.wav
 XC375142-170529_1021 2200 Murnauer Moss_Snipe.mp3,Song,0.571,3.571,0.987,4.841,long,outputs/clips/Song/XC375142-170529_1021 2200 Murnauer Moss_Snipe_0000.57s.wav
-XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,0.000,3.000,0.872,1.065,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0000.00s.wav
-XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,0.000,3.000,0.872,1.065,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0000.00s.wav
 XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,0.000,3.000,2.196,2.458,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0000.00s.wav
 XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,2.137,5.137,2.196,2.458,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0002.14s.wav
 XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,1.220,4.220,3.460,3.678,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0001.22s.wav
@@ -979,12 +928,7 @@ XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH
 XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,2.210,5.210,4.439,4.582,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0002.21s.wav
 XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,3.880,6.880,4.439,4.582,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0003.88s.wav
 XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,3.975,6.975,5.249,5.471,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0003.97s.wav
-XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH.mp3,Call,3.975,6.975,5.249,5.471,short,outputs/clips/Call/XC398801-Common Snipe flight calls on flushing Ballyhonock 28th December 2017_HH_0003.97s.wav
-XC403914-Becassine des marais cri envol 23022017 - Hyeres.mp3,Call,0.005,3.005,0.585,0.844,short,outputs/clips/Call/XC403914-Becassine des marais cri envol 23022017 - Hyeres_0000.00s.wav
-XC403914-Becassine des marais cri envol 23022017 - Hyeres.mp3,Call,0.000,3.000,0.585,0.844,short,outputs/clips/Call/XC403914-Becassine des marais cri envol 23022017 - Hyeres_0000.00s.wav
 XC403914-Becassine des marais cri envol 23022017 - Hyeres.mp3,Call,0.000,3.000,1.815,2.030,short,outputs/clips/Call/XC403914-Becassine des marais cri envol 23022017 - Hyeres_0000.00s.wav
-XC403914-Becassine des marais cri envol 23022017 - Hyeres.mp3,Call,0.837,3.837,1.815,2.030,short,outputs/clips/Call/XC403914-Becassine des marais cri envol 23022017 - Hyeres_0000.84s.wav
-XC403914-Becassine des marais cri envol 23022017 - Hyeres.mp3,Call,0.837,3.837,3.011,3.241,short,outputs/clips/Call/XC403914-Becassine des marais cri envol 23022017 - Hyeres_0000.84s.wav
 XC403914-Becassine des marais cri envol 23022017 - Hyeres.mp3,Call,0.837,3.837,3.011,3.241,short,outputs/clips/Call/XC403914-Becassine des marais cri envol 23022017 - Hyeres_0000.84s.wav
 XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b.mp3,Drumming,0.154,3.154,0.673,2.274,short,outputs/clips/Drumming/XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b_0000.15s.wav
 XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b.mp3,Drumming,0.000,3.000,0.673,2.274,short,outputs/clips/Drumming/XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b_0000.00s.wav
@@ -1004,7 +948,6 @@ XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b
 XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b.mp3,Drumming,69.704,72.704,69.787,72.082,short,outputs/clips/Drumming/XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b_0069.70s.wav
 XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b.mp3,Drumming,77.724,80.724,78.994,80.708,short,outputs/clips/Drumming/XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b_0077.72s.wav
 XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b.mp3,Drumming,78.225,81.225,78.994,80.708,short,outputs/clips/Drumming/XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b_0078.23s.wav
-"XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461.mp3",Song,0.000,3.000,0.121,7.742,long,"outputs/clips/Song/XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461_0000.00s.wav"
 "XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461.mp3",Song,1.650,4.650,0.121,7.742,long,"outputs/clips/Song/XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461_0001.65s.wav"
 "XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461.mp3",Song,4.594,7.594,0.121,7.742,long,"outputs/clips/Song/XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461_0004.59s.wav"
 "XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461.mp3",Song,5.606,8.606,0.121,7.742,long,"outputs/clips/Song/XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461_0005.61s.wav"
@@ -1020,18 +963,14 @@ XC412121-Gallinago_gallinago_nom-FL drum RelictGullLake 29May17 5.34am LS111840b
 "XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461.mp3",Drumming,16.286,19.286,16.514,19.106,short,"outputs/clips/Drumming/XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461_0016.29s.wav"
 "XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461.mp3",Drumming,16.307,19.307,16.514,19.106,short,"outputs/clips/Drumming/XC421176-BEKASSINE, Gesang  15.06.2018  Murnauer Moos  7_25  VOC_180615-6461_0016.31s.wav"
 XC440819-bécassine.mp3,Call,3.843,6.843,6.090,6.283,short,outputs/clips/Call/XC440819-bécassine_0003.84s.wav
-XC440819-bécassine.mp3,Call,3.843,6.843,6.090,6.283,short,outputs/clips/Call/XC440819-bécassine_0003.84s.wav
 XC441994-Bdesmarais 3.mp3,Call,0.276,3.276,0.733,0.882,short,outputs/clips/Call/XC441994-Bdesmarais 3_0000.28s.wav
-XC441994-Bdesmarais 3.mp3,Call,0.000,3.000,0.733,0.882,short,outputs/clips/Call/XC441994-Bdesmarais 3_0000.00s.wav
 XC441994-Bdesmarais 3.mp3,Call,1.018,4.018,1.222,1.451,short,outputs/clips/Call/XC441994-Bdesmarais 3_0001.02s.wav
-XC441994-Bdesmarais 3.mp3,Call,0.000,3.000,1.222,1.451,short,outputs/clips/Call/XC441994-Bdesmarais 3_0000.00s.wav
 XC441994-Bdesmarais 3.mp3,Call,0.053,3.053,1.770,1.889,short,outputs/clips/Call/XC441994-Bdesmarais 3_0000.05s.wav
 XC441994-Bdesmarais 3.mp3,Call,0.000,3.000,1.770,1.889,short,outputs/clips/Call/XC441994-Bdesmarais 3_0000.00s.wav
 XC441994-Bdesmarais 3.mp3,Call,1.705,4.705,3.738,3.882,short,outputs/clips/Call/XC441994-Bdesmarais 3_0001.71s.wav
 XC441994-Bdesmarais 3.mp3,Call,2.842,5.842,3.738,3.882,short,outputs/clips/Call/XC441994-Bdesmarais 3_0002.84s.wav
 XC441994-Bdesmarais 3.mp3,Call,2.864,5.864,4.706,4.830,short,outputs/clips/Call/XC441994-Bdesmarais 3_0002.86s.wav
 XC441994-Bdesmarais 3.mp3,Call,2.422,5.422,4.706,4.830,short,outputs/clips/Call/XC441994-Bdesmarais 3_0002.42s.wav
-XC441994-Bdesmarais 3.mp3,Call,3.000,6.000,5.675,5.807,short,outputs/clips/Call/XC441994-Bdesmarais 3_0003.00s.wav
 XC441994-Bdesmarais 3.mp3,Call,3.000,6.000,5.675,5.807,short,outputs/clips/Call/XC441994-Bdesmarais 3_0003.00s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,1.098,4.098,3.180,3.421,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0001.10s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,1.961,4.961,3.180,3.421,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0001.96s.wav
@@ -1049,13 +988,11 @@ XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,11.321,14.321,13.138,13.323
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,11.267,14.267,13.138,13.323,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0011.27s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,16.780,19.780,18.096,18.365,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0016.78s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,17.575,20.575,18.096,18.365,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0017.58s.wav
-XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,18.843,21.843,18.889,19.201,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0018.84s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,18.485,21.485,18.889,19.201,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0018.48s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,17.900,20.900,19.860,20.044,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0017.90s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,18.839,21.839,19.860,20.044,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0018.84s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,19.399,22.399,20.809,21.163,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0019.40s.wav
 XC445343-Watersnip 181026 Kalmthoutse heide.mp3,Call,19.256,22.256,20.809,21.163,short,outputs/clips/Call/XC445343-Watersnip 181026 Kalmthoutse heide_0019.26s.wav
-XC461066-beccaccino_DR0000_3301.mp3,Call,0.000,3.000,1.387,1.626,short,outputs/clips/Call/XC461066-beccaccino_DR0000_3301_0000.00s.wav
 XC461066-beccaccino_DR0000_3301.mp3,Call,0.000,3.000,1.387,1.626,short,outputs/clips/Call/XC461066-beccaccino_DR0000_3301_0000.00s.wav
 XC461066-beccaccino_DR0000_3301.mp3,Call,1.457,4.457,2.987,3.211,short,outputs/clips/Call/XC461066-beccaccino_DR0000_3301_0001.46s.wav
 XC461066-beccaccino_DR0000_3301.mp3,Call,1.070,4.070,2.987,3.211,short,outputs/clips/Call/XC461066-beccaccino_DR0000_3301_0001.07s.wav
@@ -1075,7 +1012,6 @@ XC465999-bekass0508.mp3,Call,1.805,4.805,2.077,2.301,short,outputs/clips/Call/XC
 XC465999-bekass0508.mp3,Call,0.156,3.156,2.077,2.301,short,outputs/clips/Call/XC465999-bekass0508_0000.16s.wav
 XC465999-bekass0508.mp3,Call,0.990,3.990,2.866,3.089,short,outputs/clips/Call/XC465999-bekass0508_0000.99s.wav
 XC465999-bekass0508.mp3,Call,0.126,3.126,2.866,3.089,short,outputs/clips/Call/XC465999-bekass0508_0000.13s.wav
-XC465999-bekass0508.mp3,Call,3.342,6.342,3.631,3.842,short,outputs/clips/Call/XC465999-bekass0508_0003.34s.wav
 XC465999-bekass0508.mp3,Call,2.182,5.182,3.631,3.842,short,outputs/clips/Call/XC465999-bekass0508_0002.18s.wav
 XC465999-bekass0508.mp3,Call,3.338,6.338,4.437,4.582,short,outputs/clips/Call/XC465999-bekass0508_0003.34s.wav
 XC465999-bekass0508.mp3,Call,3.895,6.895,4.437,4.582,short,outputs/clips/Call/XC465999-bekass0508_0003.89s.wav
@@ -1105,9 +1041,6 @@ XC465999-bekass0508.mp3,Call,10.926,13.926,12.684,12.838,short,outputs/clips/Cal
 XC465999-bekass0508.mp3,Call,12.400,15.400,12.684,12.838,short,outputs/clips/Call/XC465999-bekass0508_0012.40s.wav
 XC465999-bekass0508.mp3,Call,12.146,15.146,13.432,13.586,short,outputs/clips/Call/XC465999-bekass0508_0012.15s.wav
 XC465999-bekass0508.mp3,Call,10.891,13.891,13.432,13.586,short,outputs/clips/Call/XC465999-bekass0508_0010.89s.wav
-XC465999-bekass0508.mp3,Call,13.615,16.615,14.453,14.583,short,outputs/clips/Call/XC465999-bekass0508_0013.61s.wav
-XC465999-bekass0508.mp3,Call,13.615,16.615,14.453,14.583,short,outputs/clips/Call/XC465999-bekass0508_0013.61s.wav
-XC465999-bekass0508.mp3,Call,13.615,16.615,16.207,16.348,short,outputs/clips/Call/XC465999-bekass0508_0013.61s.wav
 XC465999-bekass0508.mp3,Call,13.615,16.615,16.207,16.348,short,outputs/clips/Call/XC465999-bekass0508_0013.61s.wav
 XC469715-Hksb6-onbek-2.mp3,Song,2.855,5.855,4.002,41.238,long,outputs/clips/Song/XC469715-Hksb6-onbek-2_0002.86s.wav
 XC469715-Hksb6-onbek-2.mp3,Song,5.426,8.426,4.002,41.238,long,outputs/clips/Song/XC469715-Hksb6-onbek-2_0005.43s.wav
@@ -1209,7 +1142,6 @@ XC527965-160816_04 Snipe D 0624.mp3,Call,12.448,15.448,13.154,13.410,short,outpu
 XC527965-160816_04 Snipe D 0624.mp3,Call,13.283,16.283,15.638,15.958,short,outputs/clips/Call/XC527965-160816_04 Snipe D 0624_0013.28s.wav
 XC527965-160816_04 Snipe D 0624.mp3,Call,14.225,17.225,15.638,15.958,short,outputs/clips/Call/XC527965-160816_04 Snipe D 0624_0014.22s.wav
 XC527965-160816_04 Snipe D 0624.mp3,Call,15.075,18.075,16.815,17.110,short,outputs/clips/Call/XC527965-160816_04 Snipe D 0624_0015.08s.wav
-XC527965-160816_04 Snipe D 0624.mp3,Call,15.075,18.075,16.815,17.110,short,outputs/clips/Call/XC527965-160816_04 Snipe D 0624_0015.08s.wav
 XC546089-GALGAL2020-04-14-M (2).mp3,Song,2.119,5.119,3.619,10.121,long,outputs/clips/Song/XC546089-GALGAL2020-04-14-M (2)_0002.12s.wav
 XC546089-GALGAL2020-04-14-M (2).mp3,Song,4.264,7.264,3.619,10.121,long,outputs/clips/Song/XC546089-GALGAL2020-04-14-M (2)_0004.26s.wav
 XC546089-GALGAL2020-04-14-M (2).mp3,Song,7.181,10.181,3.619,10.121,long,outputs/clips/Song/XC546089-GALGAL2020-04-14-M (2)_0007.18s.wav
@@ -1237,10 +1169,7 @@ XC546089-GALGAL2020-04-14-M (2).mp3,Song,52.980,55.980,54.071,59.766,long,output
 XC546089-GALGAL2020-04-14-M (2).mp3,Song,58.123,61.123,54.071,59.766,long,outputs/clips/Song/XC546089-GALGAL2020-04-14-M (2)_0058.12s.wav
 XC546089-GALGAL2020-04-14-M (2).mp3,Song,55.202,58.202,54.071,59.766,long,outputs/clips/Song/XC546089-GALGAL2020-04-14-M (2)_0055.20s.wav
 XC546089-GALGAL2020-04-14-M (2).mp3,Song,52.603,55.603,54.071,59.766,long,outputs/clips/Song/XC546089-GALGAL2020-04-14-M (2)_0052.60s.wav
-XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,0.000,3.000,0.693,0.907,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0000.00s.wav
-XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,0.000,3.000,0.693,0.907,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0000.00s.wav
 XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,0.266,3.266,1.389,1.581,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0000.27s.wav
-XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,0.000,3.000,1.389,1.581,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0000.00s.wav
 XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,0.571,3.571,2.063,2.201,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0000.57s.wav
 XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,0.000,3.000,2.063,2.201,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0000.00s.wav
 XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,1.730,4.730,2.782,2.936,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0001.73s.wav
@@ -1260,7 +1189,6 @@ XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.m
 XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,7.186,10.186,9.595,10.176,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0007.19s.wav
 XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V.mp3,Call,7.807,10.807,9.595,10.176,short,outputs/clips/Call/XC548684-Watersnip 20191103-01a  c.40exx paniek ivm kiekendieven en Havikken V_0007.81s.wav
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,0.000,3.000,0.000,1.027,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0000.00s.wav
-XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,0.000,3.000,0.000,1.027,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0000.00s.wav
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,9.336,12.336,9.739,11.566,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0009.34s.wav
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,8.919,11.919,9.739,11.566,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0008.92s.wav
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,16.631,19.631,17.048,18.974,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0016.63s.wav
@@ -1271,7 +1199,6 @@ XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,38.491,41.491,38.617,41.37
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,38.601,41.601,38.617,41.379,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0038.60s.wav
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,54.239,57.239,54.342,56.297,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0054.24s.wav
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,54.315,57.315,54.342,56.297,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0054.32s.wav
-XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,61.027,64.027,61.727,63.172,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0061.03s.wav
 XC573879-Snipe drumming Roydon 20200425 .mp3,Drumming,61.027,64.027,61.727,63.172,short,outputs/clips/Drumming/XC573879-Snipe drumming Roydon 20200425 _0061.03s.wav
 XC579438-1595872076131_enkeltbekkasin 20190707_011105-1-0 (online-audio-converter.com).mp3,Song,1.658,4.658,2.061,3.704,short,outputs/clips/Song/XC579438-1595872076131_enkeltbekkasin 20190707_011105-1-0 (online-audio-converter.com)_0001.66s.wav
 XC579438-1595872076131_enkeltbekkasin 20190707_011105-1-0 (online-audio-converter.com).mp3,Song,1.679,4.679,2.061,3.704,short,outputs/clips/Song/XC579438-1595872076131_enkeltbekkasin 20190707_011105-1-0 (online-audio-converter.com)_0001.68s.wav
@@ -1321,7 +1248,6 @@ XC584190-200823_0125_SN.mp3,Call,1.371,4.371,1.783,1.934,short,outputs/clips/Cal
 XC584190-200823_0125_SN.mp3,Call,0.000,3.000,1.783,1.934,short,outputs/clips/Call/XC584190-200823_0125_SN_0000.00s.wav
 XC584190-200823_0125_SN.mp3,Call,1.564,4.564,3.139,3.254,short,outputs/clips/Call/XC584190-200823_0125_SN_0001.56s.wav
 XC584190-200823_0125_SN.mp3,Call,2.080,5.080,3.139,3.254,short,outputs/clips/Call/XC584190-200823_0125_SN_0002.08s.wav
-XC586153-2020090102_Tarnos_FC_bécassine des marais 2351.mp3,Call,0.000,3.000,1.486,1.757,short,outputs/clips/Call/XC586153-2020090102_Tarnos_FC_bécassine des marais 2351_0000.00s.wav
 XC586153-2020090102_Tarnos_FC_bécassine des marais 2351.mp3,Call,1.321,4.321,1.486,1.757,short,outputs/clips/Call/XC586153-2020090102_Tarnos_FC_bécassine des marais 2351_0001.32s.wav
 XC586153-2020090102_Tarnos_FC_bécassine des marais 2351.mp3,Call,0.727,3.727,1.996,2.220,short,outputs/clips/Call/XC586153-2020090102_Tarnos_FC_bécassine des marais 2351_0000.73s.wav
 XC586153-2020090102_Tarnos_FC_bécassine des marais 2351.mp3,Call,0.439,3.439,1.996,2.220,short,outputs/clips/Call/XC586153-2020090102_Tarnos_FC_bécassine des marais 2351_0000.44s.wav
@@ -1358,8 +1284,6 @@ XC602112-201111-2321-NFC-Beccaccino-pulito.mp3,Call,8.673,11.673,10.501,10.843,s
 XC602112-201111-2321-NFC-Beccaccino-pulito.mp3,Call,12.694,15.694,13.666,13.983,short,outputs/clips/Call/XC602112-201111-2321-NFC-Beccaccino-pulito_0012.69s.wav
 XC602112-201111-2321-NFC-Beccaccino-pulito.mp3,Call,13.580,16.580,13.666,13.983,short,outputs/clips/Call/XC602112-201111-2321-NFC-Beccaccino-pulito_0013.58s.wav
 XC614088-Snipe 08-01-21.mp3,Call,0.095,3.095,2.057,2.156,short,outputs/clips/Call/XC614088-Snipe 08-01-21_0000.09s.wav
-XC614088-Snipe 08-01-21.mp3,Call,0.438,3.438,2.057,2.156,short,outputs/clips/Call/XC614088-Snipe 08-01-21_0000.44s.wav
-XC614088-Snipe 08-01-21.mp3,Call,0.438,3.438,3.089,3.218,short,outputs/clips/Call/XC614088-Snipe 08-01-21_0000.44s.wav
 XC614088-Snipe 08-01-21.mp3,Call,0.438,3.438,3.089,3.218,short,outputs/clips/Call/XC614088-Snipe 08-01-21_0000.44s.wav
 XC615258-210114-003_HP05NR5N6_17h03_Ggallinago.mp3,Call,0.154,3.154,1.467,2.203,short,outputs/clips/Call/XC615258-210114-003_HP05NR5N6_17h03_Ggallinago_0000.15s.wav
 XC615258-210114-003_HP05NR5N6_17h03_Ggallinago.mp3,Call,0.629,3.629,1.467,2.203,short,outputs/clips/Call/XC615258-210114-003_HP05NR5N6_17h03_Ggallinago_0000.63s.wav
@@ -1377,7 +1301,6 @@ XC615258-210114-003_HP05NR5N6_17h03_Ggallinago.mp3,Call,7.654,10.654,9.553,9.758
 XC615258-210114-003_HP05NR5N6_17h03_Ggallinago.mp3,Call,7.729,10.729,9.553,9.758,short,outputs/clips/Call/XC615258-210114-003_HP05NR5N6_17h03_Ggallinago_0007.73s.wav
 XC615258-210114-003_HP05NR5N6_17h03_Ggallinago.mp3,Call,11.004,14.004,11.741,11.905,short,outputs/clips/Call/XC615258-210114-003_HP05NR5N6_17h03_Ggallinago_0011.00s.wav
 XC615258-210114-003_HP05NR5N6_17h03_Ggallinago.mp3,Call,10.594,13.594,11.741,11.905,short,outputs/clips/Call/XC615258-210114-003_HP05NR5N6_17h03_Ggallinago_0010.59s.wav
-XC619050-Snipe Beddington.mp3,Call,0.000,3.000,0.599,0.925,short,outputs/clips/Call/XC619050-Snipe Beddington_0000.00s.wav
 XC619050-Snipe Beddington.mp3,Call,0.000,3.000,0.599,0.925,short,outputs/clips/Call/XC619050-Snipe Beddington_0000.00s.wav
 XC631588-0437_Snipe.mp3,Call,17.133,20.133,1.665,19.669,long,outputs/clips/Call/XC631588-0437_Snipe_0017.13s.wav
 XC631588-0437_Snipe.mp3,Call,14.674,17.674,1.665,19.669,long,outputs/clips/Call/XC631588-0437_Snipe_0014.67s.wav
@@ -1402,7 +1325,6 @@ XC631588-0437_Snipe.mp3,Call,21.395,24.395,21.623,21.878,short,outputs/clips/Cal
 XC631588-0437_Snipe.mp3,Call,22.717,25.717,22.828,23.068,short,outputs/clips/Call/XC631588-0437_Snipe_0022.72s.wav
 XC631588-0437_Snipe.mp3,Call,21.744,24.744,22.828,23.068,short,outputs/clips/Call/XC631588-0437_Snipe_0021.74s.wav
 XC631588-0437_Snipe.mp3,Call,22.765,25.765,23.649,23.904,short,outputs/clips/Call/XC631588-0437_Snipe_0022.77s.wav
-XC631588-0437_Snipe.mp3,Call,22.765,25.765,23.649,23.904,short,outputs/clips/Call/XC631588-0437_Snipe_0022.77s.wav
 XC631588-0437_Snipe.mp3,Call,21.861,24.861,24.428,24.570,short,outputs/clips/Call/XC631588-0437_Snipe_0021.86s.wav
 XC631588-0437_Snipe.mp3,Call,21.587,24.587,24.428,24.570,short,outputs/clips/Call/XC631588-0437_Snipe_0021.59s.wav
 XC636710-Common Snipe 2.mp3,Call,5.519,8.519,5.961,6.157,short,outputs/clips/Call/XC636710-Common Snipe 2_0005.52s.wav
@@ -1425,13 +1347,9 @@ XC636710-Common Snipe 2.mp3,Call,11.722,14.722,13.560,13.805,short,outputs/clips
 XC636710-Common Snipe 2.mp3,Call,11.939,14.939,13.560,13.805,short,outputs/clips/Call/XC636710-Common Snipe 2_0011.94s.wav
 XC636710-Common Snipe 2.mp3,Call,14.019,17.019,14.775,14.935,short,outputs/clips/Call/XC636710-Common Snipe 2_0014.02s.wav
 XC636710-Common Snipe 2.mp3,Call,14.242,17.242,14.775,14.935,short,outputs/clips/Call/XC636710-Common Snipe 2_0014.24s.wav
-XC639769-gallinag.mp3,Call,0.000,3.000,0.189,0.504,short,outputs/clips/Call/XC639769-gallinag_0000.00s.wav
-XC639769-gallinag.mp3,Call,0.000,3.000,0.189,0.504,short,outputs/clips/Call/XC639769-gallinag_0000.00s.wav
 XC639769-gallinag.mp3,Call,0.845,3.845,1.337,1.494,short,outputs/clips/Call/XC639769-gallinag_0000.85s.wav
 XC639769-gallinag.mp3,Call,0.000,3.000,1.337,1.494,short,outputs/clips/Call/XC639769-gallinag_0000.00s.wav
-XC639769-gallinag.mp3,Call,2.848,5.848,3.856,4.093,short,outputs/clips/Call/XC639769-gallinag_0002.85s.wav
 XC639769-gallinag.mp3,Call,2.851,5.851,3.856,4.093,short,outputs/clips/Call/XC639769-gallinag_0002.85s.wav
-XC656343-Dobbeltbekkasin (Gallinago gallinago) fjerbrum Skive Ådal 190702-2241.mp3,Drumming,0.967,3.967,1.839,3.769,short,outputs/clips/Drumming/XC656343-Dobbeltbekkasin (Gallinago gallinago) fjerbrum Skive Ådal 190702-2241_0000.97s.wav
 XC656343-Dobbeltbekkasin (Gallinago gallinago) fjerbrum Skive Ådal 190702-2241.mp3,Drumming,0.967,3.967,1.839,3.769,short,outputs/clips/Drumming/XC656343-Dobbeltbekkasin (Gallinago gallinago) fjerbrum Skive Ådal 190702-2241_0000.97s.wav
 XC672701-040921 1h16m Watersnip.mp3,Call,0.209,3.209,0.718,0.984,short,outputs/clips/Call/XC672701-040921 1h16m Watersnip_0000.21s.wav
 XC672701-040921 1h16m Watersnip.mp3,Call,0.000,3.000,0.718,0.984,short,outputs/clips/Call/XC672701-040921 1h16m Watersnip_0000.00s.wav
@@ -1453,7 +1371,6 @@ XC685670-2021_09_19_22_12_40_GAL_GAL.mp3,Call,0.000,3.000,2.257,2.434,short,outp
 "XC686487-becadell 04,31 xeno.mp3",Call,0.843,3.843,2.610,2.847,short,"outputs/clips/Call/XC686487-becadell 04,31 xeno_0000.84s.wav"
 "XC686487-becadell 04,31 xeno.mp3",Call,11.830,14.830,13.155,13.350,short,"outputs/clips/Call/XC686487-becadell 04,31 xeno_0011.83s.wav"
 "XC686487-becadell 04,31 xeno.mp3",Call,10.647,13.647,13.155,13.350,short,"outputs/clips/Call/XC686487-becadell 04,31 xeno_0010.65s.wav"
-XC694962-Gallinago gallinago gallinago T7149.mp3,Call,0.000,3.000,1.155,1.392,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0000.00s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,0.101,3.101,1.155,1.392,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0000.10s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,0.000,3.000,1.688,2.043,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0000.00s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,1.038,4.038,1.688,2.043,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0001.04s.wav
@@ -1472,8 +1389,6 @@ XC694962-Gallinago gallinago gallinago T7149.mp3,Call,10.669,13.669,12.036,12.30
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,10.687,13.687,12.794,13.126,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0010.69s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,11.605,14.605,12.794,13.126,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0011.60s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,12.564,15.564,13.694,13.872,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0012.56s.wav
-XC694962-Gallinago gallinago gallinago T7149.mp3,Call,12.917,15.917,13.694,13.872,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0012.92s.wav
-XC694962-Gallinago gallinago gallinago T7149.mp3,Call,13.718,16.718,14.321,14.546,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0013.72s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,12.916,15.916,14.321,14.546,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0012.92s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,13.718,16.718,15.174,15.434,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0013.72s.wav
 XC694962-Gallinago gallinago gallinago T7149.mp3,Call,12.766,15.766,15.174,15.434,short,outputs/clips/Call/XC694962-Gallinago gallinago gallinago T7149_0012.77s.wav
@@ -1487,8 +1402,6 @@ XC703747-220219_5h35_bécassines.mp3,Call,15.607,18.607,11.864,18.663,long,outpu
 XC703747-220219_5h35_bécassines.mp3,Call,16.563,19.563,11.864,18.663,long,outputs/clips/Call/XC703747-220219_5h35_bécassines_0016.56s.wav
 XC703747-220219_5h35_bécassines.mp3,Call,13.842,16.842,11.864,18.663,long,outputs/clips/Call/XC703747-220219_5h35_bécassines_0013.84s.wav
 XC703747-220219_5h35_bécassines.mp3,Call,11.748,14.748,11.864,18.663,long,outputs/clips/Call/XC703747-220219_5h35_bécassines_0011.75s.wav
-XC716412-22020416_Bekassine.mp3,Call,0.000,3.000,0.409,0.769,short,outputs/clips/Call/XC716412-22020416_Bekassine_0000.00s.wav
-XC716412-22020416_Bekassine.mp3,Call,0.000,3.000,0.409,0.769,short,outputs/clips/Call/XC716412-22020416_Bekassine_0000.00s.wav
 XC716412-22020416_Bekassine.mp3,Call,0.290,3.290,1.683,2.044,short,outputs/clips/Call/XC716412-22020416_Bekassine_0000.29s.wav
 XC716412-22020416_Bekassine.mp3,Call,0.000,3.000,1.683,2.044,short,outputs/clips/Call/XC716412-22020416_Bekassine_0000.00s.wav
 XC716412-22020416_Bekassine.mp3,Call,0.533,3.533,2.847,3.180,short,outputs/clips/Call/XC716412-22020416_Bekassine_0000.53s.wav
@@ -1508,7 +1421,6 @@ XC716412-22020416_Bekassine.mp3,Call,9.022,12.022,9.843,10.231,short,outputs/cli
 XC716412-22020416_Bekassine.mp3,Call,8.236,11.236,10.938,11.187,short,outputs/clips/Call/XC716412-22020416_Bekassine_0008.24s.wav
 XC716412-22020416_Bekassine.mp3,Call,9.027,12.027,10.938,11.187,short,outputs/clips/Call/XC716412-22020416_Bekassine_0009.03s.wav
 XC726426-snipe.mp3,Call,0.000,3.000,0.969,2.267,short,outputs/clips/Call/XC726426-snipe_0000.00s.wav
-XC726426-snipe.mp3,Call,0.000,3.000,0.969,2.267,short,outputs/clips/Call/XC726426-snipe_0000.00s.wav
 XC726426-snipe.mp3,Call,4.621,7.621,2.539,7.476,long,outputs/clips/Call/XC726426-snipe_0004.62s.wav
 XC726426-snipe.mp3,Call,2.257,5.257,2.539,7.476,long,outputs/clips/Call/XC726426-snipe_0002.26s.wav
 XC726426-snipe.mp3,Call,5.558,8.558,2.539,7.476,long,outputs/clips/Call/XC726426-snipe_0005.56s.wav
@@ -1520,7 +1432,6 @@ XC726426-snipe.mp3,Call,8.239,11.239,9.055,9.432,short,outputs/clips/Call/XC7264
 XC726426-snipe.mp3,Call,8.201,11.201,9.055,9.432,short,outputs/clips/Call/XC726426-snipe_0008.20s.wav
 XC726426-snipe.mp3,Call,9.167,12.167,10.116,10.388,short,outputs/clips/Call/XC726426-snipe_0009.17s.wav
 XC726426-snipe.mp3,Call,8.046,11.046,10.116,10.388,short,outputs/clips/Call/XC726426-snipe_0008.05s.wav
-XC729565-220604-SN clip.mp3,Song,27.679,30.679,0.107,30.182,long,outputs/clips/Song/XC729565-220604-SN clip_0027.68s.wav
 XC729565-220604-SN clip.mp3,Song,25.806,28.806,0.107,30.182,long,outputs/clips/Song/XC729565-220604-SN clip_0025.81s.wav
 XC729565-220604-SN clip.mp3,Song,23.506,26.506,0.107,30.182,long,outputs/clips/Song/XC729565-220604-SN clip_0023.51s.wav
 XC729565-220604-SN clip.mp3,Song,21.066,24.066,0.107,30.182,long,outputs/clips/Song/XC729565-220604-SN clip_0021.07s.wav
@@ -1559,7 +1470,6 @@ XC729565-220604-SN clip.mp3,Song,27.679,30.679,0.107,30.182,long,outputs/clips/S
 "XC751174-28-09-22 (bécassine des marais, Ninane).mp3",Call,8.921,11.921,9.539,9.768,short,"outputs/clips/Call/XC751174-28-09-22 (bécassine des marais, Ninane)_0008.92s.wav"
 "XC751174-28-09-22 (bécassine des marais, Ninane).mp3",Call,10.023,13.023,10.707,11.024,short,"outputs/clips/Call/XC751174-28-09-22 (bécassine des marais, Ninane)_0010.02s.wav"
 "XC751174-28-09-22 (bécassine des marais, Ninane).mp3",Call,9.268,12.268,10.707,11.024,short,"outputs/clips/Call/XC751174-28-09-22 (bécassine des marais, Ninane)_0009.27s.wav"
-XC769830-d)00h37-bécassmarais.mp3,Call,9.783,12.783,1.471,12.566,long,outputs/clips/Call/XC769830-d)00h37-bécassmarais_0009.78s.wav
 XC769830-d)00h37-bécassmarais.mp3,Call,7.125,10.125,1.471,12.566,long,outputs/clips/Call/XC769830-d)00h37-bécassmarais_0007.13s.wav
 XC769830-d)00h37-bécassmarais.mp3,Call,4.460,7.460,1.471,12.566,long,outputs/clips/Call/XC769830-d)00h37-bécassmarais_0004.46s.wav
 XC769830-d)00h37-bécassmarais.mp3,Call,1.945,4.945,1.471,12.566,long,outputs/clips/Call/XC769830-d)00h37-bécassmarais_0001.95s.wav
@@ -1602,7 +1512,6 @@ XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,74.103,77.103,73.073,77.7
 XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,71.510,74.510,73.073,77.733,long,outputs/clips/Drumming/XC782277-Dobbeltbekkasin_Nhp_z0623_084905_0071.51s.wav
 XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,83.674,86.674,83.733,86.481,short,outputs/clips/Drumming/XC782277-Dobbeltbekkasin_Nhp_z0623_084905_0083.67s.wav
 XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,83.540,86.540,83.733,86.481,short,outputs/clips/Drumming/XC782277-Dobbeltbekkasin_Nhp_z0623_084905_0083.54s.wav
-XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,93.714,96.714,93.790,96.708,short,outputs/clips/Drumming/XC782277-Dobbeltbekkasin_Nhp_z0623_084905_0093.71s.wav
 XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,93.714,96.714,93.790,96.708,short,outputs/clips/Drumming/XC782277-Dobbeltbekkasin_Nhp_z0623_084905_0093.71s.wav
 XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,102.133,105.133,102.175,104.852,short,outputs/clips/Drumming/XC782277-Dobbeltbekkasin_Nhp_z0623_084905_0102.13s.wav
 XC782277-Dobbeltbekkasin_Nhp_z0623_084905.mp3,Drumming,102.146,105.146,102.175,104.852,short,outputs/clips/Drumming/XC782277-Dobbeltbekkasin_Nhp_z0623_084905_0102.15s.wav
@@ -1649,7 +1558,6 @@ XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_Mix
 XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164.mp3,Song,3.598,6.598,1.112,7.671,long,outputs/clips/Song/XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164_0003.60s.wav
 XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164.mp3,Song,1.452,4.452,1.112,7.671,long,outputs/clips/Song/XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164_0001.45s.wav
 XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164.mp3,Song,0.000,3.000,1.112,7.671,long,outputs/clips/Song/XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164_0000.00s.wav
-XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164.mp3,Drumming,6.258,9.258,6.325,7.770,short,outputs/clips/Drumming/XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164_0006.26s.wav
 XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164.mp3,Drumming,6.263,9.263,6.325,7.770,short,outputs/clips/Drumming/XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164_0006.26s.wav
 XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164.mp3,Song,18.217,21.217,10.759,21.198,long,outputs/clips/Song/XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164_0018.22s.wav
 XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164.mp3,Song,15.328,18.328,10.759,21.198,long,outputs/clips/Song/XC793763-Bekassine_Rotdrossel_Kirche_Bialowieza_Narewka_Aue_2023_04_09_08_52_MixPre-164_0015.33s.wav
@@ -1687,7 +1595,6 @@ XC794084-BorI_05_-Bekasina.mp3,Drumming,0.936,3.936,1.891,3.501,short,outputs/cl
 XC794084-BorI_05_-Bekasina.mp3,Drumming,1.685,4.685,1.891,3.501,short,outputs/clips/Drumming/XC794084-BorI_05_-Bekasina_0001.69s.wav
 XC794084-BorI_05_-Bekasina.mp3,Drumming,11.079,14.079,11.518,12.746,short,outputs/clips/Drumming/XC794084-BorI_05_-Bekasina_0011.08s.wav
 XC794084-BorI_05_-Bekasina.mp3,Drumming,11.122,14.122,11.518,12.746,short,outputs/clips/Drumming/XC794084-BorI_05_-Bekasina_0011.12s.wav
-XC803010-BekassineHuhuhu2023-05-21-18_13.wav,Drumming,0.000,3.000,0.105,1.376,short,outputs/clips/Drumming/XC803010-BekassineHuhuhu2023-05-21-18_13_0000.00s.wav
 XC803010-BekassineHuhuhu2023-05-21-18_13.wav,Drumming,0.000,3.000,0.105,1.376,short,outputs/clips/Drumming/XC803010-BekassineHuhuhu2023-05-21-18_13_0000.00s.wav
 XC803900-Becassine-des-marais_230515_16h.wav,Drumming,0.295,3.295,0.404,2.798,short,outputs/clips/Drumming/XC803900-Becassine-des-marais_230515_16h_0000.30s.wav
 XC803900-Becassine-des-marais_230515_16h.wav,Drumming,0.152,3.152,0.404,2.798,short,outputs/clips/Drumming/XC803900-Becassine-des-marais_230515_16h_0000.15s.wav
@@ -1777,12 +1684,10 @@ XC803900-Becassine-des-marais_230515_16h.wav,Song,249.694,252.694,249.748,252.17
 XC803900-Becassine-des-marais_230515_16h.wav,Song,249.590,252.590,249.748,252.170,short,outputs/clips/Song/XC803900-Becassine-des-marais_230515_16h_0249.59s.wav
 XC803900-Becassine-des-marais_230515_16h.wav,Drumming,258.415,261.415,258.532,260.586,short,outputs/clips/Drumming/XC803900-Becassine-des-marais_230515_16h_0258.42s.wav
 XC803900-Becassine-des-marais_230515_16h.wav,Drumming,258.217,261.217,258.532,260.586,short,outputs/clips/Drumming/XC803900-Becassine-des-marais_230515_16h_0258.22s.wav
-XC812599-BécassineTop2_Pico-Gaspar.wav,Song,0.000,3.000,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0000.00s.wav
 XC812599-BécassineTop2_Pico-Gaspar.wav,Song,1.807,4.807,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0001.81s.wav
 XC812599-BécassineTop2_Pico-Gaspar.wav,Song,4.104,7.104,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0004.10s.wav
 XC812599-BécassineTop2_Pico-Gaspar.wav,Song,6.563,9.563,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0006.56s.wav
 XC812599-BécassineTop2_Pico-Gaspar.wav,Song,9.176,12.176,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0009.18s.wav
-XC812599-BécassineTop2_Pico-Gaspar.wav,Song,11.480,14.480,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0011.48s.wav
 XC812599-BécassineTop2_Pico-Gaspar.wav,Song,13.549,16.549,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0013.55s.wav
 XC812599-BécassineTop2_Pico-Gaspar.wav,Song,0.000,3.000,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0000.00s.wav
 XC812599-BécassineTop2_Pico-Gaspar.wav,Song,0.769,3.769,0.006,16.946,long,outputs/clips/Song/XC812599-BécassineTop2_Pico-Gaspar_0000.77s.wav
@@ -1805,7 +1710,6 @@ XC818987-Bécassine-des-marais-Geysir-Islande-14-juillet-2023-06h05.mp3,Drumming
 "XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W.wav",Song,7.212,10.212,0.697,13.319,long,"outputs/clips/Song/XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W_0007.21s.wav"
 "XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W.wav",Song,9.513,12.513,0.697,13.319,long,"outputs/clips/Song/XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W_0009.51s.wav"
 "XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W.wav",Song,10.390,13.390,0.697,13.319,long,"outputs/clips/Song/XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W_0010.39s.wav"
-"XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W.wav",Song,10.390,13.390,0.697,13.319,long,"outputs/clips/Song/XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W_0010.39s.wav"
 "XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W.wav",Song,8.760,11.760,0.697,13.319,long,"outputs/clips/Song/XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W_0008.76s.wav"
 "XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W.wav",Song,6.292,9.292,0.697,13.319,long,"outputs/clips/Song/XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W_0006.29s.wav"
 "XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W.wav",Song,3.545,6.545,0.697,13.319,long,"outputs/clips/Song/XC833049-Gallinago-gallinago-Common-Snipe-song-chiper-2006-05-05-2212-Kurmenes-pagasts-56.4914,-24.8082-(not-seen)-Telinga-5W_0003.55s.wav"
@@ -1813,7 +1717,6 @@ XC818987-Bécassine-des-marais-Geysir-Islande-14-juillet-2023-06h05.mp3,Drumming
 XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,6.228,9.228,0.192,8.662,long,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0006.23s.wav
 XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,3.339,6.339,0.192,8.662,long,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0003.34s.wav
 XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,0.825,3.825,0.192,8.662,long,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0000.82s.wav
-XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,0.000,3.000,0.192,8.662,long,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0000.00s.wav
 XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,0.000,3.000,0.192,8.662,long,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0000.00s.wav
 XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,2.077,5.077,0.192,8.662,long,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0002.08s.wav
 XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,4.731,7.731,0.192,8.662,long,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0004.73s.wav
@@ -1830,19 +1733,13 @@ XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_
 XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12.mp3,Song,17.719,20.719,18.041,20.180,short,outputs/clips/Song/XC835241-Bécassine_des_marais_alarl+flight_call_3_Islande_Kirkjubæjarklaustur_2023_07-12_0017.72s.wav
 XC839221-扇尾沙锥-call-宝水230422_1034.mp3,Call,0.000,3.000,0.988,1.220,short,outputs/clips/Call/XC839221-扇尾沙锥-call-宝水230422_1034_0000.00s.wav
 XC839221-扇尾沙锥-call-宝水230422_1034.mp3,Call,0.224,3.224,0.988,1.220,short,outputs/clips/Call/XC839221-扇尾沙锥-call-宝水230422_1034_0000.22s.wav
-XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,0.000,3.000,0.373,0.617,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0000.00s.wav
-XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,0.000,3.000,0.373,0.617,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0000.00s.wav
-XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,0.000,3.000,1.244,1.461,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0000.00s.wav
-XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,0.000,3.000,1.244,1.461,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0000.00s.wav
 XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,0.000,3.000,2.153,2.413,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0000.00s.wav
 XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,1.385,4.385,2.153,2.413,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0001.38s.wav
-XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,3.024,6.024,3.313,3.484,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0003.02s.wav
 XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,1.180,4.180,3.313,3.484,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0001.18s.wav
 XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,2.112,5.112,4.205,4.452,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0002.11s.wav
 XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,1.483,4.483,4.205,4.452,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0001.48s.wav
 XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,3.024,6.024,5.331,5.544,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0003.02s.wav
 XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57.wav,Call,2.809,5.809,5.331,5.544,short,outputs/clips/Call/XC842253-_By_Date_2023-11-15_Bécassine_des_marais_Bécassine_des_marais-87-2023-11-15-birdnet-17_52_57_0002.81s.wav
-XC881590-Bécassine-des-marais-20240312-4h39.wav,Call,1.289,4.289,1.842,2.067,short,outputs/clips/Call/XC881590-Bécassine-des-marais-20240312-4h39_0001.29s.wav
 XC881590-Bécassine-des-marais-20240312-4h39.wav,Call,1.289,4.289,1.842,2.067,short,outputs/clips/Call/XC881590-Bécassine-des-marais-20240312-4h39_0001.29s.wav
 XC891517-240330_0124_20db_hpf.wav,Drumming,0.676,3.676,0.985,2.670,short,outputs/clips/Drumming/XC891517-240330_0124_20db_hpf_0000.68s.wav
 XC891517-240330_0124_20db_hpf.wav,Drumming,0.364,3.364,0.985,2.670,short,outputs/clips/Drumming/XC891517-240330_0124_20db_hpf_0000.36s.wav
@@ -1884,7 +1781,6 @@ XC926716-bécassine-des-marais.wav,Call,3.142,6.142,4.344,4.590,short,outputs/cl
 XC926716-bécassine-des-marais.wav,Call,2.761,5.761,4.344,4.590,short,outputs/clips/Call/XC926716-bécassine-des-marais_0002.76s.wav
 XC926716-bécassine-des-marais.wav,Call,5.033,8.033,7.002,7.915,short,outputs/clips/Call/XC926716-bécassine-des-marais_0005.03s.wav
 XC926716-bécassine-des-marais.wav,Call,6.396,9.396,7.002,7.915,short,outputs/clips/Call/XC926716-bécassine-des-marais_0006.40s.wav
-XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66.wav,Call,3.298,6.298,3.754,3.993,short,outputs/clips/Call/XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66_0003.30s.wav
 XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66.wav,Call,2.299,5.299,3.754,3.993,short,outputs/clips/Call/XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66_0002.30s.wav
 XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66.wav,Call,3.942,6.942,4.108,4.270,short,outputs/clips/Call/XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66_0003.94s.wav
 XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66.wav,Call,2.080,5.080,4.108,4.270,short,outputs/clips/Call/XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66_0002.08s.wav
@@ -1897,7 +1793,6 @@ XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66.wav,Call,5.860,8.860,6.141,6.303,s
 XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66.wav,Call,5.993,8.993,6.926,7.088,short,outputs/clips/Call/XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66_0005.99s.wav
 XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66.wav,Call,4.144,7.144,6.926,7.088,short,outputs/clips/Call/XC932417-240826-Bekassine-NFC-FH-2207-F3-ME66_0004.14s.wav
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,0.000,3.000,0.935,1.098,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0000.00s.wav
-XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,0.000,3.000,0.935,1.098,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0000.00s.wav
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,1.801,4.801,2.417,2.526,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0001.80s.wav
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,1.355,4.355,2.417,2.526,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0001.35s.wav
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,2.333,5.333,3.056,3.192,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0002.33s.wav
@@ -1909,13 +1804,8 @@ XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Ca
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,5.883,8.883,7.591,7.747,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0005.88s.wav
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,6.296,9.296,7.591,7.747,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0006.30s.wav
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,5.784,8.784,8.325,8.455,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0005.78s.wav
-XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,6.599,9.599,8.325,8.455,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0006.60s.wav
 XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,6.599,9.599,9.148,9.291,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0006.60s.wav
-XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol.mp3,Call,6.599,9.599,9.148,9.291,short,outputs/clips/Call/XC947195-Bécassinedesmarais_10112024_CabaneVaubanCarolles-10h30-cris-vol_0006.60s.wav
-XC956864-GALGAL_nfc_241226_Chécy.mp3,Call,0.000,3.000,0.741,0.873,short,outputs/clips/Call/XC956864-GALGAL_nfc_241226_Chécy_0000.00s.wav
-XC956864-GALGAL_nfc_241226_Chécy.mp3,Call,0.000,3.000,0.741,0.873,short,outputs/clips/Call/XC956864-GALGAL_nfc_241226_Chécy_0000.00s.wav
 XC956864-GALGAL_nfc_241226_Chécy.mp3,Call,0.837,3.837,1.589,1.872,short,outputs/clips/Call/XC956864-GALGAL_nfc_241226_Chécy_0000.84s.wav
-XC956864-GALGAL_nfc_241226_Chécy.mp3,Call,0.000,3.000,1.589,1.872,short,outputs/clips/Call/XC956864-GALGAL_nfc_241226_Chécy_0000.00s.wav
 XC956864-GALGAL_nfc_241226_Chécy.mp3,Call,0.000,3.000,2.589,2.797,short,outputs/clips/Call/XC956864-GALGAL_nfc_241226_Chécy_0000.00s.wav
 XC956864-GALGAL_nfc_241226_Chécy.mp3,Call,0.457,3.457,2.589,2.797,short,outputs/clips/Call/XC956864-GALGAL_nfc_241226_Chécy_0000.46s.wav
 XC956864-GALGAL_nfc_241226_Chécy.mp3,Call,1.902,4.902,3.579,3.721,short,outputs/clips/Call/XC956864-GALGAL_nfc_241226_Chécy_0001.90s.wav
