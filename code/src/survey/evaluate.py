@@ -36,6 +36,10 @@ Every generation scores exactly the same 3 s windows, so the numbers are compara
   of that class only). Unweighted. Bootstrap: recordists resampled, with all their
   windows (windows of one recording are not independent). XC recordings are focal and
   clean: this measures generalisation to new recordists, not field precision.
+  Mixtures (compare_xc_mixtures.csv): for each class pair with >= MIN_MIXED windows positive
+  for both (e.g. Drumming+Song), at each threshold: each class found in those mixed windows,
+  both found, recall on windows holding one class without the other, and cross-class false
+  alarms (the other class >= t on those single-class windows). --dry-run counts them.
 
 --testset audit: the heldout-site events of gen 2's full-survey audit (audit_events.py,
   judged blind with review.py --queue audit) that gen 2 keeps at the test set's floors
@@ -59,7 +63,8 @@ Writes:
   survey  <review.dir>/test_windows/<item_id>.wav, generations.dir/gen_K/test_scores.csv,
           results/survey/compare.csv, results/survey/pr_<class>.png
   xc      <xc_test.dir>/windows/<window_id>.wav, generations.dir/gen_K/xc_scores.csv,
-          results/survey/compare_xc.csv, results/survey/pr_xc_<class>.png
+          results/survey/compare_xc.csv, results/survey/compare_xc_mixtures.csv,
+          results/survey/pr_xc_<class>.png
   audit   <review.dir>/audit_testset.csv + audit_testset_settings.json (first use / --force),
           <review.dir>/audit_windows/<item_id>_w<k>.wav, generations.dir/gen_K/audit_scores.csv,
           results/survey/compare_audit.csv
@@ -95,6 +100,7 @@ TAU = 1.0                      # s, as make_training_clips.py --tau
 warnings.filterwarnings("ignore", "All-NaN slice")   # precision is NaN when nothing passes
 NOISE, UNSURE = "Noise", "Unsure"
 ANY = "any"
+MIN_MIXED = 10                 # --testset xc: a class pair is reported with at least this many mixed windows
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]  # fixed order
 
 
@@ -653,6 +659,134 @@ def pr_curve(y, scores, weights):
     return tp / max((weights * y).sum(), 1e-12), tp / np.maximum(tp + fp, 1e-12)
 
 
+def mixed_windows(positives, ambiguous, classes):
+    """XC test windows holding two classes at once, and windows holding one of them without the other.
+
+    Args:
+        positives (list[set[str]]): Classes each window is positive for.
+        ambiguous (list[set[str]]): Classes each window is ambiguous for.
+        classes (list[str]): Snipe classes to pair (Noise left out by the caller).
+
+    Returns:
+        dict[tuple[str, str], dict[str, numpy.ndarray]]: (A, B) -> window indices: "both" (positive
+            for A and B), A (positive for A, not for B), B (the reverse). Windows ambiguous for A
+            or B are left out of that pair. Only pairs with at least one window holding both.
+    """
+    pairs = {}
+    for k, first in enumerate(classes):
+        for second in classes[k + 1:]:
+            groups = {"both": [], first: [], second: []}
+            for index, (positive, partial) in enumerate(zip(positives, ambiguous, strict=True)):
+                if partial & {first, second}:
+                    continue
+                if {first, second} <= positive:
+                    groups["both"].append(index)
+                elif first in positive:
+                    groups[first].append(index)
+                elif second in positive:
+                    groups[second].append(index)
+            if groups["both"]:
+                pairs[(first, second)] = {name: np.array(indices, int) for name, indices in groups.items()}
+    return pairs
+
+
+def mixture_rows(test, scores, gens, thresholds, boots, classes):
+    """--testset xc: how each generation handles windows holding two classes (mixtures).
+
+    Per class pair (A, B) with at least MIN_MIXED windows holding both, and per threshold t:
+    A_in_mix / B_in_mix (share of mixed windows where that class scores >= t), both_in_mix
+    (both >= t), A_alone / B_alone (recall on windows holding one of them without the
+    other) and B_on_A_alone / A_on_B_alone (cross-class false alarms: the other class
+    >= t on those single-class windows). Bootstrap: the recordist resamples of the main
+    metrics.
+
+    Args:
+        test (dict): load_xc output.
+        scores (dict[int, dict[str, dict[str, float]]]): gen -> window id -> {class: score}.
+        gens (list[int]): Generations, the first one being the reference for differences.
+        thresholds (list[float]): Score thresholds.
+        boots (list[numpy.ndarray]): Bootstrap resamples (window indices).
+        classes (list[str]): Snipe classes (Noise left out).
+
+    Returns:
+        list[dict]: Rows keyed gen, pair, metric, n, value, lo, hi, diff_vs_gen<ref>, diff_lo, diff_hi.
+    """
+    ids, ref_gen = test["ids"], gens[0]
+    rows = []
+    for (first, second), groups in mixed_windows(test["positives"], test["ambiguous"], classes).items():
+        if len(groups["both"]) < MIN_MIXED:
+            continue
+        masks = {name: np.isin(np.arange(len(ids)), indices) for name, indices in groups.items()}
+        score_of = {gen: {name: np.array([scores[gen][window_id].get(name, 0.0) for window_id in ids])
+                          for name in (first, second)} for gen in gens}
+        metrics = [(f"{first}_in_mix", "both", first), (f"{second}_in_mix", "both", second),
+                   ("both_in_mix", "both", "both"), (f"{first}_alone", first, first),
+                   (f"{second}_alone", second, second), (f"{second}_on_{first}_alone", first, second),
+                   (f"{first}_on_{second}_alone", second, first)]
+        for threshold in thresholds:
+            above = {}
+            for gen in gens:
+                above[gen] = {name: score_of[gen][name] >= threshold for name in (first, second)}
+                above[gen]["both"] = above[gen][first] & above[gen][second]
+            for name, group, target in metrics:
+                mask = masks[group]
+
+                def share(gen, sample, mask=mask, target=target, above=above):
+                    """Share of the group's windows in `sample` where `target` passes the threshold.
+
+                    Args:
+                        gen (int): Generation.
+                        sample (numpy.ndarray): Window indices (a resample, or all windows).
+                        mask (numpy.ndarray): The group's windows.
+                        target (str): A class, or "both".
+                        above (dict): gen -> class or "both" -> windows passing the threshold.
+
+                    Returns:
+                        float: The share (NaN when the sample holds none of the group's windows).
+                    """
+                    in_group = mask[sample]
+                    return float(above[gen][target][sample][in_group].mean()) if in_group.any() else np.nan
+
+                everything = np.arange(len(ids))
+                point = {gen: share(gen, everything) for gen in gens}
+                boot = {gen: np.array([share(gen, sample) for sample in boots]) for gen in gens}
+                for gen in gens:
+                    row = {"gen": gen, "pair": f"{first}+{second}", "metric": f"{name}@{threshold:g}",
+                           "n": int(mask.sum()), "value": point[gen]}
+                    if boots:
+                        row["lo"], row["hi"] = np.nanpercentile(boot[gen], [2.5, 97.5])
+                        if gen != ref_gen:
+                            row[f"diff_vs_gen{ref_gen}"] = point[gen] - point[ref_gen]
+                            row["diff_lo"], row["diff_hi"] = np.nanpercentile(boot[gen] - boot[ref_gen], [2.5, 97.5])
+                    rows.append(row)
+    return rows
+
+
+def print_mixtures(rows, gens, threshold):
+    """Print the mixture metrics at one threshold, one line per pair and metric.
+
+    Args:
+        rows (list[dict]): mixture_rows output.
+        gens (list[int]): Generations.
+        threshold (float): Threshold shown (detection.min_conf).
+    """
+    shown = [row for row in rows if row["metric"].endswith(f"@{threshold:g}")]
+    if not shown:
+        print(f"\nno class pair with >= {MIN_MIXED} mixed windows")
+        return
+    print(f"\nmixtures: windows holding two classes, t={threshold:g}, share [95% CI] "
+          "(in_mix: that class found in mixed windows; alone: recall without the other; "
+          "X_on_Y_alone: X falsely found on Y-only windows)")
+    for pair in dict.fromkeys(row["pair"] for row in shown):
+        for metric in dict.fromkeys(row["metric"] for row in shown if row["pair"] == pair):
+            cells = []
+            for gen in gens:
+                row = next(row for row in shown if row["pair"] == pair and row["metric"] == metric and row["gen"] == gen)
+                cells.append(f"gen_{gen} {row['value']:.2f} [{row.get('lo', np.nan):.2f}, {row.get('hi', np.nan):.2f}]")
+            n_windows = next(row["n"] for row in shown if row["pair"] == pair and row["metric"] == metric)
+            print(f"  {pair} {metric.rsplit('@', 1)[0]:26s} n={n_windows:3d}  " + "   ".join(cells))
+
+
 def main():
     """CLI entry point: load the test set, score it with each generation, compute metrics, plot."""
     parser = argparse.ArgumentParser(description=__doc__,
@@ -684,6 +818,12 @@ def main():
             raise SystemExit(f"{model_path} not found (make_generation.py --gen {gen}; gen_0 is linked "
                              f"by any make_generation.py run)")
     if args.dry_run:
+        if args.testset == "xc":
+            classes = sorted({name for positive in test["positives"] for name in positive} - {NOISE})
+            for (first, second), groups in mixed_windows(test["positives"], test["ambiguous"], classes).items():
+                note = "" if len(groups["both"]) >= MIN_MIXED else f" (< {MIN_MIXED}: not reported)"
+                print(f"mixed windows {first}+{second}: {len(groups['both'])} (alone: {first} "
+                      f"{len(groups[first])}, {second} {len(groups[second])}){note}")
         print("models:", {gen: str(path) for gen, path in models.items()})
         print("dry run: nothing cut, scored or written")
         return
@@ -829,7 +969,18 @@ def main():
         fig.tight_layout()
         fig.savefig(out_dir / f"pr{test['suffix']}_{class_name}.png", dpi=120)
         plt.close(fig)
-    print(f"\nwrote {compare_path} and pr{test['suffix']}_<class>.png")
+    written = [str(compare_path), f"pr{test['suffix']}_<class>.png"]
+    if args.testset == "xc":
+        mix_rows = mixture_rows(test, scores, args.gens, thresholds, boots,
+                                [name for name in labels if name != NOISE])
+        mix_path = out_dir / "compare_xc_mixtures.csv"
+        mix_header = ["gen", "pair", "metric", "n", "value", "lo", "hi",
+                      f"diff_vs_gen{args.gens[0]}", "diff_lo", "diff_hi"]
+        write_dicts(mix_path, mix_header, [{col: (f"{value:.4f}" if isinstance(value, float) else value)
+                                            for col, value in row.items()} for row in mix_rows])
+        print_mixtures(mix_rows, args.gens, cfg["detection"]["min_conf"])
+        written.append(str(mix_path))
+    print(f"\nwrote {', '.join(written)}")
 
 
 if __name__ == "__main__":

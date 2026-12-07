@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 from conftest import write_csv
-from evaluate import ap_pr, freeze_audit_test, pr_curve
+from evaluate import ap_pr, freeze_audit_test, mixed_windows, mixture_rows, pr_curve
 
 
 def test_ap_unweighted_hand_example():
@@ -56,3 +56,40 @@ def test_audit_test_set_freeze_rules(tmp_path):
                ["d", "Call", "2026-12-01T09:00:00"]])
     frozen = freeze_audit_test(tmp_path, {"floors": {"Song": 0.5, "Call": 0.9}, "as_of": "2026-11-25T17:53:57"})
     assert [(r["item_id"], r["verdict"], r["weight"], r["floor"]) for r in frozen] == [("a", "Song", 10.0, 0.5)]
+
+
+def mixture_test_set():
+    """Six XC-style windows: 2 mixed (Drumming+Song), 2 Drumming only, 1 Song only, 1 ambiguous.
+
+    Returns:
+        tuple[dict, dict]: (test set as load_xc gives it, gen -> window id -> {class: score}).
+    """
+    test = {"ids": ["m1", "m2", "d1", "d2", "s1", "amb"],
+            "positives": [{"Drumming", "Song"}, {"Drumming", "Song", "Call"}, {"Drumming"}, {"Drumming"},
+                          {"Song"}, {"Drumming"}],
+            "ambiguous": [set(), set(), set(), set(), set(), {"Song"}]}
+    scores = {3: {"m1": {"Drumming": 0.9, "Song": 0.8}, "m2": {"Song": 0.9}, "d1": {"Drumming": 0.9},
+                  "d2": {"Drumming": 0.2, "Song": 0.6}, "s1": {"Song": 0.7}, "amb": {"Drumming": 0.9}}}
+    return test, scores
+
+
+def test_mixed_windows_groups():
+    """A window positive for both goes to 'both'; one ambiguous for either class is left out of the pair."""
+    test, _ = mixture_test_set()
+    pairs = mixed_windows(test["positives"], test["ambiguous"], ["Call", "Drumming", "Song"])
+    groups = pairs[("Drumming", "Song")]
+    assert groups["both"].tolist() == [0, 1] and groups["Drumming"].tolist() == [2, 3] and groups["Song"].tolist() == [4]
+    assert ("Call", "Drumming") in pairs and len(pairs[("Call", "Drumming")]["both"]) == 1
+
+
+def test_mixture_rows_shares(monkeypatch):
+    """In-mix, both, alone and cross-class shares on a hand example (pairs below MIN_MIXED are skipped)."""
+    import evaluate
+    monkeypatch.setattr(evaluate, "MIN_MIXED", 2)
+    test, scores = mixture_test_set()
+    rows = mixture_rows(test, scores, [3], [0.5], [], ["Call", "Drumming", "Song"])
+    value = {row["metric"]: row["value"] for row in rows if row["pair"] == "Drumming+Song"}
+    assert value == {"Drumming_in_mix@0.5": 0.5, "Song_in_mix@0.5": 1.0, "both_in_mix@0.5": 0.5,
+                     "Drumming_alone@0.5": 0.5, "Song_alone@0.5": 1.0,
+                     "Song_on_Drumming_alone@0.5": 0.5, "Drumming_on_Song_alone@0.5": 0.0}
+    assert {row["pair"] for row in rows} == {"Drumming+Song"}          # Call+Drumming: 1 mixed window < 2
