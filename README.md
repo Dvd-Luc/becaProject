@@ -46,6 +46,8 @@ birdnet_analyzer.train` / `.analyze`, with TensorFlow), `numpy`, `soundfile`,
 `pdoc` (documentation). Tooling: `pytest` (tests), `ruff` (lint), `pandas`, `jinja2`,
 `markdown-it-py` + `mdit-py-plugins` and `weasyprint` (progress report and book PDFs),
 `pypdfium2` (renders PDF pages to images, to check them), `openpyxl` (pack sign-up sheet).
+The sound atlas uses `scikit-learn` (PCA, t-SNE, HDBSCAN; comes with BirdNET) and
+`umap-learn` (UMAP layouts of the map; without it they are skipped).
 
 To create it from scratch:
 
@@ -53,6 +55,7 @@ To create it from scratch:
 python3 -m venv .becavenv && source .becavenv/bin/activate
 pip install birdnet-analyzer==2.4.* numpy soundfile matplotlib pyyaml requests sounddevice pdoc
 pip install pytest ruff pandas jinja2 markdown-it-py mdit-py-plugins weasyprint pypdfium2 openpyxl
+pip install umap-learn
 python src/tools/check_commit.py --install     # from code/: the pre-commit privacy guard
 ```
 
@@ -304,6 +307,17 @@ Keys:
 Every verdict is saved at once to `<queue>_judgments.csv`, and the last verdict of an
 item wins. A new session resumes where the last one stopped. **Judge the whole test
 queue**: a partly judged low-score stratum gives very wide intervals.
+
+To correct one verdict later (a wrong verdict heard in `sound_atlas.py listen`, say),
+re-open that item by its id; its queue is found for you, and the new verdict is appended
+with today's time (builds made `--as-of` an earlier time do not change):
+
+```bash
+python src/survey/review.py --item <item_id> --list   # where it is, its verdicts so far
+python src/survey/review.py --item <item_id>          # judge it again (GUI)
+```
+
+Only train-site items can be re-judged: the test queue and heldout items are refused.
 
 ### 9. Train the next generation and compare
 
@@ -814,6 +828,74 @@ Re-run the script after each new drive or audit.
   by the recorder number (`MIC011`, `Mic049`).
 - Needs `pyproj` (Lambert-93 → WGS84) in `.becavenv`.
 
+### 14. Sound atlas: find more like this (BirdNET embeddings)
+
+```bash
+python src/survey/sound_atlas.py embed --source judged --dry-run   # windows to embed
+python src/survey/sound_atlas.py embed --source judged             # every judged window (minutes)
+python src/survey/sound_atlas.py search --query <item_id> --name rails   # most similar items
+python src/survey/sound_atlas.py clusters                         # groups of judged false positives
+python src/survey/sound_atlas.py listen                           # hear each group, name its sound (GUI)
+python src/survey/sound_atlas.py map                              # local page of the whole atlas
+python src/survey/sound_atlas.py map --search rails             # ... with that search drawn on it
+python src/survey/sound_atlas.py figure --search rails          # one image explaining the search
+python src/survey/sound_atlas.py embed --source detections --drive D1 --root /mnt/d   # every detection
+python src/survey/sound_atlas.py search --query <item_id> --name rails --scope detections --queue
+python src/survey/review.py --queue atlas --name rails             # judge the queue (blind)
+```
+
+Every 3 s window gets BirdNET's embedding (1,024 numbers from its base model; same audio
+handling as BirdNET). Windows that sound alike have close embeddings, whatever class the
+model gave them. `embed --source judged` covers every judged window (train queues, the
+audit and presence snippets of every audited generation, the XC training clips) but never
+the three test sets. `embed --source detections` takes the best windows of every event of
+the plugged-in drive and keeps a small MP3 clip of each event (`atlas.context_s` on each
+side), so queued events can be judged later without the drive.
+
+- `search` ranks items by similarity to an example (an atlas item, or any audio file)
+  → `results/survey/atlas/search_<name>.csv`. With `--queue` (detections only) the
+  train-site results become a frozen review queue `atlas_<name>`, judged blind with
+  `review.py --queue atlas --name <name>` and read by `make_generation.py` as training
+  material. **Heldout items may be explored, never queued**, and atlas verdicts never
+  estimate precision (they are chosen on purpose).
+- `clusters` groups judged false positives by sound (HDBSCAN): `clusters.csv` lists the
+  train-site items nearest each group's centre, to listen to.
+- `listen` opens one window per group: the spectrograms of those 5 items (the 3 s window
+  between cyan lines, 1 s either side). Keys `1`-`5` (or a click) play one, `Space` all,
+  `m` shows 5 other items of the group (to check it is one sound), `Enter` types the
+  name (`Enter` saves), `n` / `b` next / previous group, `q` quits. The name is saved for
+  every item shown in `cluster_names.csv` (append-only, last row per item wins), so it
+  survives a new `clusters` run that renumbers the groups; `clusters.csv` and the map
+  show it. Heldout items are never shown, so a group seen only at heldout sites cannot be
+  named: what fools the model at the blind sites must not steer what we collect.
+- `map` writes `results/survey/atlas/map.html` (gitignored, audio inside): every item,
+  coloured by verdict, predicted class or cluster, with the cluster names. Buttons switch
+  between layouts (`atlas.map`): **t-SNE, PCA (ACP) and UMAP, in 2D and 3D** (3D: drag
+  to rotate, scroll to zoom). Each layout says how much it keeps: the share of each item's
+  10 nearest neighbours still nearest on the map (comparable across methods), and for PCA
+  the share of the variance its axes keep. On the judged atlas (2026-12-07):
+
+  | | 2D | 3D |
+  |---|---|---|
+  | t-SNE | 49 % of neighbours | 52 % |
+  | UMAP | 39 % | 43 % |
+  | PCA | 7 % (12.8 % of the variance) | 12 % (17.7 %) |
+
+  PCA is the honest global view (straight axes) but blurs neighbourhoods; t-SNE and UMAP
+  keep neighbourhoods and bend everything else (their axes and the distances between
+  groups mean little). UMAP packs each Xeno-canto recording into its own island: clips
+  of one recording sound alike, which is why the folds are split by recordist. Layouts are
+  cached in `data/survey/atlas/projections/`: the first run takes ~4 min, later ones
+  seconds (recomputed when items change, or `--force`). `--search <name>` draws a search
+  on it: the seed and its 20 nearest items, numbered and playable.
+- `figure --search <name>` writes `search_<name>.png` (gitignored): the map with the seed
+  and its 20 nearest items, the similarity of every item to the seed, and the spectrograms
+  of the seed and its 5 nearest items. `search_<name>.csv` starts with the seed (rank 0).
+- Embeddings and clips live in `data/survey/atlas/` (gitignored); `settings.json` records
+  the model and audio settings, and a change stops the run (`--force` re-embeds). Re-run
+  `embed --source judged` after new verdicts (an import, a correction): it embeds only the
+  new windows and refreshes the verdicts of the others (seconds).
+
 ---
 
 ## Script reference
@@ -839,6 +921,7 @@ All paths relative to `code/`.
 | `src/survey/audit_events.py` | 12 audit | full-survey `events.csv` + `files/`, a drive, audit judgments | `data/survey/review/audit_<drive>_{queue,strata}.csv`, `data/survey/full/gen_K/audit/snippets/`, `results/survey/audit_full_gen<K>*.csv` |
 | `src/survey/make_review_packs.py` | 12 audit (team, 2 per item), label re-check | review queues + judgments, snippets, XC labels + audio | `data/survey/review/packs/<pack_id>.csv`, `results/survey/review_packs/<pack_id>.html` + `suivi_lots.xlsx` (gitignored) |
 | `src/survey/import_verdicts.py` | 12 audit (team, 2 per item), label re-check | exported pack verdicts, frozen packs, review queues | `data/survey/review/*_judgments.csv` (appended), `packs/verdicts_log.csv`, `packs/agreement.csv`, XC label files + `corrections.csv` |
+| `src/survey/sound_atlas.py` | 14 atlas | judged queues + snippets, XC clips; full-survey events + the drive | `data/survey/atlas/` (gitignored), `results/survey/atlas/` (search, clusters, cluster names, map), `review.dir/atlas_<name>_queue.csv` |
 | `src/survey/build_viz.py` | 13 visualise | full-survey tables, audit/presence results, microphone GeoPackages | `results/survey/viz/full_gen<K>.html` (local only) |
 | `src/survey/review.py` | 8 review, 12 audit | detections, manifest, clips (or audit snippets) | `data/survey/review/` |
 | `src/survey/make_generation.py` | 9 train | train judgments, XC clips | `generations/gen_K/` |

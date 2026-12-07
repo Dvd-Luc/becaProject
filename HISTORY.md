@@ -223,6 +223,25 @@ Data note: D1 site 032 Cussac holds two extra folders (`Porzana porzana` 186,
 `Zapornia pusilla` 63 WAVs): 16–30 s clips from an earlier BirdNET crake extraction,
 cut from the site's own recordings. The survey globs skip them, as they should.
 
+**Sound atlas, judged material** (2026-12-04; `sound_atlas.py`, BirdNET base-model embeddings of
+6,283 judged windows: train queues, gen 2 + gen 3 audit and presence, XC clips; test sets excluded;
+`results/survey/atlas/`). Search by example works: seeded with each of the 38 train-site items both
+team reviewers called a water rail, the 20 most similar items hold on average 3.2 confirmed rails
+(chance 0.5, ~7×); a floor, since only 284 items have two team answers yet. Of the 50 items closest to
+one rail, 30 are still labelled Song: the first songs to re-check. HDBSCAN on the 740 judged false
+positives finds the known confusers without being told: 66 Drumming at the horse sites (Les Vastres,
+Tanavelle, Recoules-d'Aubrac), 69 mostly Call led by 068 Bouverans, 9 Song all at 074 Bonnevaux, and a
+broad Song group of 177 at 41 sites.
+2026-12-07: the groups were named by ear (`sound_atlas.py listen`, train-site items only, names kept
+per item in `cluster_names.csv`): Insecte (8), Rale d'eau (177), Canard (69, mostly predicted Call),
+Cheval (66); the 9 Bonnevaux items are heldout-only and stay unheard. One Canard item was a snipe Call
+judged Noise (gen 2 audit, 008 Saint-Alyre; corrected with `review.py --item`). With that single
+verdict changed (739 false positives) HDBSCAN redrew the groups: Cheval 22, a new unnamed Drumming
+group of 10 (Bannans, Frasne), Canard 64, Rale d'eau 173; the names follow their items, but cluster
+edges are fragile. Map layouts keep this share of each item's 10 nearest neighbours: t-SNE 49 % (2D) /
+52 % (3D), UMAP 39 / 43 %, PCA 7 / 12 % (its axes keep 12.8 / 17.7 % of the variance); in UMAP each XC
+recording forms its own island (clips of one recording sound alike: why folds split by recordist).
+
 **Reading:** training on field verdicts (gen_1) removed almost all field false alarms
 (about 60× fewer at 0.5) without losing recognition on unseen XC recordists, and
 improved Song. Gen_1 is much more conservative: on the train sites it gives 81 events
@@ -248,4 +267,5 @@ signal from field verdicts is nearly exhausted at these sites.
 - **2026-12-01**: dashboard tweaks (Drumming threshold 0.7 by default, verdict counts per class, panel order, merged presence/activity panel, season-overview selection and zoom; site audio examples below the threshold hidden). Water rails heard among the songs: team re-check of the Song labels and the whole gen 3 audit, two blind judgments per item in open packs (`make_review_packs.py` series A/B, sign-up sheet `suivi_lots.xlsx`, `--refill`, arbitration; `import_verdicts.py` consensus, same-name check, agreement/kappa). 24 packs frozen and shared.
 - **2026-12-02**: pack pages without reference examples, shared as one zip per pack. `make_generation.py`: gen K also trains on the audit of every gen < K (`generations.audits`), so gen 4 will use the team's answers on gen 3's audit (train sites only); `--gen 3 --dry-run` reproduces gen 3 exactly.
 - **2026-12-03**: first answers back (9 of 24 packs): 284 items with two answers, agreement 96 % [93, 98 %], kappa 0.94 [0.91, 0.97]; 11 of 64 of your Song labels judged another sound by both reviewers, 1 XC Song label → Drumming. Reviewer names kept out of git (codes). Talk material: `docs/presentation_2026-12.{en,fr}.md`, `make_demo.py`.
-- **2026-12-04**: project upkeep while packs come back: pytest suite (unit / data / browser tiers), shared helpers in `src/common/`, pre-commit privacy guard, `project_status.py`, progress report PDFs (`make_report.py`), project book (`docs/book/`), `make_generation.py --as-of` (gen 3's training set reproduced exactly). Fixes found by the tests: (1) the heldout audit test set had drifted (it followed the survey's new Song floor and the pack consensus on one linked event: Song 32/14 → 19/5); it is now frozen as at gen 3's evaluation and reproduces `compare_audit.csv` exactly; (2) `outputs/clips/metadata.csv` listed 104 duplicated rows (the same window drawn twice; the files were right) and 6 `Other` rows without files: cleaned to one row per clip file (2 039; training data unchanged) and `make_training_clips.py` now skips a window drawn twice; (3) the last XC `Other` label (Enkelbeckasin-spel-Timaden2010-04-20, 21.8–31.4 s) relabelled Noise (`corrections.csv`), no clip cut.
+- **2026-12-04**: project upkeep while packs come back: pytest suite (unit / data / browser tiers), shared helpers in `src/common/`, pre-commit privacy guard, `project_status.py`, progress report PDFs (`make_report.py`), project book (`docs/book/`), `make_generation.py --as-of` (gen 3's training set reproduced exactly). Fixes found by the tests: (1) the heldout audit test set had drifted (it followed the survey's new Song floor and the pack consensus on one linked event: Song 32/14 → 19/5); it is now frozen as at gen 3's evaluation and reproduces `compare_audit.csv` exactly; (2) `outputs/clips/metadata.csv` listed 104 duplicated rows (the same window drawn twice; the files were right) and 6 `Other` rows without files: cleaned to one row per clip file (2 039; training data unchanged) and `make_training_clips.py` now skips a window drawn twice; (3) the last XC `Other` label (Enkelbeckasin-spel-Timaden2010-04-20, 21.8–31.4 s) relabelled Noise (`corrections.csv`), no clip cut. Sound atlas (`sound_atlas.py`): embeddings of the judged material, search by example (~7× enrichment for water rails), clusters of false positives, local map; detections drive by drive next.
+- **2026-12-07**: sound atlas: clusters named by ear (`listen`), one gen 2 audit verdict corrected (Noise → Call) with `review.py --item`, atlas verdicts refreshed on re-embed, map in t-SNE / PCA / UMAP, 2D and 3D. Pack A11 received; imports held until every pack is back.
