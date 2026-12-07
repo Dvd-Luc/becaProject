@@ -116,6 +116,7 @@ docs/book/                       project book (EN + FR chapters, figures; PDFs i
 | `review_packs` | `make_review_packs.py`, `import_verdicts.py` | team review packs: frozen pack folder, pages folder, items per pack (200), MP3 rate, series = judgments per item (2), kappa bootstrap draws, classes to re-check, reference examples |
 | `viz` | `build_viz.py` | microphone GeoPackages, schedule offset, output page |
 | `drive_detection` | `detect_drive.py` | generation, output folder, thresholds, threads, batch size |
+| `mixtures` | `mixture_pass.py` | Drumming + Song stage: seed, pass folder, results folder, XC test v2 gate, bootstrap draws |
 
 The training scripts (Part 1) don't read the YAML: they take everything as
 command-line options. Paths in the YAML are relative to `code/`, which is why every
@@ -142,8 +143,10 @@ recordist, `q` = quality, `type`, ...). Files already downloaded are skipped.
 
 Label time regions in **Audacity label format**: one file per recording,
 `data/annotation_labels/<recording stem>.txt`, one `start<TAB>end<TAB>label` line per
-call. Labels must be `Drumming`, `Song` or `Call` (or `Other`): the label text becomes
-the class folder name later on. **An empty file means "listened, no calls".**
+call. Labels must be `Drumming`, `Song`, `Call`, `Noise` or `Unsure` (annotator keys 1–5): the
+label text becomes the class folder name later on, except `Unsure`, which gets no clip (it
+still keeps noise windows away). `Other` is retired. Boxes of two classes may overlap where
+both are audible (e.g. Drumming under Song). **An empty file means "listened, no calls".**
 
 With the built-in spectrogram annotator:
 
@@ -163,7 +166,7 @@ Annotating in Audacity instead works too. `annotation_tools.py` tracks progress:
 
 ```bash
 python src/tools/annotation_tools.py status --csv data/xc_gallinago_gallinago/metadata.csv \
-    --labels-dir data/annotation_labels --allowed Drumming Song Call Other
+    --labels-dir data/annotation_labels --allowed Drumming Song Call Noise Unsure
 python src/tools/annotation_tools.py next --csv data/xc_gallinago_gallinago/metadata.csv \
     --labels-dir data/annotation_labels --n 10 --type drum
 ```
@@ -904,6 +907,39 @@ side), so queued events can be judged later without the drive.
   `embed --source judged` after new verdicts (an import, a correction): it embeds only the
   new windows and refreshes the verdicts of the others (seconds).
 
+### 15. Mixtures: Drumming and Song in the same window
+
+A **mixed window** is a 3 s window where both Drumming and Song are present, according to
+the labels (not the model). On the XC test, the models find both in only 2 % of the 41
+mixed windows, and mostly miss the Drumming (`evaluate.py --testset xc` →
+`results/survey/compare_xc_mixtures.csv`, step 10). Two reasons: every training clip has one
+class (windows holding two are rejected when clips are cut), and Drumming may have been
+labelled alone where Song was also audible. The plan: a second labelling pass, a blind
+review of mixed survey windows, then training with clips marked as both (`Drumming,Song`).
+
+**Second labelling pass** on the training recordings (33 with Drumming boxes first, then 16
+with Song only, in a seeded order):
+
+```bash
+python src/training/mixture_pass.py list --dry-run   # what would be reopened
+python src/training/mixture_pass.py list             # freeze the list + a copy of the labels (before/)
+python src/tools/annotator.py --only data/mixture_pass/list.csv   # reopen them; resumable
+python src/training/mixture_pass.py status           # progress
+python src/training/mixture_pass.py report           # change log + shares (95 % CI by recordist)
+```
+
+- In each recording, wherever Song is audible inside or next to a Drumming box, add a Song
+  box over it (boxes may overlap); the same for Drumming inside Song stretches. An undecidable
+  stretch gets an `Unsure` box (key 5). Save with `s` even when nothing changed: the
+  recording is then counted as checked (`list_done.csv`).
+- `report` compares each checked recording with its copy in `before/`: boxes added or
+  removed (`changes.csv`), and the share of Drumming boxes that gained a Song box (by count
+  and by seconds), with a 95 % interval from resampling recordists.
+- **XC test v2 decision**, fixed before the pass (`mixtures.v2_gate`: 0.10): if at least 10 %
+  of the Drumming boxes gain Song, the blind XC test recordings get the same pass into a
+  separate labels folder (test set v2, recorded in HISTORY.md); otherwise the test set stays
+  as it is.
+
 ---
 
 ## Script reference
@@ -913,7 +949,7 @@ All paths relative to `code/`.
 | Script | Stage | Reads | Writes |
 |---|---|---|---|
 | `src/tools/recording_fetch_xc.py` | 1 fetch | XC API (`XC_API_KEY`) | `data/xc_gallinago_gallinago/` |
-| `src/tools/annotator.py` | 2, 10 annotate | XC audio + metadata, `project.yaml` | `data/annotation_labels/*.txt` (or `data/xc_test/labels/`), status CSV |
+| `src/tools/annotator.py` | 2, 10, 15 annotate | XC audio + metadata, `project.yaml`; `--only`: a frozen list | `data/annotation_labels/*.txt` (or `data/xc_test/labels/`), status CSV; `--only`: `<list>_done.csv` |
 | `src/tools/annotation_tools.py` | 2 annotate, 10 sample | metadata, label files | `annotation_status.csv`, batch folders, `data/xc_test/sample.csv` |
 | `src/training/label_stats.py` | 2–3 | label files, metadata, clip metadata | console summary |
 | `src/training/make_training_clips.py` | 3 clips | audio + labels | `outputs/clips/` |
@@ -930,6 +966,7 @@ All paths relative to `code/`.
 | `src/survey/make_review_packs.py` | 12 audit (team, 2 per item), label re-check | review queues + judgments, snippets, XC labels + audio | `data/survey/review/packs/<pack_id>.csv`, `results/survey/review_packs/<pack_id>.html` + `suivi_lots.xlsx` (gitignored) |
 | `src/survey/import_verdicts.py` | 12 audit (team, 2 per item), label re-check | exported pack verdicts, frozen packs, review queues | `data/survey/review/*_judgments.csv` (appended), `packs/verdicts_log.csv`, `packs/agreement.csv`, XC label files + `corrections.csv` |
 | `src/survey/sound_atlas.py` | 14 atlas | judged queues + snippets, XC clips; full-survey events + the drive | `data/survey/atlas/` (gitignored), `results/survey/atlas/` (search, clusters, cluster names, map), `review.dir/atlas_<name>_queue.csv` |
+| `src/training/mixture_pass.py` | 15 mixtures | training label files, XC metadata, `list_done.csv` | `data/mixture_pass/` (`list.csv`, `list_settings.json`, `before/`, `changes.csv`), `results/mixtures/label_pass.csv` |
 | `src/survey/build_viz.py` | 13 visualise | full-survey tables, audit/presence results, microphone GeoPackages | `results/survey/viz/full_gen<K>.html` (local only) |
 | `src/survey/review.py` | 8 review, 12 audit | detections, manifest, clips (or audit snippets) | `data/survey/review/` |
 | `src/survey/make_generation.py` | 9 train | train judgments, XC clips | `generations/gen_K/` |
