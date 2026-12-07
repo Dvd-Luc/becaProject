@@ -308,16 +308,19 @@ Every verdict is saved at once to `<queue>_judgments.csv`, and the last verdict 
 item wins. A new session resumes where the last one stopped. **Judge the whole test
 queue**: a partly judged low-score stratum gives very wide intervals.
 
-To correct one verdict later (a wrong verdict heard in `sound_atlas.py listen`, say),
-re-open that item by its id; its queue is found for you, and the new verdict is appended
-with today's time (builds made `--as-of` an earlier time do not change):
+To correct verdicts later (wrong verdicts heard in `sound_atlas.py listen`, say),
+re-open the items by their ids; each queue is found for you, and the new verdict is
+appended with today's time (builds made `--as-of` an earlier time do not change):
 
 ```bash
-python src/survey/review.py --item <item_id> --list   # where it is, its verdicts so far
-python src/survey/review.py --item <item_id>          # judge it again (GUI)
+python src/survey/review.py --item <item_id> --list          # where it is, its verdicts, its linked items
+python src/survey/review.py --item <item_id> [<item_id> ...] # judge them again (GUI, one after the other)
 ```
 
 Only train-site items can be re-judged: the test queue and heldout items are refused.
+An event audited in two generations is one sound judged once: the gen 3 audit copied the
+gen 2 verdict (`copied:audit_D2@…`). Re-judging either one gives the same verdict to the
+other (time `linked:<queue>@…`), so the two never disagree; a data test checks it.
 
 ### 9. Train the next generation and compare
 
