@@ -253,6 +253,29 @@ Drumming; Song on the XC test is back between gen_0 and gen_1 (−0.026 vs gen_1
 touches 0). The gains are now within the noise of these test sets: the training
 signal from field verdicts is nearly exhausted at these sites.
 
+**Drumming + Song mixtures, XC test, gens 2–3** (`results/survey/compare_xc_mixtures.csv`,
+t = 0.5, bootstrap over recordists): 41 windows are labelled both Drumming and Song
+(190 Drumming only, 153 Song only).
+
+| Gen 3 (gen 2 alike) | Share [95 % CI] |
+|---|---|
+| Drumming found in mixed windows | 0.27 [0.12, 0.54] (alone: 0.85 [0.75, 0.94]) |
+| Song found in mixed windows | 0.63 [0.37, 0.78] (alone: 0.90 [0.82, 0.95]) |
+| Both found | **0.02** [0.00, 0.05] |
+| Other class falsely found on single-class windows | 0.00 both ways |
+
+The models report one class per window. In mixtures they mostly drop Drumming. Every
+training clip is single-label (`make_training_clips.py` rejects windows overlapped by
+another class), so mixtures were never learned. Plan (2026-12-07):
+1. Second labelling pass on the XC training recordings (suspected habit: Drumming
+   labelled when both were audible).
+2. XC test v2 only if ≥ 10 % of Drumming boxes gain Song.
+3. Blind mixture review of survey windows.
+4. Multi-label training (`Drumming,Song`), chosen by recordist-grouped CV against
+   guards fixed in advance (cross-class false alarms ≤ 2 %, no single-class recall
+   loss).
+5. Gen 5 = gen 4 + mixtures.
+
 ## Timeline
 
 - **2026-11-09 → 11-12**: XC download, annotation tools, first annotations.
@@ -268,4 +291,4 @@ signal from field verdicts is nearly exhausted at these sites.
 - **2026-12-02**: pack pages without reference examples, shared as one zip per pack. `make_generation.py`: gen K also trains on the audit of every gen < K (`generations.audits`), so gen 4 will use the team's answers on gen 3's audit (train sites only); `--gen 3 --dry-run` reproduces gen 3 exactly.
 - **2026-12-03**: first answers back (9 of 24 packs): 284 items with two answers, agreement 96 % [93, 98 %], kappa 0.94 [0.91, 0.97]; 11 of 64 of your Song labels judged another sound by both reviewers, 1 XC Song label → Drumming. Reviewer names kept out of git (codes). Talk material: `docs/presentation_2026-12.{en,fr}.md`, `make_demo.py`.
 - **2026-12-04**: project upkeep while packs come back: pytest suite (unit / data / browser tiers), shared helpers in `src/common/`, pre-commit privacy guard, `project_status.py`, progress report PDFs (`make_report.py`), project book (`docs/book/`), `make_generation.py --as-of` (gen 3's training set reproduced exactly). Fixes found by the tests: (1) the heldout audit test set had drifted (it followed the survey's new Song floor and the pack consensus on one linked event: Song 32/14 → 19/5); it is now frozen as at gen 3's evaluation and reproduces `compare_audit.csv` exactly; (2) `outputs/clips/metadata.csv` listed 104 duplicated rows (the same window drawn twice; the files were right) and 6 `Other` rows without files: cleaned to one row per clip file (2 039; training data unchanged) and `make_training_clips.py` now skips a window drawn twice; (3) the last XC `Other` label (Enkelbeckasin-spel-Timaden2010-04-20, 21.8–31.4 s) relabelled Noise (`corrections.csv`), no clip cut. Sound atlas (`sound_atlas.py`): embeddings of the judged material, search by example (~7× enrichment for water rails), clusters of false positives, local map; detections drive by drive next.
-- **2026-12-07**: sound atlas: clusters named by ear (`listen`), one gen 2 audit verdict corrected (Noise → Call) with `review.py --item`, atlas verdicts refreshed on re-embed, map in t-SNE / PCA / UMAP, 2D and 3D. Pack A11 received; imports held until every pack is back.
+- **2026-12-07**: sound atlas: clusters named by ear (`listen`), one gen 2 audit verdict corrected (Noise → Call) with `review.py --item`, atlas verdicts refreshed on re-embed, map in t-SNE / PCA / UMAP, 2D and 3D. Pack A11 received; imports held until every pack is back. Later: the Canard cluster re-heard, 9 sounds re-judged blind Noise → Call (13 items, all train sites; one-way corrections, so train-site precision drifts slightly up, heldout untouched); `review.py --item` now passes a verdict on to linked items (a copied gen 3 verdict and its gen 2 source); `audit_events.py report --dry-run` fixed. Mixtures: the models find both Drumming and Song in 2 % of the XC test windows holding both (table above); plan for a label pass and multi-label training.

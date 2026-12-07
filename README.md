@@ -449,6 +449,11 @@ python src/survey/evaluate.py --gens 0 1 --testset xc       # compare generation
   overlap leaves it out of that class. The metrics are unweighted, and the bootstrap
   resamples recordists. Annotate in any order and re-run at any time: only annotated
   recordings count. Output: `results/survey/compare_xc.csv`, `pr_xc_<class>.png`.
+- **Mixtures:** a window can be positive for two classes (e.g. Drumming and Song in the
+  same 3 s). `results/survey/compare_xc_mixtures.csv` reports, per class pair with at least
+  10 such windows: each class found in the mixed windows, both found, recall on windows
+  holding one class without the other, and cross-class false alarms (the other class
+  scored ≥ t on those single-class windows). `--dry-run` counts the mixed windows.
 - XC recordings are focal and clean, so this measures generalisation to **new
   recordists**, not precision in the field. The survey test set stays the reference
   for that.
