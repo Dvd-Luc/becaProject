@@ -9,6 +9,7 @@
     python src/survey/audit_events.py presence --drive D1 --dry-run # site-by-site check, what to judge
     python src/survey/audit_events.py presence --drive D1           # freeze it (snippets already cut)
     python src/survey/review.py --queue presence --drive D1         # judge the presence check (blind)
+    python src/survey/audit_events.py report --dry-run              # the numbers and which CSVs would change
     python src/survey/audit_events.py report                        # precision + presence, all drives
     python src/survey/audit_events.py report --split heldout        # heldout sites only (unbiased from gen 3)
 
@@ -972,7 +973,29 @@ def presence_rows(cfg):
     return rows
 
 
-def run_report(cfg, out_dir, split="all"):
+def changed_rows(path, header, rows):
+    """How a result CSV would change if it were rewritten with these rows (report --dry-run).
+
+    Args:
+        path (Path): The result CSV (may not exist).
+        header (list[str]): Its columns.
+        rows (list[dict]): The new rows.
+
+    Returns:
+        str: "new", "unchanged" or "N of M rows would change".
+    """
+    if not path.exists():
+        return "new"
+    old = [tuple(row.get(column, "") for column in header) for row in read_dicts(path)]
+    new = [tuple("" if row.get(column) is None else str(row[column]) for column in header) for row in rows]
+    if old == new:
+        return "unchanged"
+    changed = (sum(1 for old_row, new_row in zip(old, new, strict=False) if old_row != new_row)   # rows added or
+               + abs(len(old) - len(new)))                                                           # removed count too
+    return f"{changed} of {len(new)} rows would change"
+
+
+def run_report(cfg, out_dir, split="all", dry_run=False):
     """Precision of the full-survey events and presence per site, from every verdict so far.
 
     Args:
@@ -981,6 +1004,7 @@ def run_report(cfg, out_dir, split="all"):
         split (str): "all", or "train" / "heldout" to keep only the strata of those sites
             (needs site strata). Heldout is the unbiased value for a generation trained
             on the train sites' audit verdicts.
+        dry_run (bool): Print the results and which CSVs would change, write nothing.
 
     Raises:
         SystemExit: If no audit sample exists, or --split meets strata without a site.
@@ -1015,14 +1039,10 @@ def run_report(cfg, out_dir, split="all"):
 
     gen = cfg["drive_detection"]["gen"]
     part = "" if split == "all" else f"_{split}"
-    paths = {"precision": out_dir / f"audit_full_gen{gen}{part}.csv",
-             "sites": out_dir / f"audit_full_gen{gen}{part}_sites.csv",
-             "confusion": out_dir / f"audit_full_gen{gen}{part}_confusion.csv",
-             "presence": out_dir / f"presence_full_gen{gen}.csv"}
-    write_dicts(paths["precision"], RESULT_HEADER, result_rows)
-    write_dicts(paths["sites"], SITE_HEADER, per_site)
-    write_dicts(paths["confusion"], CONFUSION_HEADER, confusion_rows)
-    write_dicts(paths["presence"], PRESENCE_HEADER, presence)
+    outputs = {out_dir / f"audit_full_gen{gen}{part}.csv": (RESULT_HEADER, result_rows),
+               out_dir / f"audit_full_gen{gen}{part}_sites.csv": (SITE_HEADER, per_site),
+               out_dir / f"audit_full_gen{gen}{part}_confusion.csv": (CONFUSION_HEADER, confusion_rows),
+               out_dir / f"presence_full_gen{gen}.csv": (PRESENCE_HEADER, presence)}
 
     drives = sorted({drive for drive, _stratum in population})
     scope_text = "" if split == "all" else f" ({split} sites only)"
@@ -1047,7 +1067,14 @@ def run_report(cfg, out_dir, split="all"):
     if presence:
         status = Counter((row["label"], row["status"]) for row in presence)
         print("presence (sites): " + ", ".join(f"{label} {state} {n}" for (label, state), n in sorted(status.items())))
-    print("wrote " + ", ".join(str(path) for path in paths.values()))
+    if dry_run:
+        print("nothing written (--dry-run); would write:")
+        for path, (header, rows) in outputs.items():
+            print(f"    {path}: {changed_rows(path, header, rows)}")
+        return
+    for path, (header, rows) in outputs.items():
+        write_dicts(path, header, rows)
+    print("wrote " + ", ".join(str(path) for path in outputs))
 
 
 def main():
@@ -1077,7 +1104,7 @@ def main():
     if absent:
         raise SystemExit(f"review.{absent[0]} missing from {args.config} (needed: {', '.join(needed)})")
     if args.command == "report":
-        run_report(cfg, Path(args.out), args.split)
+        run_report(cfg, Path(args.out), args.split, args.dry_run)
         return
     drives = cfg["survey"]["drives"]
     if args.drive not in drives:
