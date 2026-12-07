@@ -34,7 +34,7 @@ annotator:
   type_col: type
   status_file: data/annotation_labels/annotation_status.csv
   group_cols: [rec]
-  categories: [Drumming, Song, Call, Other]
+  categories: [Drumming, Song, Call, Noise, Unsure]   # keys 1-5; Unsure: no clip cut (was Other, retired)
   exclude_csv: data/xc_test/sample.csv    # never queue recordists of the XC test sample
 
 # ---------- xc test set (annotation_tools.py sample-test, evaluate.py --testset xc) ----------
@@ -219,6 +219,15 @@ atlas:                                    # sound_atlas.py: BirdNET embeddings, 
     default: tsne-2                       # layout shown first
     umap_neighbors: 15                    # UMAP: neighbourhood size (larger = more global structure)
     umap_min_dist: 0.1                    # UMAP: how tightly points may pack
+
+# ---------- mixtures: Drumming + Song in the same window (plan in .claude/notes/mixtures.md) ----------
+mixtures:
+  seed: 1207                              # every random choice of this stage (list order, samples, folds)
+  pass_dir: data/mixture_pass             # mixture_pass.py: list.csv, before/, changes.csv; annotator --only: list_done.csv
+  results_dir: results/mixtures           # label_pass.csv ...
+  v2_gate: 0.10                           # XC test v2 pass if >= this share of Drumming boxes gains Song
+                                          # (fixed 2026-12-07, before the pass)
+  boot: 1000                              # bootstrap resamples (recordists)
 
 # ---------- progress report ----------
 report:                                   # make_report.py: progress report (PDF), rebuilt by /wrap-up

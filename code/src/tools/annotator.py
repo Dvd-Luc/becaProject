@@ -16,6 +16,12 @@ Usage
     python src/tools/annotator.py --n 5                          # training annotations
     python src/tools/annotator.py --section annotator_xc_test --list   # XC test sample
     python src/tools/annotator.py --section annotator_xc_test
+    python src/tools/annotator.py --only data/mixture_pass/list.csv   # a frozen list, in its order
+                                                    # (mixture_pass.py list), saved labels shown
+
+--only reopens the recordings of a frozen list (column `file`) with their saved labels, to
+add what is missing. Each recording saved is logged in <list stem>_done.csv and skipped
+next time (--all reopens them), so the pass can be done over several sessions.
 
 The XC test sample (annotation_tools.py sample-test) is annotated with its own section:
 labels go to data/xc_test/labels, never to the training labels_dir. The training
@@ -204,7 +210,17 @@ def load_metadata(cfg):
         if rows and col not in rows[0]:
             raise SystemExit(f"group column '{col}' not found in {cfg.metadata_csv} "
                              f"(columns: {list(rows[0])})")
-    group = lambda row: "|".join((row.get(col) or "").strip() for col in cfg.group_cols)
+    def group(row):
+        """Group key of a CSV row (group_cols values joined by '|').
+
+        Args:
+            row (dict): CSV row.
+
+        Returns:
+            str: The group key.
+        """
+        return "|".join((row.get(col) or "").strip() for col in cfg.group_cols)
+
     return {row[cfg.file_col].strip(): {"q": (row.get(cfg.q_col) or "").strip().upper(),
                                         "type": row.get(cfg.type_col) or "",
                                         "group": group(row)}
@@ -300,7 +316,17 @@ def list_files(cfg, include_done=False, type_filter=None, limit=None, max_per_gr
     """
     meta = load_metadata(cfg)
     files = [path for path in Path(cfg.audio_dir).iterdir() if path.suffix.lower() in AUDIO_EXT]
-    info = lambda path: meta.get(path.name, {"q": "", "type": "", "group": ""})
+    def info(path):
+        """Metadata of a recording (empty fields when it is not in the CSV).
+
+        Args:
+            path (Path): Recording.
+
+        Returns:
+            dict: q, type, group.
+        """
+        return meta.get(path.name, {"q": "", "type": "", "group": ""})
+
     if cfg.only_csv:
         files = [path for path in files if path.name in meta]
     excluded = excluded_groups(cfg)
@@ -332,6 +358,60 @@ def list_files(cfg, include_done=False, type_filter=None, limit=None, max_per_gr
         if cfg.group_cols:
             files = balance_groups(files, info, done, max_per_group)
     return files[:limit] if limit else files
+
+
+def done_log_path(only_path):
+    """Progress log of an --only pass: the recordings saved so far.
+
+    Args:
+        only_path (str | Path): The frozen list (e.g. data/mixture_pass/list.csv).
+
+    Returns:
+        Path: <list stem>_done.csv next to it.
+    """
+    only_path = Path(only_path)
+    return only_path.with_name(f"{only_path.stem}_done.csv")
+
+
+def done_files(only_path):
+    """Recordings already saved in an --only pass.
+
+    Args:
+        only_path (str | Path): The frozen list.
+
+    Returns:
+        set[str]: Recording file names found in its done log.
+    """
+    path = done_log_path(only_path)
+    if not path.exists():
+        return set()
+    with open(path, newline="", encoding="utf-8") as f:
+        return {row["file"] for row in csv.DictReader(f)}
+
+
+def only_files(cfg, only_path, include_done=False):
+    """The recordings of a frozen list (column `file`), in its order (--only).
+
+    Args:
+        cfg (Config): Settings (audio_dir).
+        only_path (str | Path): CSV with a `file` column (e.g. mixture_pass.py list).
+        include_done (bool): Also the recordings already saved in this pass.
+
+    Returns:
+        list[Path]: Recordings to open.
+
+    Raises:
+        SystemExit: If the CSV has no `file` column or a listed recording is not in audio_dir.
+    """
+    with open(only_path, newline="", encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
+    if rows and "file" not in rows[0]:
+        raise SystemExit(f"{only_path} needs a 'file' column (columns: {list(rows[0])})")
+    missing = [row["file"] for row in rows if not (Path(cfg.audio_dir) / row["file"]).exists()]
+    if missing:
+        raise SystemExit(f"{len(missing)} listed recordings not in {cfg.audio_dir}, e.g. {missing[:3]}")
+    done = set() if include_done else done_files(only_path)
+    return [Path(cfg.audio_dir) / row["file"] for row in rows if row["file"] not in done]
 
 
 def build_status(cfg):
@@ -452,19 +532,20 @@ class Annotator:
         spec (numpy.ndarray): Its dB spectrogram.
         view (tuple[float, float]): Visible time range, seconds.
     """
-    def __init__(self, cfg, files):
+    def __init__(self, cfg, files, done_log=None):
         """Build the figure, widgets and key bindings, then load the first file.
 
         Args:
             cfg (Config): Settings.
             files (list[Path]): Recordings to annotate, in order.
+            done_log (Path | None): --only pass: CSV each saved recording is appended to.
         """
         import matplotlib.pyplot as plt
         self.plt = plt
         for key in [key for key in plt.rcParams if key.startswith("keymap.")]:
             plt.rcParams[key] = []                           # free the keys for our shortcuts
 
-        self.cfg, self.files, self.idx = cfg, files, 0
+        self.cfg, self.files, self.idx, self.done_log = cfg, files, 0, done_log
         self.meta = load_metadata(cfg)
         cmap = matplotlib.colormaps["tab10"]
         self.colors = {cat: cmap(i % 10) for i, cat in enumerate(cfg.categories)}
@@ -583,6 +664,13 @@ class Annotator:
         except Exception as err:
             print(f"could not update {self.cfg.status_file}: {err}")
         done = self.files[self.idx].name
+        if self.done_log:
+            new = not self.done_log.exists()
+            with open(self.done_log, "a", newline="", encoding="utf-8") as f:
+                writer = csv.writer(f)
+                if new:
+                    writer.writerow(["file", "time"])
+                writer.writerow([done, time.strftime("%Y-%m-%dT%H:%M:%S")])
         if self.idx + 1 < len(self.files):
             self.load_file(self.idx + 1)
             self._msg(f"saved {done}")
@@ -914,13 +1002,22 @@ def main():
                         help="list the recordings that would be annotated and exit")
     parser.add_argument("--max-per-group", type=int,
                         help="cap on labelled + queued recordings per group (e.g. per recordist)")
+    parser.add_argument("--only", help="open only the recordings of this frozen CSV (column file), in its "
+                             "order, saved labels shown; each one saved is logged in <csv stem>_done.csv "
+                             "and skipped next time (--all reopens them)")
     args = parser.parse_args()
     cfg = load_config(args.config, args.section)
 
     if args.status:
         return print_status(cfg)
-    files = list_files(cfg, include_done=args.all, type_filter=args.type,
-                       limit=args.n, max_per_group=args.max_per_group)
+    if args.only and (args.type or args.max_per_group):
+        raise SystemExit("--only takes its recordings from the list: no --type / --max-per-group")
+    if args.only:
+        files = only_files(cfg, args.only, include_done=args.all)[:args.n]
+        print(f"{len(done_files(args.only))} recordings of {args.only} already saved in this pass")
+    else:
+        files = list_files(cfg, include_done=args.all, type_filter=args.type,
+                           limit=args.n, max_per_group=args.max_per_group)
     if not files:
         print("Nothing to annotate with these options.")
         return
@@ -937,7 +1034,7 @@ def main():
     if cfg.backend:
         matplotlib.use(cfg.backend)
     print(f"{len(files)} recordings to annotate")
-    Annotator(cfg, files).run()
+    Annotator(cfg, files, done_log_path(args.only) if args.only else None).run()
 
 if __name__ == "__main__":
     main()
