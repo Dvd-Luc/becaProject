@@ -46,3 +46,21 @@ def write_rows(path, header, rows):
         writer = csv.writer(out)
         writer.writerow(header)
         writer.writerows(rows)
+
+
+def append_dicts(path, header, rows):
+    """Append dict rows to a CSV file (header written on first use), creating parent folders.
+
+    Args:
+        path (str | Path): CSV file (an append-only log).
+        header (list[str]): Column names (and order).
+        rows (list[dict]): Rows keyed by column name.
+    """
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.exists()
+    with open(path, "a", newline="", encoding="utf-8") as out:
+        writer = csv.DictWriter(out, fieldnames=header)
+        if new:
+            writer.writeheader()
+        writer.writerows(rows)

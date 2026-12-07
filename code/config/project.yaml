@@ -206,6 +206,20 @@ generations:
     as_of: "2026-11-25T17:53:57"          # verdicts given up to then (gen 3's compare_audit.csv);
                                           # later ones (pack consensus) never re-judge this test set
 
+# ---------- sound atlas ----------
+atlas:                                    # sound_atlas.py: BirdNET embeddings, search by example, clusters, map
+  dir: data/survey/atlas                  # judged/, detections/<drive>/ (embeddings, index, event clips): gitignored
+  threads: 4                              # TFLite threads for the embeddings
+  context_s: 3                            # seconds kept on each side of a detection in its MP3 clip
+  n_results: 200                          # search: items written (and queued with --queue)
+  seed: 17                                # PCA / t-SNE / UMAP of the map and the clusters
+  map:                                    # sound_atlas.py map: layouts on the page (cached)
+    methods: [tsne, pca, umap]            # t-SNE, PCA (ACP), UMAP (needs umap-learn)
+    dims: [2, 3]                          # 2D and 3D versions of each
+    default: tsne-2                       # layout shown first
+    umap_neighbors: 15                    # UMAP: neighbourhood size (larger = more global structure)
+    umap_min_dist: 0.1                    # UMAP: how tightly points may pack
+
 # ---------- progress report ----------
 report:                                   # make_report.py: progress report (PDF), rebuilt by /wrap-up
   dir: results/report                     # PDFs and pages gitignored; metrics.csv, examples.csv committed

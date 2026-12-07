@@ -55,3 +55,6 @@ code/results/report/*.html
 code/results/report/archive/
 # Project book: built PDFs stay local
 docs/book/build/
+# Sound atlas: embeddings and event clips stay local; the map page holds audio
+code/data/survey/atlas/
+code/results/survey/atlas/map.html

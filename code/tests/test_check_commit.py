@@ -105,7 +105,8 @@ def test_coordinates_refused_except_public(repo):
 @pytest.mark.parametrize("path", ["code/data/clip.wav", "code/results/x.png", "code/data/geo/mics.gpkg",
                                   "CLAUDE.md", ".claude/session-log.md", "code/packs/reviewers.csv",
                                   "code/packs/received/verdicts_A01.csv",
-                                  "code/results/report/progress_full.pdf"])
+                                  "code/results/report/progress_full.pdf",
+                                  "code/data/survey/atlas/judged/index.csv", "code/results/survey/atlas/map.html"])
 def test_private_paths_refused(repo, path):
     """Audio, images, positions, Claude files, the reviewer table, exports and report pages are refused."""
     stage(repo, path, b"x")

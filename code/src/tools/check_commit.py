@@ -6,9 +6,9 @@
 
 Refused:
   * paths: audio, images and models; CLAUDE.md and .claude/; code/data/geo/* except
-    departements.geojson; the viz pages, review pack pages, report PDFs / pages and book
-    builds; the local reviewer table (<review_packs.dir>/reviewers.csv) and received/
-    exports; logs/
+    departements.geojson; the viz pages, review pack pages, report PDFs / pages, book
+    builds, the sound atlas store and map; the local reviewer table
+    (<review_packs.dir>/reviewers.csv) and received/ exports; logs/
   * text naming a reviewer of <review_packs.dir>/reviewers.csv (whole words; case,
     accents and word order ignored); the problem is reported with the reviewer's code.
     A reviewer whose name is part of the committer's own git user.name (you, as arbiter)
@@ -41,7 +41,8 @@ import yaml
 
 REFUSED_SUFFIXES = {".wav", ".mp3", ".flac", ".ogg", ".png", ".jpg", ".jpeg", ".tflite", ".h5", ".onnx", ".pt"}
 REFUSED_PREFIXES = ("code/results/survey/viz/", "code/results/survey/review_packs/", "code/logs/",
-                    "docs/book/build/", ".claude/", "code/results/report/archive/")
+                    "docs/book/build/", ".claude/", "code/results/report/archive/",
+                    "code/data/survey/atlas/", "code/results/survey/atlas/map.html")
 REPORT_PAGES = re.compile(r"^code/results/report/.*\.(pdf|html)$")
 GEO_DIR, GEO_PUBLIC = "code/data/geo/", {"code/data/geo/departements.geojson"}
 PUBLIC_COORDS = {"code/data/xc_gallinago_gallinago/metadata.csv", "code/data/xc_test/sample.csv",
