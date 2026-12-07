@@ -8,6 +8,8 @@
     python src/survey/review.py --queue train --gen 1          # judge it (feeds gen 2)
     python src/survey/review.py --queue audit --drive D4       # blind audit of full-survey events
     python src/survey/review.py --queue presence --drive D4    # blind site-by-site presence check
+    python src/survey/review.py --queue atlas --name rails     # blind: a sound_atlas.py search queue
+    python src/survey/review.py --item <item_id>               # re-judge one item (train sites only)
 
 Queues, each frozen on first use to <review.dir>/<queue>_queue.csv (delete the file to
 re-sample it; existing judgments keep their item_id but may no longer be in the queue):
@@ -33,9 +35,17 @@ re-sample it; existing judgments keep their item_id but may no longer be in the 
   presence_<drive>  (--queue presence --drive D4) the best events of each site x class
          not confirmed yet (audit_events.py presence, then cut). BLIND. The verdicts say
          at which sites each class is confirmed (audit_events.py report).
+  atlas_<name>  (--queue atlas --name rails) train-site detections most similar to an
+         example (sound_atlas.py search --queue), frozen there; not built here. BLIND.
+         Training material for make_generation.py; never used to estimate precision.
 
 Each judgment is appended to <review.dir>/<queue>_judgments.csv at once; the last one per
 item wins, so `b` + another key corrects it. Items with a judgment are skipped next time.
+--item re-opens one judged item, found in whichever queue holds it (e.g. a wrong verdict
+heard in sound_atlas.py listen), shown like the rest of its queue (blind for audit,
+presence, atlas). Train-site items only: the test queue and heldout items are blind test
+sets, never re-judged. The new verdict is appended with the time it was given, so builds
+made --as-of an earlier time are unchanged.
 
 Keys
     1 2 3 ...   the item is this class (order of annotator.categories, as in annotator.py)
@@ -388,6 +398,9 @@ def get_queue(cfg, queue, review_dir, gen=0):
     path = review_dir / f"{queue}_queue.csv"
     if path.exists():
         return read_dicts(path)
+    if queue.startswith("atlas_"):
+        raise SystemExit(f"{path} not found: run sound_atlas.py search --scope detections --queue "
+                         f"--name {queue[len('atlas_'):]} first")
     if queue.startswith(("audit_", "presence_")):
         kind, drive = queue.split("_", 1)[0], queue.rsplit("_", 1)[1]
         command = "sample" if kind == "audit" else "presence"
@@ -411,6 +424,33 @@ def get_queue(cfg, queue, review_dir, gen=0):
         write_dicts(review_dir / "test_strata.csv", ["stratum", "population", "sampled"], strata)
     print(f"built {path}: {len(rows)} items")
     return rows
+
+
+def find_item(review_dir, item_id):
+    """The queue holding an item, for re-judging it (--item).
+
+    Args:
+        review_dir (Path): review.dir.
+        item_id (str): Item id.
+
+    Returns:
+        tuple[str, dict]: (queue name, e.g. audit_D2, queue row).
+
+    Raises:
+        SystemExit: If no queue or several hold it, or it belongs to a blind test set (the
+            test queue, a heldout site).
+    """
+    found = [(path.name[:-len("_queue.csv")], row) for path in sorted(review_dir.glob("*_queue.csv"))
+             for row in read_dicts(path) if row["item_id"] == item_id]
+    if not found:
+        raise SystemExit(f"{item_id} is in no queue of {review_dir}")
+    if len(found) > 1:
+        raise SystemExit(f"{item_id} is in several queues: {', '.join(queue for queue, _ in found)}")
+    queue, row = found[0]
+    if queue == "test" or row.get("split") != "train":
+        raise SystemExit(f"{item_id} ({queue}, {row.get('split') or 'test'} site) belongs to a blind test set: "
+                         "never re-judged")
+    return queue, row
 
 
 def describe(queue, rows, judged):
@@ -461,7 +501,7 @@ class Reviewer:
         self.viewer_cfg = cfg.get("viewer", {})
         self.context_s = cfg["review"]["context_s"]
         self.queue, self.items, self.judged, self.judgments_path = queue, items, judged, judgments_path
-        self.classes, self.blind = classes, queue in ("test", "audit", "presence")
+        self.classes, self.blind = classes, queue in ("test", "audit", "presence", "atlas")
         self.index, self._playing, self._timer = 0, False, None
         self.fig = plt.figure(figsize=(13, 6))
         self.ax = self.fig.add_axes([0.06, 0.12, 0.9, 0.76])
@@ -647,12 +687,45 @@ class Reviewer:
         self.plt.show()
 
 
+def rejudge(cfg, review_dir, item_id, list_only=False):
+    """--item: show one judged item again in the GUI; the new verdict is appended.
+
+    Args:
+        cfg (dict): Project config.
+        review_dir (Path | None): Output folder (default review.dir).
+        item_id (str): Item id.
+        list_only (bool): Show where the item is and its verdicts, no GUI.
+
+    Raises:
+        SystemExit: See find_item; also if its audio file is missing.
+    """
+    review_dir = review_dir or Path(cfg["review"]["dir"])
+    queue, row = find_item(review_dir, item_id)
+    judgments_path = review_dir / f"{queue}_judgments.csv"
+    history = [judgment for judgment in (read_dicts(judgments_path) if judgments_path.exists() else [])
+               if judgment["item_id"] == item_id]
+    print(f"{item_id}: queue {queue}, {row['site']} ({row['split']}), {float(row['start_s']):.1f}-"
+          f"{float(row['end_s']):.1f} s; verdicts so far: "
+          + (", ".join(f"{judgment['verdict']} ({judgment['time']})" for judgment in history) or "none"))
+    if list_only:
+        return
+    if not Path(row["clip_path"]).exists():
+        raise SystemExit(f"audio file missing: {row['clip_path']}")
+    import matplotlib
+    if cfg.get("viewer", {}).get("backend"):
+        matplotlib.use(cfg["viewer"]["backend"])
+    kind = queue.split("_")[0]
+    Reviewer(cfg, kind, [row], load_judgments(judgments_path), judgments_path, classes_from(cfg)).run()
+
+
 def main():
     """CLI entry point: load or build the queue, then judge the next items in the GUI."""
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--config", default="config/project.yaml")
-    parser.add_argument("--queue", choices=["train", "test", "audit", "presence"], required=True)
+    parser.add_argument("--queue", choices=["train", "test", "audit", "presence", "atlas"])
+    parser.add_argument("--item", help="re-judge this one item (its queue is found; train sites only)")
+    parser.add_argument("--name", help="atlas queue: its name (atlas_<name>, from sound_atlas.py search --queue)")
     parser.add_argument("--drive", help="audit / presence queue: the drive to judge (audit_<drive>, presence_<drive>; "
                              "audit_gen<K>_<drive> when drive_detection.gen K is not 2)")
     parser.add_argument("--n", type=int, help="only the next N unjudged items this session")
@@ -662,14 +735,22 @@ def main():
                         help="train queue from generation K's detections (train_gen<K>), "
                              "skipping items judged in earlier train queues")
     args = parser.parse_args()
+    if bool(args.item) == bool(args.queue):
+        raise SystemExit("give --queue (judge a queue) or --item (re-judge one item), not both")
+    if args.item:
+        return rejudge(load(args.config), Path(args.dir) if args.dir else None, args.item, args.list)
     if args.gen and args.queue != "train":
         raise SystemExit("--gen only applies to --queue train (the test queue is fixed)")
     if (args.queue in ("audit", "presence")) != bool(args.drive):
         raise SystemExit("--drive goes with --queue audit or presence (and only with them)")
+    if (args.queue == "atlas") != bool(args.name):
+        raise SystemExit("--name goes with --queue atlas (and only with it)")
     cfg = load(args.config)
     review_dir = Path(args.dir or cfg["review"]["dir"])
     classes = classes_from(cfg)
-    if args.gen:
+    if args.name:
+        queue = f"atlas_{args.name}"
+    elif args.gen:
         queue = f"train_gen{args.gen}"
     elif args.drive:                 # the full survey of drive_detection.gen
         queue = audit_queue_name(args.queue, args.drive, cfg["drive_detection"]["gen"])
@@ -688,6 +769,7 @@ def main():
     no_audio = [row for row in todo if not Path(row["clip_path"]).exists()]
     if no_audio:
         fix = (f"run audit_events.py cut --drive {args.drive} first" if args.drive
+               else "run sound_atlas.py embed --source detections for its drive" if args.name
                else "check the clips (survey.dir)")
         raise SystemExit(f"{len(no_audio)} items have no audio file, e.g. {no_audio[0]['clip_path']}: {fix}")
     import matplotlib

@@ -24,7 +24,9 @@ the recording's 3 s grid and cut from the audit snippets. These queues cover tra
 heldout sites by design: their heldout rows are left out (and counted), never trained
 on. Every other queue must hold train-split sites only (else an error). A window judged
 as two different classes (e.g. a gen 3 event and the gen 2 event it overlaps) is left
-out, with a warning. --as-of <ISO time> keeps only the verdicts given at or before that
+out, with a warning. Atlas queues (atlas_<name>, sound_atlas.py search --queue: train-site
+detections chosen by similarity to an example) are training material too: their events
+give their best windows as above, read from the event clips. --as-of <ISO time> keeps only the verdicts given at or before that
 time (judged_at() reads the time column, including "pack:...@<time>"), so an earlier
 generation's training set can be rebuilt exactly; it is recorded in info.csv. The XC
 clips (--base-clips) must not come from a recordist of the XC test sample
@@ -68,7 +70,7 @@ from common.io import read_dicts, write_dicts
 
 WIN = 3.0
 NOISE, UNSURE = "Noise", "Unsure"
-EVENT_KINDS = ("event", "audit", "presence")    # queue kinds that are detected events
+EVENT_KINDS = ("event", "audit", "presence", "atlas")    # queue kinds that are detected events
 META_HEADER = ["file", "class", "item_id", "kind", "predicted", "clip_id", "site",
                "start_s"]
 # BirdNET _Params.csv column -> train CLI option (flags: True -> option present)
@@ -218,6 +220,32 @@ def audit_sources(review_dir, audits, gen):
     return sources
 
 
+def atlas_sources(review_dir, cfg):
+    """Judged atlas queues (sound_atlas.py search --queue), with the raw dir of their events.
+
+    Args:
+        review_dir (Path): review.dir.
+        cfg (dict): Project config (generations.audits, drive_detection).
+
+    Returns:
+        list[tuple[str, Path]]: (queue name, raw dir of the full-survey run its events come from).
+
+    Raises:
+        SystemExit: If a queue's generation has no known raw dir.
+    """
+    raw_of = {int(gen): Path(raw) for gen, raw in (cfg["generations"].get("audits") or {}).items()}
+    raw_of.setdefault(int(cfg["drive_detection"]["gen"]), Path(cfg["drive_detection"]["dir"]) / "raw")
+    sources = []
+    for path in sorted(review_dir.glob("atlas_*_judgments.csv")):
+        name = path.name[:-len("_judgments.csv")]
+        rows = read_dicts(review_dir / f"{name}_queue.csv")
+        gens = {int(row["gen"]) for row in rows if row.get("gen")}
+        if len(gens) != 1 or next(iter(gens)) not in raw_of:
+            raise SystemExit(f"{name}: generation {sorted(gens)} of its events has no raw dir (generations.audits)")
+        sources.append((name, raw_of[next(iter(gens))]))
+    return sources
+
+
 def link(src, dst):
     """Hard-link src to dst, or copy it when linking is impossible (other filesystem).
 
@@ -306,6 +334,7 @@ def main():
     # full-survey audit / presence verdicts of the gens audited before gen K: train sites only
     audits = {int(key): value for key, value in (gen_cfg.get("audits") or {}).items() if int(key) < args.gen}
     sources += audit_sources(review_dir, audits, args.gen)
+    sources += atlas_sources(review_dir, cfg)
     queue, raw_dir_of, verdicts, used_queues, heldout_skipped = {}, {}, {}, [], Counter()
     for queue_name, raw_dir in sources:
         judgments_path = review_dir / f"{queue_name}_judgments.csv"
@@ -325,10 +354,13 @@ def main():
             heldout = [item_id for item_id in queue_verdicts if queue_rows[item_id]["split"] != "train"]
             heldout_skipped[queue_name] = len(heldout)
             queue_verdicts = {item_id: verdict for item_id, verdict in queue_verdicts.items() if item_id not in heldout}
+        if queue_name.startswith(("audit_", "presence_", "atlas_")):
             absent = [item_id for item_id in queue_verdicts if not Path(queue_rows[item_id]["clip_path"]).exists()]
             if absent:
+                fix = ("sound_atlas.py embed --source detections" if queue_name.startswith("atlas_")
+                       else "audit_events.py cut")
                 raise SystemExit(f"{len(absent)} {queue_name} snippets are missing, e.g. "
-                                 f"{queue_rows[absent[0]]['clip_path']}: run audit_events.py cut first")
+                                 f"{queue_rows[absent[0]]['clip_path']}: run {fix} first")
         queue.update(queue_rows)
         verdicts.update(queue_verdicts)
         raw_dir_of.update({item_id: raw_dir for item_id in queue_rows})
