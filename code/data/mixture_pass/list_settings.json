@@ -1,0 +1,10 @@
+{
+  "frozen": "2026-12-07T17:39:05",
+  "seed": 1207,
+  "labels_dir": "data/annotation_labels",
+  "recordings": 49,
+  "per_group": {
+    "drumming": 33,
+    "song_only": 16
+  }
+}
