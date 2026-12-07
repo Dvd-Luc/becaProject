@@ -93,7 +93,10 @@ import soundfile as sf
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from review import (
     AUDIT_PLAIN_GEN,
+    COPIED,
+    LINKED,
     QUEUE_HEADER,
+    REUSE_S,
     UNSURE,
     append_judgment,
     audit_queue_name,
@@ -115,8 +118,6 @@ PRESENCE_HEADER = ["drive", "site", "split", "label", "events", "max_conf", "jud
                    "confirmed", "status"]
 QUEUE_KINDS = ("audit", "presence")
 QUEUE_FILE = re.compile(r"^(audit|presence)_(?:gen(\d+)_)?(.+)_queue\.csv$")
-REUSE_S = 1.5                   # an earlier verdict is reused for an event starting this close
-COPIED = "copied:"              # time-column prefix of a reused verdict
 
 
 def bin_names(bins):
@@ -577,7 +578,10 @@ def confirmed_earlier(cfg):
 
 
 def own_judgments(judgments_path):
-    """Verdicts given in this queue, not copied from an earlier generation.
+    """Verdicts given in this queue, not copied from an earlier generation nor passed on by a link.
+
+    A linked verdict (review.py --item on the source) is the source's verdict again, so a
+    new sample copies it back, like a copied one.
 
     Args:
         judgments_path (Path): Judgments CSV (may not exist).
@@ -587,7 +591,7 @@ def own_judgments(judgments_path):
     """
     if not judgments_path.exists():
         return []
-    return [row for row in read_dicts(judgments_path) if not row["time"].startswith(COPIED)]
+    return [row for row in read_dicts(judgments_path) if not row["time"].startswith((COPIED, LINKED))]
 
 
 def presence_candidates(cfg, events, audit_queued):

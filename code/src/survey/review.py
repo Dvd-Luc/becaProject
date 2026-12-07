@@ -9,7 +9,8 @@
     python src/survey/review.py --queue audit --drive D4       # blind audit of full-survey events
     python src/survey/review.py --queue presence --drive D4    # blind site-by-site presence check
     python src/survey/review.py --queue atlas --name rails     # blind: a sound_atlas.py search queue
-    python src/survey/review.py --item <item_id>               # re-judge one item (train sites only)
+    python src/survey/review.py --item <item_id> --list        # where an item is, its verdicts and linked items
+    python src/survey/review.py --item <item_id> [<item_id> ...]   # re-judge items (train sites only)
 
 Queues, each frozen on first use to <review.dir>/<queue>_queue.csv (delete the file to
 re-sample it; existing judgments keep their item_id but may no longer be in the queue):
@@ -41,11 +42,15 @@ re-sample it; existing judgments keep their item_id but may no longer be in the 
 
 Each judgment is appended to <review.dir>/<queue>_judgments.csv at once; the last one per
 item wins, so `b` + another key corrects it. Items with a judgment are skipped next time.
---item re-opens one judged item, found in whichever queue holds it (e.g. a wrong verdict
-heard in sound_atlas.py listen), shown like the rest of its queue (blind for audit,
+--item re-opens judged items, each found in whichever queue holds it (e.g. wrong verdicts
+heard in sound_atlas.py listen), shown like the rest of their queue (blind for audit,
 presence, atlas). Train-site items only: the test queue and heldout items are blind test
 sets, never re-judged. The new verdict is appended with the time it was given, so builds
-made --as-of an earlier time are unchanged.
+made --as-of an earlier time are unchanged. Linked items get the same verdict: when
+audit_events.py sample copied a verdict to a later generation's event (same file and
+class, start within REUSE_S; time "copied:<queue>@..."), the copy and its source are one
+sound judged once. Re-judging either one appends the verdict to both (and along chains),
+time "linked:<queue of the item judged>@<time>" on the linked ones; --list shows them.
 
 Keys
     1 2 3 ...   the item is this class (order of annotator.categories, as in annotator.py)
@@ -81,6 +86,11 @@ JUDGE_HEADER = ["item_id", "clip_id", "start_s", "end_s", "kind", "predicted",
                 "max_conf", "verdict", "time"]
 
 AUDIT_PLAIN_GEN = 2             # the generation whose audit queues are named audit_<drive>
+BLIND_QUEUES = ("test", "audit", "presence", "atlas")   # prediction hidden while judging
+REUSE_S = 1.5                   # audit_events.py sample: an earlier gen's verdict is reused for an
+                                # event of the same file and class starting this close
+COPIED = "copied:"              # time-column prefix of a reused verdict (audit_events.py sample)
+LINKED = "linked:"              # time-column prefix of a verdict given to a linked item (--item)
 
 
 def audit_queue_name(kind, drive, gen):
@@ -129,12 +139,28 @@ def load_judgments(path):
     return {row["item_id"]: row["verdict"] for row in read_dicts(path)} if path.exists() else {}
 
 
+def judgment_row(item, verdict, time_text):
+    """One judgments-CSV row for a queue item.
+
+    Args:
+        item (dict): Queue row.
+        verdict (str): A class name, "Noise" or "Unsure".
+        time_text (str): Time column (ISO time, or "<origin>@<ISO time>").
+
+    Returns:
+        dict: Row keyed by JUDGE_HEADER.
+    """
+    return {"item_id": item["item_id"], "clip_id": item["clip_id"], "start_s": item["start_s"],
+            "end_s": item["end_s"], "kind": item["kind"], "predicted": item["predicted"],
+            "max_conf": item["max_conf"], "verdict": verdict, "time": time_text}
+
+
 def judged_at(time_text):
     """When a verdict was given, from a judgments time column.
 
     The column holds an ISO time ("2026-11-25T17:35:53"), or "<origin>@<ISO time>" for
     verdicts written by other tools ("copied:audit_D4@...", "pack:R01+R02@...",
-    "disputed:...@...", "arbitrated:R03@...").
+    "disputed:...@...", "arbitrated:R03@...", "linked:audit_D2@...").
 
     Args:
         time_text (str): Time column of a judgment row.
@@ -453,6 +479,95 @@ def find_item(review_dir, item_id):
     return queue, row
 
 
+def event_start(row):
+    """Start of a queue item in its recording (audit items: snippet offset + start in the snippet).
+
+    Args:
+        row (dict): Queue row.
+
+    Returns:
+        float: Seconds from the start of the recording (clip_id).
+    """
+    return float(row.get("offset_s") or 0) + float(row["start_s"])
+
+
+def link_groups(review_dir):
+    """Items that share one verdict through copies, grouped.
+
+    audit_events.py sample copies an earlier generation's verdict to a later generation's
+    event of the same file and class starting within REUSE_S (time "copied:<queue>@...").
+    The copy and its source are the same sound judged once, so a later verdict must reach
+    both. The source is the judged item of <queue> with the same clip_id and predicted class
+    nearest in start (as audit_events.py chose it). Chains (gen 4 copied from gen 3, copied
+    from gen 2) join one group.
+
+    Args:
+        review_dir (Path): review.dir.
+
+    Returns:
+        tuple[dict, dict]: (groups, rows): groups maps (queue, item_id) to the sorted list of
+            every (queue, item_id) of its group (only linked items are keys); rows maps
+            (queue, item_id) to its queue row.
+    """
+    rows, copied_from, judged = {}, {}, defaultdict(set)
+    for path in sorted(review_dir.glob("*_queue.csv")):
+        name = path.name[:-len("_queue.csv")]
+        judgments_path = review_dir / f"{name}_judgments.csv"
+        if not judgments_path.exists():
+            continue
+        for judgment in read_dicts(judgments_path):
+            judged[name].add(judgment["item_id"])
+            if judgment["time"].startswith(COPIED):
+                copied_from[(name, judgment["item_id"])] = judgment["time"][len(COPIED):].split("@", 1)[0]
+        for row in read_dicts(path):
+            rows[(name, row["item_id"])] = row
+    candidates = defaultdict(list)                       # (queue, clip_id, class) -> judged items
+    for (name, item_id), row in rows.items():
+        if item_id in judged[name]:
+            candidates[(name, row["clip_id"], row["predicted"])].append((event_start(row), item_id))
+    neighbours = defaultdict(set)
+    for key, source in copied_from.items():
+        row = rows.get(key)
+        if row is None:
+            continue
+        here = event_start(row)
+        close = [(abs(start - here), item_id)
+                 for start, item_id in candidates.get((source, row["clip_id"], row["predicted"]), [])]
+        if close and min(close)[0] <= REUSE_S:
+            other = (source, min(close)[1])
+            neighbours[key].add(other)
+            neighbours[other].add(key)
+    groups = {}
+    for key in neighbours:
+        if key in groups:
+            continue
+        group, todo = {key}, [key]
+        while todo:
+            for other in neighbours[todo.pop()] - group:
+                group.add(other)
+                todo.append(other)
+        members = sorted(group)
+        for member in members:
+            groups[member] = members
+    return groups, rows
+
+
+def linked_items(review_dir, queue, item_id):
+    """The items of other queues that share this item's verdict (see link_groups).
+
+    Args:
+        review_dir (Path): review.dir.
+        queue (str): The item's queue.
+        item_id (str): The item.
+
+    Returns:
+        list[tuple[str, dict]]: (queue, queue row) of each linked item, the item itself left out.
+    """
+    groups, rows = link_groups(review_dir)
+    return [(name, rows[(name, other)]) for name, other in groups.get((queue, item_id), [])
+            if (name, other) != (queue, item_id)]
+
+
 def describe(queue, rows, judged):
     """Print the queue size, items per stratum and the verdicts so far.
 
@@ -477,22 +592,26 @@ class Reviewer:
         index (int): Index of the item shown.
         judged (dict[str, str]): item_id -> verdict, updated at each key press.
         classes (list[str]): Classes bound to keys 1, 2, 3, ...
-        blind (bool): True for the test queue (prediction hidden, y/Enter disabled).
+        blind (bool): True for the blind queues (prediction hidden, y/Enter disabled).
+        save (callable | None): save(item, verdict) used instead of appending to judgments_path.
         audio (numpy.ndarray): Mono samples of the item with its context.
         sample_rate (int): Sample rate.
         load_start (float): Clip time of the first sample of audio, in seconds.
         span (tuple[float, float]): Item start and end, in clip seconds.
     """
-    def __init__(self, cfg, queue, items, judged, judgments_path, classes):
+    def __init__(self, cfg, queue, items, judged, judgments_path, classes, save=None, blind=None):
         """Set up the figure and key bindings, then show the first item.
 
         Args:
             cfg (dict): The whole project config (viewer and review sections are used).
-            queue (str): "train" or "test".
+            queue (str): Queue kind ("train", "test", "audit", ...), shown in messages.
             items (list[dict]): Queue rows to judge this session.
             judged (dict[str, str]): Verdicts so far (item_id -> verdict).
-            judgments_path (Path): Judgments CSV to append to.
+            judgments_path (Path | None): Judgments CSV to append to (None when save is given).
             classes (list[str]): Classes bound to keys 1, 2, 3, ...
+            save (callable | None): save(item, verdict) to store a verdict instead (--item:
+                the item's queue and its linked items).
+            blind (bool | None): Hide the prediction; None = from the queue kind (BLIND_QUEUES).
         """
         import matplotlib.pyplot as plt
         self.plt = plt
@@ -501,7 +620,8 @@ class Reviewer:
         self.viewer_cfg = cfg.get("viewer", {})
         self.context_s = cfg["review"]["context_s"]
         self.queue, self.items, self.judged, self.judgments_path = queue, items, judged, judgments_path
-        self.classes, self.blind = classes, queue in ("test", "audit", "presence", "atlas")
+        self.classes, self.save = classes, save
+        self.blind = queue in BLIND_QUEUES if blind is None else blind
         self.index, self._playing, self._timer = 0, False, None
         self.fig = plt.figure(figsize=(13, 6))
         self.ax = self.fig.add_axes([0.06, 0.12, 0.9, 0.76])
@@ -574,11 +694,11 @@ class Reviewer:
             verdict (str): A class name, "Noise" or "Unsure".
         """
         item = self.item()
-        append_judgment(self.judgments_path, {
-            "item_id": item["item_id"], "clip_id": item["clip_id"], "start_s": item["start_s"],
-            "end_s": item["end_s"], "kind": item["kind"], "predicted": item["predicted"],
-            "max_conf": item["max_conf"], "verdict": verdict,
-            "time": datetime.now().isoformat(timespec="seconds")})
+        if self.save:
+            self.save(item, verdict)
+        else:
+            append_judgment(self.judgments_path,
+                            judgment_row(item, verdict, datetime.now().isoformat(timespec="seconds")))
         self.judged[item["item_id"]] = verdict
         if self.index + 1 < len(self.items):
             self.show(self.index + 1)
@@ -667,7 +787,7 @@ class Reviewer:
             self.judge(NOISE)
         elif key in ("y", "enter"):
             if self.blind:
-                self._msg(f"{self.queue} queue is blind: choose the class (1-3) or Noise (0)")
+                self._msg(f"{self.queue} items are blind: choose the class (1-3) or Noise (0)")
             else:
                 self.judge(self.item()["predicted"])
         elif key == "u":
@@ -687,35 +807,94 @@ class Reviewer:
         self.plt.show()
 
 
-def rejudge(cfg, review_dir, item_id, list_only=False):
-    """--item: show one judged item again in the GUI; the new verdict is appended.
+def verdict_history(review_dir, queue, item_id):
+    """The verdicts given so far to one item, oldest first.
+
+    Args:
+        review_dir (Path): review.dir.
+        queue (str): The item's queue.
+        item_id (str): The item.
+
+    Returns:
+        str: "Noise (2026-11-25T15:41:34), Call (...)" or "none".
+    """
+    judgments_path = review_dir / f"{queue}_judgments.csv"
+    history = [judgment for judgment in (read_dicts(judgments_path) if judgments_path.exists() else [])
+               if judgment["item_id"] == item_id]
+    return ", ".join(f"{judgment['verdict']} ({judgment['time']})" for judgment in history) or "none"
+
+
+def rejudge(cfg, review_dir, item_ids, list_only=False):
+    """--item: show judged items again in the GUI; each verdict goes to the item and its linked items.
+
+    A linked item (link_groups: the same event in another generation's audit, whose verdict
+    was copied) gets the same verdict, time "linked:<queue of the item judged>@<time>".
 
     Args:
         cfg (dict): Project config.
         review_dir (Path | None): Output folder (default review.dir).
-        item_id (str): Item id.
-        list_only (bool): Show where the item is and its verdicts, no GUI.
+        item_ids (list[str]): Item ids, judged in this order (an item linked to one before it
+            is judged with it, not shown twice).
+        list_only (bool): Show where the items are and their verdicts, no GUI.
 
     Raises:
-        SystemExit: See find_item; also if its audio file is missing.
+        SystemExit: See find_item; also if a linked item belongs to a blind test set, or an
+            audio file is missing.
     """
     review_dir = review_dir or Path(cfg["review"]["dir"])
-    queue, row = find_item(review_dir, item_id)
-    judgments_path = review_dir / f"{queue}_judgments.csv"
-    history = [judgment for judgment in (read_dicts(judgments_path) if judgments_path.exists() else [])
-               if judgment["item_id"] == item_id]
-    print(f"{item_id}: queue {queue}, {row['site']} ({row['split']}), {float(row['start_s']):.1f}-"
-          f"{float(row['end_s']):.1f} s; verdicts so far: "
-          + (", ".join(f"{judgment['verdict']} ({judgment['time']})" for judgment in history) or "none"))
-    if list_only:
+    groups, _ = link_groups(review_dir)
+    session, covered = [], set()
+    for item_id in dict.fromkeys(item_ids):
+        queue, row = find_item(review_dir, item_id)
+        if (queue, item_id) in covered:
+            print(f"{item_id}: linked to an item above, judged with it")
+            continue
+        linked = linked_items(review_dir, queue, item_id)
+        blind = [f"{name}:{other['item_id']}" for name, other in linked
+                 if name == "test" or other.get("split") != "train"]
+        if blind:
+            raise SystemExit(f"{item_id} is linked to blind test items, never re-judged: {blind}")
+        print(f"{item_id}: queue {queue}, {row['site']} ({row['split']}), {float(row['start_s']):.1f}-"
+              f"{float(row['end_s']):.1f} s; verdicts so far: {verdict_history(review_dir, queue, item_id)}")
+        for name, other in linked:
+            print(f"    linked: {name}:{other['item_id']}; verdicts so far: "
+                  f"{verdict_history(review_dir, name, other['item_id'])}")
+        covered.update(groups.get((queue, item_id), [(queue, item_id)]))
+        session.append((queue, row, linked))
+    if list_only or not session:
         return
-    if not Path(row["clip_path"]).exists():
-        raise SystemExit(f"audio file missing: {row['clip_path']}")
+    missing = [row["clip_path"] for _, row, _ in session if not Path(row["clip_path"]).exists()]
+    if missing:
+        raise SystemExit(f"audio file missing: {missing[0]}" + (f" (and {len(missing) - 1} more)" if len(missing) > 1 else ""))
+    where = {row["item_id"]: (queue, linked) for queue, row, linked in session}
+    saved = []
+
+    def save(item, verdict):
+        """Append the verdict to the item's queue and to each linked item's queue.
+
+        Args:
+            item (dict): Queue row judged.
+            verdict (str): A class name, "Noise" or "Unsure".
+        """
+        queue, linked = where[item["item_id"]]
+        now = datetime.now().isoformat(timespec="seconds")
+        append_judgment(review_dir / f"{queue}_judgments.csv", judgment_row(item, verdict, now))
+        for name, other in linked:
+            append_judgment(review_dir / f"{name}_judgments.csv", judgment_row(other, verdict, f"{LINKED}{queue}@{now}"))
+        saved.append((item["item_id"], verdict, [name for name, _ in linked]))
+
     import matplotlib
     if cfg.get("viewer", {}).get("backend"):
         matplotlib.use(cfg["viewer"]["backend"])
-    kind = queue.split("_")[0]
-    Reviewer(cfg, kind, [row], load_judgments(judgments_path), judgments_path, classes_from(cfg)).run()
+    kinds = sorted({queue.split("_")[0] for queue, _, _ in session})
+    judged = {row["item_id"]: load_judgments(review_dir / f"{queue}_judgments.csv").get(row["item_id"])
+              for queue, row, _ in session}
+    Reviewer(cfg, kinds[0] if len(kinds) == 1 else "re-judged", [row for _, row, _ in session], judged, None,
+             classes_from(cfg), save=save, blind=any(kind in BLIND_QUEUES for kind in kinds)).run()
+    for item_id, verdict, linked_queues in saved:
+        print(f"{item_id} -> {verdict}" + (f" (+ linked: {', '.join(linked_queues)})" if linked_queues else ""))
+    print(f"{len(saved)} verdicts saved" + (f", {sum(len(queues) for _, _, queues in saved)} linked items updated"
+                                            if any(queues for _, _, queues in saved) else ""))
 
 
 def main():
@@ -724,7 +903,8 @@ def main():
                                      formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--config", default="config/project.yaml")
     parser.add_argument("--queue", choices=["train", "test", "audit", "presence", "atlas"])
-    parser.add_argument("--item", help="re-judge this one item (its queue is found; train sites only)")
+    parser.add_argument("--item", nargs="+", help="re-judge these items (their queues are found; train sites only; "
+                             "linked items get the same verdict)")
     parser.add_argument("--name", help="atlas queue: its name (atlas_<name>, from sound_atlas.py search --queue)")
     parser.add_argument("--drive", help="audit / presence queue: the drive to judge (audit_<drive>, presence_<drive>; "
                              "audit_gen<K>_<drive> when drive_detection.gen K is not 2)")
@@ -736,7 +916,7 @@ def main():
                              "skipping items judged in earlier train queues")
     args = parser.parse_args()
     if bool(args.item) == bool(args.queue):
-        raise SystemExit("give --queue (judge a queue) or --item (re-judge one item), not both")
+        raise SystemExit("give --queue (judge a queue) or --item (re-judge items), not both")
     if args.item:
         return rejudge(load(args.config), Path(args.dir) if args.dir else None, args.item, args.list)
     if args.gen and args.queue != "train":

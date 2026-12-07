@@ -46,6 +46,21 @@ def test_queue_splits_match_sites():
             assert {row["split"] for row in rows} == {"heldout"}
 
 
+def test_linked_verdicts_agree():
+    """A copied verdict and its source (review.link_groups: one sound, two generations) end on the same verdict."""
+    from review import link_groups
+    need(REVIEW_DIR)
+    groups, _ = link_groups(REVIEW_DIR)
+    last = {}
+    for path in sorted(REVIEW_DIR.glob("*_judgments.csv")):
+        name = path.name[:-len("_judgments.csv")]
+        for row in read_csv(path):
+            last[(name, row["item_id"])] = row["verdict"]
+    differ = sorted({tuple(group) for group in groups.values() if len({last.get(key) for key in group}) > 1})
+    assert not differ, (f"{len(differ)} linked groups disagree (re-judge one with review.py --item), "
+                        f"e.g. {[(key, last.get(key)) for key in differ[0]]}")
+
+
 def test_test_set_not_rejudged():
     """The survey test set keeps its own blind verdicts: none written by other tools (packs, copies)."""
     (path,) = need(REVIEW_DIR / "test_judgments.csv")

@@ -180,7 +180,7 @@ def judgment_rows(cfg):
     for path in sorted(Path(cfg["review"]["dir"]).glob("*_judgments.csv")):
         queue = path.name[:-len("_judgments.csv")]
         for r in read_dicts(path):
-            if r["time"].startswith("copied:"):
+            if r["time"].startswith(("copied:", "linked:")):         # the same judgment, stored twice
                 continue
             source = ("team packs (consensus)" if r["time"].startswith(PACK_TIME)
                       else "full-survey audit (you)" if queue.startswith(("audit", "presence"))
