@@ -110,15 +110,16 @@ docs/book/                       project book (EN + FR chapters, figures; PDFs i
 | `survey` | `sample_clips.py`, `detect.py` | drives, file patterns, sampling, train/heldout split |
 | `detection` | `detect.py`, `review.py`, `make_generation.py`, `evaluate.py` | model, thresholds, event merging |
 | `review` | `review.py`, `make_generation.py`, `evaluate.py`, `audit_events.py` | review queues, audit sample |
-| `generations` | `make_generation.py`, `evaluate.py`, `detect.py --gen` | training seed, evaluation thresholds |
+| `generations` | `make_generation.py`, `evaluate.py`, `detect.py --gen` | training seed, XC clips of a new generation (`base_clips`), evaluation thresholds |
 | `xc_test` | `annotation_tools.py sample-test`, `evaluate.py --testset xc`, `make_generation.py` | XC test sample: seed, strata, caps |
 | `annotator_xc_test` | `annotator.py --section annotator_xc_test` | annotating the XC test sample (own labels folder) |
 | `review_packs` | `make_review_packs.py`, `import_verdicts.py` | team review packs: frozen pack folder, pages folder, items per pack (200), MP3 rate, series = judgments per item (2), kappa bootstrap draws, classes to re-check, reference examples |
 | `viz` | `build_viz.py` | microphone GeoPackages, schedule offset, output page |
 | `drive_detection` | `detect_drive.py` | generation, output folder, thresholds, threads, batch size |
 | `mixtures` | `mixture_pass.py` | Drumming + Song stage: seed, pass folder, results folder, XC test v2 gate, bootstrap draws |
+| `clips_update` | `update_clips.py` | corrected XC clip versions: base (v1) and new folder, change logs, seed, the November cut's options |
 
-The training scripts (Part 1) don't read the YAML: they take everything as
+The training scripts (Part 1, except `update_clips.py`) don't read the YAML: they take everything as
 command-line options. Paths in the YAML are relative to `code/`, which is why every
 script must be run from there.
 
@@ -195,6 +196,28 @@ python src/training/make_training_clips.py --audio-dir data/xc_gallinago_gallina
 - Noise windows are drawn away from every label (`--noise-per-file`, `--noise-total`).
 
 Add `--clips-csv outputs/clips/metadata.csv` to `label_stats.py` to see the clips per class.
+
+The November cut (`outputs/clips`, v1: gens 0–3) is never re-cut: its options were not
+recorded. Read back from its clips, they were `--runs 2 --foreign-tol 1.5` (another class may
+cover up to 1.5 s of a window), `--tau 1.0`, `--noise-margin 0.5`; the noise options are unknown.
+
+**Corrected versions after label changes** (the mixture pass, the team's consensus corrections):
+
+```bash
+python src/training/update_clips.py --dry-run   # per class: clips removed (with the reason), added
+python src/training/update_clips.py             # outputs/clips_v2 = v1 + the fixes (clips_update)
+python src/training/update_clips.py --force     # again after the pack import, before gen 4 is built
+```
+
+- It touches only the recordings named in the change logs (`clips_update.changes`):
+  - A clip is removed when its box was deleted, changed or relabelled, when another class now
+    covers its window, or when a Noise window lies on a new box.
+  - New and changed boxes are cut with the November options (seeded per recording).
+- Every other clip is a hard link to v1, so v1 never changes and gens 0–3 rebuild exactly.
+- `make_generation.py` takes a new generation's XC clips from `generations.base_clips`; an
+  existing one keeps those recorded in its `info.csv`.
+- A version is frozen once a generation used it: later fixes go to a new folder
+  (`clips_update.out: outputs/clips_v3`, `base:` the last version).
 
 ### 4. Cross-validation (5 folds, grouped by recordist)
 
@@ -912,10 +935,18 @@ side), so queued events can be judged later without the drive.
 A **mixed window** is a 3 s window where both Drumming and Song are present, according to
 the labels (not the model). On the XC test, the models find both in only 2 % of the 41
 mixed windows, and mostly miss the Drumming (`evaluate.py --testset xc` →
-`results/survey/compare_xc_mixtures.csv`, step 10). Two reasons: every training clip has one
-class (windows holding two are rejected when clips are cut), and Drumming may have been
-labelled alone where Song was also audible. The plan: a second labelling pass, a blind
-review of mixed survey windows, then training with clips marked as both (`Drumming,Song`).
+`results/survey/compare_xc_mixtures.csv`, step 10). Every training clip carries one class:
+a window holding more than 1.5 s of another class is rejected when clips are cut, and one
+holding less is labelled with its own class only. Drumming may also have been labelled
+alone where Song was audible: a second labelling pass checked it.
+
+**Outcome (2026-12-08):** 4.6 % [0, 9.3 %] of the Drumming boxes gained Song, under the
+10 % gate, so the XC test set stays as it is. No model is trained on mixtures. A bout lasts
+longer than 3 s, so the sound the model drops in a mixed window shows in the neighbouring
+windows. Presence, shared evenings and closeness in time therefore come from the separate
+Drumming and Song detections (step 13). A classifier cannot count birds either way. The known
+cost is a slight undercount of Drumming windows where Song overlaps it. The pass's label fixes
+reach training through corrected clips (step 3, `update_clips.py`).
 
 **Second labelling pass** on the training recordings (33 with Drumming boxes first, then 16
 with Song only, in a seeded order):
@@ -953,6 +984,7 @@ All paths relative to `code/`.
 | `src/tools/annotation_tools.py` | 2 annotate, 10 sample | metadata, label files | `annotation_status.csv`, batch folders, `data/xc_test/sample.csv` |
 | `src/training/label_stats.py` | 2–3 | label files, metadata, clip metadata | console summary |
 | `src/training/make_training_clips.py` | 3 clips | audio + labels | `outputs/clips/` |
+| `src/training/update_clips.py` | 3 clips | `outputs/clips` (v1), current labels, change logs (`mixture_pass/changes.csv`, `corrections.csv`) | `outputs/clips_v2/` (clips, `metadata.csv`, `changes.csv`, `settings.json`) |
 | `src/training/make_folds.py` | 4 folds | clip + XC metadata | `outputs/folds/fold_K/`, `fold_stats.csv` |
 | `src/training/birdnet_training.sh` | 4 train | `outputs/folds/` | `models/fold_K.tflite` |
 | `src/training/model_analysis.sh` | 4 evaluate | folds + models | `models/preds/fold_K/` |

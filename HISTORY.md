@@ -20,6 +20,7 @@ changes (the `/wrap-up` routine does this).
 |---|---|---|---|---|
 | XC recordings | Xeno-canto *Gallinago gallinago*, quality A/B | 1536 recordings | source | `data/xc_gallinago_gallinago/` |
 | XC training annotations | hand labels (Audacity format) | 115 recordings, 109 recordists | **training only** | `data/annotation_labels/` |
+| XC training clips | 3 s windows cut from the annotations: **v1** the November cut (`--runs 2 --foreign-tol 1.5`, read back from its clips), **v2** = v1 + the 2026-12-08 label fixes (`update_clips.py`: label pass, team relabels; only the 19 changed recordings touched) | v1: Call 633, Drumming 473, Song 749, Noise 184; v2: 633 / 498 / 804 / 162 | **training only**: v1 gens 0–3, v2 gen 4 | `outputs/clips/`, `outputs/clips_v2/` |
 | Survey clips | 3 clips of 20 min per site (one per third of the season) | 88 sites, 264 clips, ~88 h | source | `data/survey/clips/`, `manifest.csv` |
 | Site split | per drive, seeded | **66 train / 22 heldout** sites | heldout sites never train anything | `data/survey/sites.csv` |
 | Train queue | v0 detections (events over confidence bins) + 1 random background window per clip, train sites | 496 verdicts | **training** (gen_1, later gens) | `data/survey/review/train_*` |
@@ -265,8 +266,10 @@ t = 0.5, bootstrap over recordists): 41 windows are labelled both Drumming and S
 | Other class falsely found on single-class windows | 0.00 both ways |
 
 The models report one class per window. In mixtures they mostly drop Drumming. Every
-training clip is single-label (`make_training_clips.py` rejects windows overlapped by
-another class), so mixtures were never learned. Plan (2026-12-07):
+training clip carries one class: the November cut rejected windows where another class
+covers more than 1.5 s, and labelled the others with their own class only (corrected
+2026-12-08: read back from the clips, `--foreign-tol 1.5`, not 0.1). So mixtures were never
+learned as such. Plan (2026-12-07):
 1. Second labelling pass on the XC training recordings (suspected habit: Drumming
    labelled when both were audible).
 2. XC test v2 only if ≥ 10 % of Drumming boxes gain Song.
@@ -293,6 +296,38 @@ label at all, not drumming hidden under Song. Their windows may have been cut as
 clips, and the deleted Drumming box still has 2 Drumming clips. Both are fixed when the
 clips of the changed recordings are updated (step 4), never by a full re-cut.
 
+**Decision (2026-12-08): no model trained on mixtures** (plan steps 3–5 dropped).
+- A bout lasts longer than 3 s, so the sound the model drops in a mixed window shows in
+  the neighbouring windows.
+- Presence, shared evenings (ratio 1.19 above) and closeness in time come from the separate
+  Drumming and Song detections.
+- No classifier can tell one bird from two.
+- **Known limitation:** Drumming windows are slightly undercounted where Song overlaps them;
+  activity counts at such sites are a lower bound.
+- `evaluate.py` keeps reporting the mixed-window metrics (gen 4 included).
+
+**XC training clips v2** (`update_clips.py`, `outputs/clips_v2/changes.csv`, 2026-12-08):
+the label pass and the team's consensus relabels applied to the clips of the 19 changed
+recordings only. The rest are hard links to v1, which is unchanged.
+
+| Class | v1 | removed | added | v2 |
+|---|---|---|---|---|
+| Call | 633 | 0 | 0 | 633 |
+| Drumming | 473 | 19 | 44 | 498 |
+| Song | 749 | 49 | 104 | 804 |
+| Noise | 184 | 22 | 0 | 162 |
+
+Removed:
+- 26 box changed (mostly widened Song boxes);
+- 2 box deleted;
+- 18 new foreign overlap, plus 22 clips of the same boxes cut again;
+- 22 Noise windows lying on newly labelled sounds, i.e. 12 % of the XC Noise clips, mostly
+  drumming that had no label.
+
+New boxes were cut with the November options read back from v1: `--runs 2 --foreign-tol 1.5`,
+tau 1.0, noise margin 0.5. Gen 4 trains on v2 (`generations.base_clips`), rebuilt with
+`--force` after the pack import adds its XC relabels.
+
 ## Timeline
 
 - **2026-11-09 → 11-12**: XC download, annotation tools, first annotations.
@@ -309,4 +344,4 @@ clips of the changed recordings are updated (step 4), never by a full re-cut.
 - **2026-12-03**: first answers back (9 of 24 packs): 284 items with two answers, agreement 96 % [93, 98 %], kappa 0.94 [0.91, 0.97]; 11 of 64 of your Song labels judged another sound by both reviewers, 1 XC Song label → Drumming. Reviewer names kept out of git (codes). Talk material: `docs/presentation_2026-12.{en,fr}.md`, `make_demo.py`.
 - **2026-12-04**: project upkeep while packs come back: pytest suite (unit / data / browser tiers), shared helpers in `src/common/`, pre-commit privacy guard, `project_status.py`, progress report PDFs (`make_report.py`), project book (`docs/book/`), `make_generation.py --as-of` (gen 3's training set reproduced exactly). Fixes found by the tests: (1) the heldout audit test set had drifted (it followed the survey's new Song floor and the pack consensus on one linked event: Song 32/14 → 19/5); it is now frozen as at gen 3's evaluation and reproduces `compare_audit.csv` exactly; (2) `outputs/clips/metadata.csv` listed 104 duplicated rows (the same window drawn twice; the files were right) and 6 `Other` rows without files: cleaned to one row per clip file (2 039; training data unchanged) and `make_training_clips.py` now skips a window drawn twice; (3) the last XC `Other` label (Enkelbeckasin-spel-Timaden2010-04-20, 21.8–31.4 s) relabelled Noise (`corrections.csv`), no clip cut. Sound atlas (`sound_atlas.py`): embeddings of the judged material, search by example (~7× enrichment for water rails), clusters of false positives, local map; detections drive by drive next.
 - **2026-12-07**: sound atlas: clusters named by ear (`listen`), one gen 2 audit verdict corrected (Noise → Call) with `review.py --item`, atlas verdicts refreshed on re-embed, map in t-SNE / PCA / UMAP, 2D and 3D. Pack A11 received; imports held until every pack is back. Later: the Canard cluster re-heard, 9 sounds re-judged blind Noise → Call (13 items, all train sites; one-way corrections, so train-site precision drifts slightly up, heldout untouched); `review.py --item` now passes a verdict on to linked items (a copied gen 3 verdict and its gen 2 source); `audit_events.py report --dry-run` fixed. Mixtures: the models find both Drumming and Song in 2 % of the XC test windows holding both (table above); plan for a label pass and multi-label training.
-- **2026-12-08**: mixture label pass done (49 XC training recordings, `annotator.py --only`): 4.6 % [0, 9.3 %] of Drumming boxes gained Song, under the 10 % gate, so no XC test v2; 16 previously unlabelled drumming stretches found.
+- **2026-12-08**: mixture label pass done (49 XC training recordings, `annotator.py --only`): 4.6 % [0, 9.3 %] of Drumming boxes gained Song, under the 10 % gate, so no XC test v2; 16 previously unlabelled drumming stretches found. No model trained on mixtures (decision above). XC training clips v2 built from the label fixes (`update_clips.py`), for gen 4; the November cut's options read back from its clips (`--foreign-tol 1.5`).
