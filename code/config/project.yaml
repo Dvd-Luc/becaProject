@@ -193,6 +193,8 @@ viz:                                      # build_viz.py: local page of the full
 generations:
   dir: generations
   train_seed: 1                           # BirdNET RANDOM_SEED for gen >= 1
+  base_clips: outputs/clips_v2            # XC clips of a NEW generation (update_clips.py); a gen
+                                          # already built keeps the one in its info.csv (gens 0-3: outputs/clips)
   max_windows_per_item: 3                 # 3 s windows taken from one reviewed event
   audits:                                 # audited gen -> raw dir of its full-survey run: its
     2: data/survey/full/gen_2/raw         # audit / presence verdicts (audit_<drive> for gen 2,
@@ -228,6 +230,21 @@ mixtures:
   v2_gate: 0.10                           # XC test v2 pass if >= this share of Drumming boxes gains Song
                                           # (fixed 2026-12-07, before the pass)
   boot: 1000                              # bootstrap resamples (recordists)
+
+# ---------- XC training clips: corrected versions (update_clips.py) ----------
+clips_update:
+  base: outputs/clips                     # v1, cut in Nov. 2026 (gens 0-3): read only, never changed
+  out: outputs/clips_v2                   # base + label changes; frozen once a generation uses it
+  changes:                                # logs naming the changed boxes (and so the recordings to update)
+    - data/mixture_pass/changes.csv       #   mixture label pass: boxes added / removed
+    - data/annotation_labels/corrections.csv   # team consensus / arbitration relabels (import_verdicts.py)
+  seed: 2412                              # window draws, per recording ("<seed>-<recording>")
+  runs: 2                                 # windows drawn per box (Nov. cut: 2 per short box, never more)
+  tau: 1.0                                # min seconds of a long box in each of its windows
+  max_overlap: 1.0                        # max overlap of consecutive windows of a long box, s
+  foreign_tol: 1.5                        # window rejected if another class overlaps it more, s: the Nov.
+                                          # cut's value, inferred from v1 (overlaps up to 1.49 s, none above)
+  noise_margin: 0.5                       # a Noise window must stay this far from every box, s
 
 # ---------- progress report ----------
 report:                                   # make_report.py: progress report (PDF), rebuilt by /wrap-up

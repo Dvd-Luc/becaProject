@@ -29,7 +29,9 @@ detections chosen by similarity to an example) are training material too: their 
 give their best windows as above, read from the event clips. --as-of <ISO time> keeps only the verdicts given at or before that
 time (judged_at() reads the time column, including "pack:...@<time>"), so an earlier
 generation's training set can be rebuilt exactly; it is recorded in info.csv. The XC
-clips (--base-clips) must not come from a recordist of the XC test sample
+clips: those recorded in gen_K/info.csv when gen K exists (gens 0-3: outputs/clips, the
+November cut), else generations.base_clips (a corrected version, update_clips.py);
+--base-clips overrides both. They must not come from a recordist of the XC test sample
 (<xc_test.dir>/sample.csv), or the run stops.
 Survey verdicts are used as follows:
   * event judged as a class or Noise -> its 3 s grid windows, at most
@@ -41,7 +43,7 @@ Survey verdicts are used as follows:
 
 Writes, under generations.dir/gen_K/:
     survey_clips/<class>/<clip_id>_<start>s.wav, survey_clips/metadata.csv
-    train/<class>/   hard links: outputs/clips/<class> (XC) + survey_clips/<class>
+    train/<class>/   hard links: <XC clips>/<class> + survey_clips/<class>
                      (removed after training unless --keep-train; kept with --no-train)
     model.tflite (+ BirdNET's model_Labels.txt, model_Params.csv), train.log, info.csv
 
@@ -118,7 +120,7 @@ def link_gen0(model, gens_dir):
     gen0_dir = gens_dir / "gen_0"
     gen0_dir.mkdir(parents=True, exist_ok=True)
     for src, name in zip(model_files(model), ["model.tflite", "model_Labels.txt",
-                                              "model_Params.csv", "model.tflite_sample_counts.csv"]):
+                                              "model_Params.csv", "model.tflite_sample_counts.csv"], strict=False):
         dst = gen0_dir / name
         if src.exists() and not dst.exists():
             dst.symlink_to(os.path.relpath(src.resolve(), gen0_dir.resolve()))
@@ -259,6 +261,31 @@ def link(src, dst):
         shutil.copy2(src, dst)
 
 
+def base_clips_of(gens_dir, gen, gen_cfg, override=None):
+    """XC training clips folder of gen K.
+
+    An existing generation keeps the folder recorded in its info.csv, so it can be rebuilt
+    exactly (--as-of); a new one takes generations.base_clips.
+
+    Args:
+        gens_dir (str | Path): generations.dir.
+        gen (int): Generation number.
+        gen_cfg (dict): generations section (base_clips).
+        override (str | None): --base-clips, wins when given.
+
+    Returns:
+        tuple[str, str]: The folder, and where it comes from (for the printout).
+    """
+    if override:
+        return override, "--base-clips"
+    info_path = Path(gens_dir) / f"gen_{gen}" / "info.csv"
+    if info_path.exists():
+        recorded = {row["key"]: row["value"] for row in read_dicts(info_path)}.get("base_clips")
+        if recorded:
+            return recorded, f"recorded in {info_path}"
+    return gen_cfg.get("base_clips", "outputs/clips"), "generations.base_clips"
+
+
 def check_xc_test_leak(base_clips, cfg):
     """Refuse XC training clips from a recordist of the XC test sample.
 
@@ -302,7 +329,8 @@ def main():
     parser.add_argument("--gen", type=int, required=True, help="generation number, >= 1")
     parser.add_argument("--review-dir", help="default: review.dir")
     parser.add_argument("--gen-dir", help="default: generations.dir")
-    parser.add_argument("--base-clips", default="outputs/clips", help="XC training clips")
+    parser.add_argument("--base-clips", help="XC training clips; default: the folder in gen_K/info.csv "
+                        "if gen K exists, else generations.base_clips")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--as-of", help="use only verdicts given at or before this ISO time "
                         "(e.g. a generation's info.csv 'built'); default: all")
@@ -326,6 +354,8 @@ def main():
     gens_dir = Path(args.gen_dir or gen_cfg["dir"])
     review_dir = Path(args.review_dir or cfg["review"]["dir"])
     max_n = gen_cfg.get("max_windows_per_item", 3)
+    args.base_clips, clips_from = base_clips_of(gens_dir, args.gen, gen_cfg, args.base_clips)
+    print(f"XC clips: {args.base_clips} ({clips_from})")
 
     # train queues judged before gen K: v0's detections, then gen 1 .. gen K-1's own
     sources = [("train", Path(detection_cfg["dir"]) / "raw")]

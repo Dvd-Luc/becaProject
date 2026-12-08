@@ -414,7 +414,7 @@ def main():
     if agreement:
         write_dicts(packs_dir / AGREEMENT_NAME, AGREEMENT_HEADER, agreement)
     print(f"log: {packs_dir / LOG_NAME} (+{len(new_log)}); next: audit_events.py report, then build_viz.py"
-          + ("; XC labels changed: fix the matching clips of outputs/clips before the next generation" if relabels else ""))
+          + ("; XC labels changed: run update_clips.py --force before the next generation" if relabels else ""))
 
 
 if __name__ == "__main__":

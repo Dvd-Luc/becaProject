@@ -109,14 +109,18 @@ def test_frozen_pack_rows_hold_no_names():
     assert all(name[0] == "R" and name[1:].isdigit() for name in names), sorted(names)[:3]
 
 
-def test_clips_metadata_matches_files():
-    """outputs/clips/metadata.csv lists each clip file once, and every listed clip exists."""
-    clips_dir = CODE_DIR / CFG["xc"]["clips_dir"]
+@pytest.mark.parametrize("folder", [CFG["xc"]["clips_dir"], CFG["clips_update"]["out"]])
+def test_clips_metadata_matches_files(folder):
+    """Each XC clip version (v1 outputs/clips, the corrected one of update_clips.py): metadata.csv
+    lists each clip file once, every listed clip exists, and class folders are known classes."""
+    clips_dir = CODE_DIR / folder
     (meta,) = need(clips_dir / "metadata.csv")
     listed = Counter(row["clip"] for row in read_csv(meta))
     files = {str(path.relative_to(CODE_DIR)) for path in clips_dir.glob("*/*.wav")}
     assert not [clip for clip, n in listed.items() if n > 1], "duplicated rows"
     assert set(listed) == files, "rows without files or files without rows"
+    folders = {path.name for path in clips_dir.iterdir() if path.is_dir()}
+    assert folders <= set(CFG["classes"]) | {"Noise"}, f"unknown class folders: {folders}"
 
 
 def test_no_xc_label_is_other():
