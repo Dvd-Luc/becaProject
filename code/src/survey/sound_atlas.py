@@ -109,6 +109,7 @@ from make_generation import windows_of  # noqa: E402
 from make_review_packs import encode  # noqa: E402
 from review import QUEUE_HEADER, audit_queue_name, load_judgments  # noqa: E402
 
+from common.colours import CLASS_COLOURS  # noqa: E402
 from common.config import load  # noqa: E402
 from common.io import append_dicts, read_dicts, write_dicts  # noqa: E402
 
@@ -120,7 +121,7 @@ INDEX_HEADER = ["window_id", "scope", "source", "queue", "item_id", "site", "spl
 RESULT_HEADER = ["rank", "similarity", "scope", "item_id", "queue", "site", "split", "label", "predicted",
                  "max_conf", "window_id"]
 ATLAS_QUEUE_HEADER = QUEUE_HEADER + ["offset_s", "gen"]
-CLASS_COLOURS = {"Drumming": "#2a78d6", "Song": "#eb6834", "Call": "#1baf7a", "Noise": "#85847e",
+ATLAS_COLOURS = {**CLASS_COLOURS, "Noise": "#85847e",
                  "Unsure": "#c9c8c1", "": "#dcdbd5"}
 SAVE_EVERY = 512                 # windows embedded between two saves (a stopped run loses less)
 TRAIN_SPLITS = ("train", "xc")   # items that may seed training material or be listened to when naming
@@ -957,7 +958,7 @@ def run_map(cfg, args):
     d3 = Path(cfg["viz"]["d3"]).read_text(encoding="utf-8")
     page = (template.replace("/*__D3__*/", d3)
             .replace("/*__DATA__*/", json.dumps({"points": points, "audio": {k: v for k, v in audio.items() if v},
-                                                 "colours": CLASS_COLOURS, "search": args.search or "",
+                                                 "colours": ATLAS_COLOURS, "search": args.search or "",
                                                  "cluster_names": names, "layouts": layouts,
                                                  "layout_info": layout_info, "k": NEIGHBOURS_K,
                                                  "default": default if default in layouts else next(iter(layouts))},
@@ -992,7 +993,7 @@ def run_figure(cfg, args):
     similarity = vectors @ vectors[k_seed]
     near = sorted((rank_of[item["item_id"]], k) for k, item in enumerate(items)
                   if 1 <= rank_of.get(item["item_id"], -1) <= 20)
-    colour = [CLASS_COLOURS.get(item["label"], "#9e9d97") for item in items]
+    colour = [ATLAS_COLOURS.get(item["label"], "#9e9d97") for item in items]
 
     fig = plt.figure(figsize=(13, 9))
     grid = fig.add_gridspec(3, 6, height_ratios=[1.25, 1.25, 1], hspace=0.6, wspace=0.5)
@@ -1006,7 +1007,7 @@ def run_figure(cfg, args):
     ax.set_xticks([]), ax.set_yticks([])
     ax.set_title("The atlas map: each dot is a judged item, close dots sound alike. "
                  "Star = the seed, ringed = its 20 nearest items", fontsize=9, loc="left")
-    for label, code in CLASS_COLOURS.items():
+    for label, code in ATLAS_COLOURS.items():
         if label:
             ax.scatter([], [], s=30, c=code, label=label)
     ax.legend(frameon=False, fontsize=8, loc="lower left", title="verdict", title_fontsize=8)
@@ -1038,7 +1039,7 @@ def run_figure(cfg, args):
         ax_spec.set_xticks([]), ax_spec.tick_params(labelsize=6)
         head = "SEED" if k == k_seed else f"#{col} · sim {similarity[k]:.2f}"
         ax_spec.set_title(f"{head}\n{item['label'] or 'not judged'} (pred. {item['predicted'] or '-'})",
-                          fontsize=7, color=CLASS_COLOURS.get(item["label"], "#0b0b0b"))
+                          fontsize=7, color=ATLAS_COLOURS.get(item["label"], "#0b0b0b"))
     caption = fig.add_subplot(grid[2, :])
     caption.axis("off")
     caption.set_title("Spectrograms (0-8 kHz, 5 s) of the seed and its 5 nearest items: title colour = your verdict",

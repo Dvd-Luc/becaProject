@@ -70,6 +70,7 @@ from make_review_packs import (
 )
 from review import audit_queue_name
 
+from common.colours import CLASS_COLOURS
 from common.config import load
 from common.io import read_dicts, write_dicts
 from tools.annotator import compute_spectrogram
@@ -85,7 +86,7 @@ QUEUE_PICKS = {"drumming": 2, "call": 2, "drumming_noise": 2, "call_noise": 1}
 ANSWER_HEADER = ["where", "pack_item", "kind", "queue", "item_id", "predicted", "verdict", "max_conf", "site"]
 MAX_XC_S = 60.0                            # annotator demo: recordings at most this long
 SPEC_S, SPEC_MAX_HZ, SPEC_DB = 8.0, 6000.0, 55.0   # spectrogram figure: event seconds shown, top, dB range
-CLASS_COLOURS = {"Call": "#257de0", "Drumming": "#f47230", "Song": "#00b894"}   # reference palette slots 1-3
+CLASS_ORDER = ("Call", "Drumming", "Song")                       # left to right in the figures
 TEXT, TEXT_2, GRID = "#191919", "#666666", "#e6e6e6"
 TEXTS = {
     "en": {"Call": "Call", "Drumming": "Drumming", "Song": "Song", "gen": "Generation",
@@ -429,7 +430,7 @@ def figure_audit_bins(cfg, fig_dir, lang):
     gen = cfg["drive_detection"]["gen"]
     tables = {split: [row for row in read_dicts(Path(f"results/survey/audit_full_gen{gen}_{split}.csv")) if row["scope"] == "class|bin"]
               for split in ("train", "heldout")}
-    classes = [cls for cls in CLASS_COLOURS if any(row["label"] == cls for row in tables["train"])]
+    classes = [cls for cls in CLASS_ORDER if any(row["label"] == cls for row in tables["train"])]
     fig, panels = plt.subplots(1, len(classes), figsize=(12, 4.4), dpi=200, sharey=True)
     for axes, cls in zip(panels, classes, strict=True):
         bins = sorted({row["bin"] for rows in tables.values() for row in rows if row["label"] == cls})

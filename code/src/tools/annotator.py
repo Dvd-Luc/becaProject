@@ -63,6 +63,7 @@ from matplotlib.patches import Patch
 from matplotlib.widgets import Slider, SpanSelector
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common.colours import CLASS_COLOURS
 from common.labels import read_labels as read_label_tuples
 
 AUDIO_EXT = {".wav", ".flac", ".ogg", ".mp3"}
@@ -548,7 +549,7 @@ class Annotator:
         self.cfg, self.files, self.idx, self.done_log = cfg, files, 0, done_log
         self.meta = load_metadata(cfg)
         cmap = matplotlib.colormaps["tab10"]
-        self.colors = {cat: cmap(i % 10) for i, cat in enumerate(cfg.categories)}
+        self.colors = {cat: CLASS_COLOURS.get(cat, cmap(i % 10)) for i, cat in enumerate(cfg.categories)}
         self.edit_orig = None
         self._label_artists = []
         self._playing = False

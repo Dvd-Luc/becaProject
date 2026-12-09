@@ -15,12 +15,17 @@ import argparse
 import csv
 import re
 import statistics
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 import matplotlib
+
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
+import matplotlib.pyplot as plt  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from common.colours import CLASS_COLOURS  # noqa: E402
 
 
 def num(text):
@@ -103,7 +108,7 @@ def main():
     # average over subset seeds within a fold, then summarise over folds
     cell = defaultdict(list)                    # (class, metric, frac, fold) -> values
     n_rec_by_frac = defaultdict(list)                      # frac -> n train recordists
-    for frac, seed, fold, n_rec, _, cls, metric, value in long_rows:
+    for frac, _seed, fold, n_rec, _, cls, metric, value in long_rows:
         cell[(cls, metric, frac, fold)].append(value)
         if n_rec is not None:
             n_rec_by_frac[frac].append(n_rec)
@@ -128,19 +133,19 @@ def main():
             continue
         fig, axes = plt.subplots(1, len(classes), figsize=(4 * len(classes), 3.6), sharey=True)
         axes = [axes] if len(classes) == 1 else list(axes)
-        for ax, cls in zip(axes, classes):
+        for ax, cls in zip(axes, classes, strict=True):
             fracs = sorted(frac for (key_cls, key_metric, frac) in per_fold
                            if key_cls == cls and key_metric == metric)
             x_values = [x_of_frac.get(frac, frac) for frac in fracs]
             means, sds = [], []
-            for frac, x_val in zip(fracs, x_values):
+            for frac, x_val in zip(fracs, x_values, strict=True):
                 fold_scores = per_fold[(cls, metric, frac)]
                 ax.scatter([x_val] * len(fold_scores), list(fold_scores.values()),
                            s=12, alpha=0.35, color="gray")
                 values = list(fold_scores.values())
                 means.append(statistics.mean(values))
                 sds.append(statistics.stdev(values) if len(values) > 1 else 0)
-            ax.errorbar(x_values, means, yerr=sds, marker="o", capsize=3)
+            ax.errorbar(x_values, means, yerr=sds, marker="o", capsize=3, color=CLASS_COLOURS.get(cls, "#52514e"))
             ax.set_title(cls)
             ax.set_xlabel("training recordists" if x_of_frac else "train fraction")
             ax.grid(alpha=0.3)

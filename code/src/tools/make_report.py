@@ -62,13 +62,14 @@ from build_viz import dept_of, short_name  # noqa: E402
 from project_status import status_rows  # noqa: E402
 from review import audit_queue_name, judged_at  # noqa: E402
 
+from common.colours import CLASS_COLOURS  # noqa: E402
 from common.config import load  # noqa: E402
 from common.io import read_dicts, write_dicts  # noqa: E402
 from tools.annotator import compute_spectrogram  # noqa: E402
 
 TEMPLATE = Path(__file__).resolve().parent / "report_assets" / "report.html"
 CLASSES = ["Drumming", "Song", "Call"]
-COLOR = {"Drumming": "#2a78d6", "Song": "#eb6834", "Call": "#1baf7a", "Noise": "#c9c8c1"}   # dashboard slots
+COLOR = {**CLASS_COLOURS, "Noise": "#c9c8c1"}                                            # shared class colours
 INK, INK2, INK3, GRID = "#0b0b0b", "#52514e", "#85847e", "#e6e5e0"
 METRIC_HEADER = ["date", "commit", "metric", "value"]
 EXAMPLE_HEADER = ["kind", "label", "item_id", "queue", "clip_path", "start_s", "end_s", "max_conf", "predicted",
