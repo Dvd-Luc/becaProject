@@ -866,15 +866,17 @@ Re-run the script after each new drive or audit.
 
 ```bash
 python src/survey/sound_atlas.py embed --source judged --dry-run   # windows to embed
-python src/survey/sound_atlas.py embed --source judged             # every judged window (minutes)
+python src/survey/sound_atlas.py embed --source judged             # every judged window + measures (minutes)
 python src/survey/sound_atlas.py search --query <item_id> --name rails   # most similar items
 python src/survey/sound_atlas.py clusters                         # groups of judged false positives
 python src/survey/sound_atlas.py listen                           # hear each group, name its sound (GUI)
-python src/survey/sound_atlas.py map                              # local page of the whole atlas
+python src/survey/sound_atlas.py map --dry-run                    # items and media to build
+python src/survey/sound_atlas.py map                              # local page: judged items + detections
 python src/survey/sound_atlas.py map --search rails             # ... with that search drawn on it
 python src/survey/sound_atlas.py figure --search rails          # one image explaining the search
 python src/survey/sound_atlas.py embed --source detections --drive D1 --root /mnt/d   # every detection
 python src/survey/sound_atlas.py search --query <item_id> --name rails --scope detections --queue
+python src/survey/sound_atlas.py clips --name rails --drive D1 --root /mnt/d   # its event clips, per drive
 python src/survey/review.py --queue atlas --name rails             # judge the queue (blind)
 ```
 
@@ -883,15 +885,22 @@ handling as BirdNET). Windows that sound alike have close embeddings, whatever c
 model gave them. `embed --source judged` covers every judged window (train queues, the
 audit and presence snippets of every audited generation, the XC training clips) but never
 the three test sets. `embed --source detections` takes the best windows of every event of
-the plugged-in drive and keeps a small MP3 clip of each event (`atlas.context_s` on each
-side), so queued events can be judged later without the drive.
+the plugged-in drive and writes the map media of its train-site events (a 5 s MP3 and a
+small spectrogram each). Every window also gets **acoustic measures**, on the audio
+BirdNET reads: peak frequency, bandwidth, level, contrast (how much a sound stands out of
+the background), pulse rate (pulses or wing beats per second, from the amplitude envelope)
+and entropy (0 = pure tone, 1 = white noise). They describe the whole 3 s window,
+background included.
 
 - `search` ranks items by similarity to an example (an atlas item, or any audio file)
   → `results/survey/atlas/search_<name>.csv`. With `--queue` (detections only) the
   train-site results become a frozen review queue `atlas_<name>`, judged blind with
   `review.py --queue atlas --name <name>` and read by `make_generation.py` as training
   material. **Heldout items may be explored, never queued**, and atlas verdicts never
-  estimate precision (they are chosen on purpose).
+  estimate precision (they are chosen on purpose). The queue's event clips (event +-
+  `atlas.context_s`) are cut from the drives: `--drive D --root <mount>` on the search, or
+  `clips --name <name> --drive D --root <mount>` later, once per drive (it says which
+  drives are still missing).
 - `clusters` groups judged false positives by sound (HDBSCAN): `clusters.csv` lists the
   train-site items nearest each group's centre, to listen to.
 - `listen` opens one window per group: the spectrograms of those 5 items (the 3 s window
@@ -902,12 +911,32 @@ side), so queued events can be judged later without the drive.
   survives a new `clusters` run that renumbers the groups; `clusters.csv` and the map
   show it. Heldout items are never shown, so a group seen only at heldout sites cannot be
   named: what fools the model at the blind sites must not steer what we collect.
-- `map` writes `results/survey/atlas/map.html` (gitignored, audio inside): every item,
-  coloured by verdict, predicted class or cluster, with the cluster names. Buttons switch
-  between layouts (`atlas.map`): **t-SNE, PCA (ACP) and UMAP, in 2D and 3D** (3D: drag
-  to rotate, scroll to zoom). Each layout says how much it keeps: the share of each item's
-  10 nearest neighbours still nearest on the map (comparable across methods), and for PCA
-  the share of the variance its axes keep. On the judged atlas (2026-12-07):
+- `map` writes one local page, `data/survey/atlas/map.html` (gitignored: site names),
+  with a switch between the **judged items** and the **detections** (each embedded drive).
+  Buttons switch between layouts (`atlas.map`): **t-SNE, PCA (ACP) and UMAP, in 2D and
+  3D** (2D: scroll to zoom, drag to pan; 3D: drag to rotate, scroll to zoom).
+  - **Colours**: verdict, predicted class, false-alarm cluster (with the names from
+    `listen`), *neighbours disagreeing with the verdict* (a possible label error), source,
+    split, drive, generation, BirdNET score, time of day, day of year, and each acoustic
+    measure (one-hue scale over the 5-95 % range). Click a legend name to pick those
+    items out.
+  - **Filters**: source, split, verdict, predicted class, site.
+  - **Click a point**: its details, 5 s of audio and a spectrogram (0-8 kHz), its 10
+    nearest items (in the full embedding, not on the map; ringed and numbered on it), for
+    a detection its 5 nearest judged items (what the sound is like), and commands to copy:
+    `search ... --queue`, `review.py --item`, `listen --cluster K`. Heldout items have no
+    audio, no spectrogram and no command. Re-judging items *because the atlas flags them*
+    biases the train-site precision estimates (the heldout ones are untouched).
+  - Media are small files next to the page, in `data/survey/atlas/media/<scope>/`: one 5 s
+    MP3 at a constant `atlas.media.mp3_kbps` (16 kbps: ~10 KB, keeps 0-5.5 kHz) and one
+    16-grey PNG (~3 KB) per train-site / XC item; `media.json` records the settings and a
+    change rewrites them. `items_<scope>.csv` next to the page lists every item with its
+    verdict, context, measures and coordinates in each layout (for R / Python).
+  - Each layout says how much it keeps: the share of each item's 10 nearest neighbours
+    still nearest on the map (comparable across methods); for PCA also the share of the
+    variance its axes keep and what each axis follows (Spearman rho with the measures,
+    time and score; descriptive: the items of a site are not independent). On the judged
+    atlas (2026-12-07):
 
   | | 2D | 3D |
   |---|---|---|
@@ -921,14 +950,15 @@ side), so queued events can be judged later without the drive.
   of one recording sound alike, which is why the folds are split by recordist. Layouts are
   cached in `data/survey/atlas/projections/`: the first run takes ~4 min, later ones
   seconds (recomputed when items change, or `--force`). `--search <name>` draws a search
-  on it: the seed and its 20 nearest items, numbered and playable.
+  on it: the seed and its 20 nearest items, numbered.
 - `figure --search <name>` writes `search_<name>.png` (gitignored): the map with the seed
   and its 20 nearest items, the similarity of every item to the seed, and the spectrograms
   of the seed and its 5 nearest items. `search_<name>.csv` starts with the seed (rank 0).
-- Embeddings and clips live in `data/survey/atlas/` (gitignored); `settings.json` records
-  the model and audio settings, and a change stops the run (`--force` re-embeds). Re-run
-  `embed --source judged` after new verdicts (an import, a correction): it embeds only the
-  new windows and refreshes the verdicts of the others (seconds).
+- Embeddings, measures, media and the page live in `data/survey/atlas/` (gitignored);
+  `settings.json` records the model and audio settings, and a change stops the run
+  (`--force` re-embeds); `measures.json` the measure settings (a change re-measures).
+  Re-run `embed --source judged` after new verdicts (an import, a correction): it embeds
+  only the new windows and refreshes the verdicts of the others (seconds).
 
 ### 15. Mixtures: Drumming and Song in the same window
 
@@ -997,7 +1027,7 @@ All paths relative to `code/`.
 | `src/survey/audit_events.py` | 12 audit | full-survey `events.csv` + `files/`, a drive, audit judgments | `data/survey/review/audit_<drive>_{queue,strata}.csv`, `data/survey/full/gen_K/audit/snippets/`, `results/survey/audit_full_gen<K>*.csv` |
 | `src/survey/make_review_packs.py` | 12 audit (team, 2 per item), label re-check | review queues + judgments, snippets, XC labels + audio | `data/survey/review/packs/<pack_id>.csv`, `results/survey/review_packs/<pack_id>.html` + `suivi_lots.xlsx` (gitignored) |
 | `src/survey/import_verdicts.py` | 12 audit (team, 2 per item), label re-check | exported pack verdicts, frozen packs, review queues | `data/survey/review/*_judgments.csv` (appended), `packs/verdicts_log.csv`, `packs/agreement.csv`, XC label files + `corrections.csv` |
-| `src/survey/sound_atlas.py` | 14 atlas | judged queues + snippets, XC clips; full-survey events + the drive | `data/survey/atlas/` (gitignored), `results/survey/atlas/` (search, clusters, cluster names, map), `review.dir/atlas_<name>_queue.csv` |
+| `src/survey/sound_atlas.py` | 14 atlas | judged queues + snippets, XC clips; full-survey events + the drive | `data/survey/atlas/` (gitignored: embeddings, measures, map page + media, item tables), `results/survey/atlas/` (search, clusters, cluster names), `review.dir/atlas_<name>_queue.csv` + its event clips |
 | `src/training/mixture_pass.py` | 15 mixtures | training label files, XC metadata, `list_done.csv` | `data/mixture_pass/` (`list.csv`, `list_settings.json`, `before/`, `changes.csv`), `results/mixtures/label_pass.csv` |
 | `src/survey/build_viz.py` | 13 visualise | full-survey tables, audit/presence results, microphone GeoPackages | `results/survey/viz/full_gen<K>.html` (local only) |
 | `src/survey/review.py` | 8 review, 12 audit | detections, manifest, clips (or audit snippets) | `data/survey/review/` |

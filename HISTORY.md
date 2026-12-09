@@ -20,7 +20,7 @@ changes (the `/wrap-up` routine does this).
 |---|---|---|---|---|
 | XC recordings | Xeno-canto *Gallinago gallinago*, quality A/B | 1536 recordings | source | `data/xc_gallinago_gallinago/` |
 | XC training annotations | hand labels (Audacity format) | 115 recordings, 109 recordists | **training only** | `data/annotation_labels/` |
-| XC training clips | 3 s windows cut from the annotations: **v1** the November cut (`--runs 2 --foreign-tol 1.5`, read back from its clips), **v2** = v1 + the 2026-12-08 label fixes (`update_clips.py`: label pass, team relabels; only the 19 changed recordings touched) | v1: Call 633, Drumming 473, Song 749, Noise 184; v2: 633 / 498 / 804 / 162 | **training only**: v1 gens 0–3, v2 gen 4 | `outputs/clips/`, `outputs/clips_v2/` |
+| XC training clips | 3 s windows cut from the annotations: **v1** the November cut (`--runs 2 --foreign-tol 1.5`, read back from its clips), **v2** = v1 + the label fixes (`update_clips.py`: label pass, team consensus and arbitration relabels; only the 21 changed recordings touched; rebuilt 2026-12-09 after the arbitration) | v1: Call 633, Drumming 473, Song 749, Noise 184; v2: 633 / 514 / 790 / 164 | **training only**: v1 gens 0–3, v2 gen 4 | `outputs/clips/`, `outputs/clips_v2/` |
 | Survey clips | 3 clips of 20 min per site (one per third of the season) | 88 sites, 264 clips, ~88 h | source | `data/survey/clips/`, `manifest.csv` |
 | Site split | per drive, seeded | **66 train / 22 heldout** sites | heldout sites never train anything | `data/survey/sites.csv` |
 | Train queue | v0 detections (events over confidence bins) + 1 random background window per clip, train sites | 496 verdicts | **training** (gen_1, later gens) | `data/survey/review/train_*` |
@@ -29,10 +29,11 @@ changes (the `/wrap-up` routine does this).
 | Full survey, gen_2 | gen_2 on **every** recording, drive by drive (MeSU cluster, commit `7fd9141`, 64 cores, 2 s per audio-hour) | D1 + D2 + D4: 76 sites, 13 896 files (13 881 h), 9 019 kept events (Call ≥ 0.9, others ≥ 0.5). D1: 32 sites, 5 507 files, Call 1 401, Drumming 407, Song 367. D2: 15 sites, 2 637 files, Call 431, Drumming 2 404, Song 980. D3: 12 sites, 2 335 files (2 334 h), Call 753, Drumming 51, Song 129. D4: 29 sites, 5 752 files, Call 1 226, Drumming 755, Song 1 048. **All four drives: 88 sites, 16 231 files (16 215 h), 9 952 kept events** | **result** (detections) | `data/survey/full/gen_2/` |
 | Full survey, gen_3 | gen_3 on every recording (MeSU cluster, same 16 231 files as gen_2) | 16 231 files (16 215 h); kept at Call ≥ 0.9, **Song ≥ 0.7**, Drumming ≥ 0.5: **10 966 events** (Call 4 058, Drumming 4 066, Song 2 842; Song was 6 021 at ≥ 0.5) | **result** (detections) | `data/survey/full/gen_3/` |
 | Audit gen 3 | random sample per class × site × bin, 8 per stratum, all four drives; verdicts of identical gen_2 audit events reused | 2 025 sampled; 991 judged so far (747 new + 244 reused) | precision of gen_3 events; **heldout = the number to report** | `data/survey/review/audit_gen3_*` |
-| Team review packs (re-check) | after water rails were heard as Song: every gen 3 audit event (judged or not), the other survey Song verdicts (gen 2 audit, presence, train; not the test queue) and the XC Song annotations, each judged blind by **two different team members** (series A + B, consensus wins over your verdict, disagreements arbitrated by you); test sets not re-judged | 2 331 items (2 025 audit, 244 linked to their gen 2 event; 185 survey Song; 121 XC Song) in 24 packs of ~195 = 4 662 judgments; frozen 2026-12-01 (commit `0f529cb4`); by 2026-12-03: 9 packs back, 284 items with two answers, agreement 96 % [93, 98] / kappa 0.94 [0.91, 0.97], 12 disputed; **2026-12-09: all 24 packs back and imported**, 2 331 / 2 331 items with two answers, agreement 91 % [90, 92] / kappa 0.88 [0.87, 0.90] (4 reviewers), 1 857 consensus verdicts appended (your Song verdicts: 50 of 523 → Noise, mostly water rails; 634 water-rail answers in all), 4 XC labels corrected, **202 disagreements wait for arbitration** (Unsure meanwhile); reviewers stored as codes R01, R02… (names local only) | corrects training labels and audit precision; trains gen 4 (`generations.audits`, train sites only) | `data/survey/review/packs/` |
+| Team review packs (re-check) | after water rails were heard as Song: every gen 3 audit event (judged or not), the other survey Song verdicts (gen 2 audit, presence, train; not the test queue) and the XC Song annotations, each judged blind by **two different team members** (series A + B, consensus wins over your verdict, disagreements arbitrated by you); test sets not re-judged | 2 331 items (2 025 audit, 244 linked to their gen 2 event; 185 survey Song; 121 XC Song) in 24 packs of ~195 = 4 662 judgments; frozen 2026-12-01 (commit `0f529cb4`); by 2026-12-03: 9 packs back, 284 items with two answers, agreement 96 % [93, 98] / kappa 0.94 [0.91, 0.97], 12 disputed; **2026-12-09: all 24 packs back and imported**, 2 331 / 2 331 items with two answers, agreement 91 % [90, 92] / kappa 0.88 [0.87, 0.90] (4 reviewers), 1 857 consensus verdicts appended (your Song verdicts: 50 of 523 → Noise, mostly water rails; 634 water-rail answers in all), 4 XC labels corrected; **2026-12-09: the 202 disagreements arbitrated and imported** (arbiter R01, the supervisor, who is also a pack reviewer: R01 had answered 118 of the 202 items and kept their own answer on 92 (78 % [70, 85]), sided with the other reviewer on 21, a third answer on 5, so those rulings are not independent; the export was signed "test" and re-signed R01 in the received copy): Call 60, Song 54, Noise 35 + water rail 32, Unsure 11, Drumming 10; 5 XC annotations arbitrated (2 → Drumming, 2 → Unsure, 1 kept Drumming); reviewers stored as codes R01, R02… (names local only) | corrects training labels and audit precision; trains gen 4 (`generations.audits`, train sites only) | `data/survey/review/packs/` |
 | Audit sample D4 | random sample of D4's full-survey events, 30 per class × `max_conf` bin (0.5 / 0.7 / 0.9 / 1.0), judged blind; train and heldout sites | 270 events | **precision of the full-survey events**; only train-site verdicts may ever train | `data/survey/review/audit_D4_*` |
 | Audit samples D1, D2, D3 | random sample per class × site × `max_conf` bin (3 per stratum for D1, 5 for D2 and D3), judged blind; presence candidates cut at the same time | D1 253 + 4 presence, D2 191, D3 143 (presence queues of D2, D3 empty) | as D4 | `data/survey/review/{audit,presence}_D{1,2,3}_*` |
 | Heldout audit events | the audit events of heldout sites that gen_2 keeps at the test floors (Drumming 0.5, Song 0.5, Call 0.9), cut into their 3 s windows; **frozen 2026-12-04** as at gen 3's evaluation (verdicts up to 2026-11-25T17:53:57), so the later Song floor (0.7) and the team's consensus do not change it | 150 events, 17 sites (Call 50 true / 2 false, Drumming 32 / 20, Song 32 / 14) | **test only**: how a generation filters gen_2's events (`evaluate.py --testset audit`) | `data/survey/review/audit_testset.csv` (+ `_settings.json`) |
+| Heldout audit events, gen 3 | the audit events of gen 3's full survey at heldout sites, at the survey floors (Drumming 0.5, Song 0.7, Call 0.9), every one judged blind by two team members (consensus or arbitration); **defined 2026-12-09, before gen 4 was trained**: verdicts as of 2026-12-09T16:52:54 (`audit_gen3_<drive>` queues, heldout rows) | 21 sites; Drumming 55 true / 24 false, Song 66 / 25, Call 121 / 4 (1 Unsure, left out); reported only: Song 0.5–0.7, 21 / 67 | **test only**: gen 4's rule 4 (how a generation filters gen 3's events) | `data/survey/review/audit_gen3_*` (frozen file written by `evaluate.py` on first use) |
 
 Snipe song and drumming are rare at the survey sites: drumming was confirmed at 2 of
 66 train sites and song at 4. Field recall for these classes therefore cannot be
@@ -170,19 +171,41 @@ song-like noises heard only at heldout sites (Bonnevaux scored 0/10 in the D3 au
 never available to learn from: that is the cost of an honest test on new sites. **Watch:**
 Song precision in the gen 3 audit, especially at heldout sites.
 
-**Full-survey audit, gen_3 (interim: 991 of 2 025 judged)** (`audit_full_gen3{,_train,_heldout}.csv`; weighted, site bootstrap):
+**Full-survey audit, gen_3 (final: 2 025 of 2 025 judged, team consensus + arbitration, 2026-12-09)**
+(`audit_full_gen3{,_train,_heldout}.csv`; weighted, site bootstrap):
 
 | Precision | Song 0.5–0.7 | Song 0.7–0.9 | Song ≥ 0.9 | Drumming 0.5–0.7 | Drumming ≥ 0.7 | Call ≥ 0.9 | **All kept** |
 |---|---|---|---|---|---|---|---|
-| train sites | 0.39 [0.26, 0.55] | 0.88 | 1.00 | 0.77 [0.52, 0.87] | 0.99–1.00 | 0.98 | 0.948 [0.909, 0.966] |
-| **heldout sites** | 0.18 [0.07, 0.48] | 0.84 | 0.98 | 0.73 | 0.99–1.00 | 0.97 | **0.937 [0.871, 0.964]** |
+| train sites (1 640) | 0.31 [0.15, 0.47] | 0.81 [0.61, 0.91] | 1.00 | 0.75 [0.48, 0.85] | 0.99–1.00 | 0.98 | 0.936 [0.889, 0.957] |
+| **heldout sites (385)** | 0.22 [0.06, 0.43] | 0.79 [0.37, 0.81] | 0.99 | 0.71 [0.19, 0.86] | 0.98–1.00 | 0.95 | **0.917 [0.836, 0.952]** |
 
 Gen_3's ×2.4 Song increase was mostly noise between 0.5 and 0.7 (≈ 2 150 false events
-estimated, at many sites). **Decision (from train-site verdicts only): Song kept from 0.7**
-(`min_event_conf: {Call: 0.9, Song: 0.7}`): kept Song precision 0.927 train / 0.897 heldout.
-Drumming stays at 0.5 (0.77 in the lowest bin; the horse confusion is gone). All kept events:
-0.947 [0.915, 0.963] (gen_2: 0.927). Errors are almost all → Noise; snipe classes are rarely
-confused (≤ 2 verdicts each way). Judging continues; numbers to be updated.
+estimated, at many sites). **Decision (from train-site verdicts only, on the interim 991
+verdicts): Song kept from 0.7** (`min_event_conf: {Call: 0.9, Song: 0.7}`). Drumming stays at
+0.5 (the horse confusion is gone). With every event judged by two team members, kept Song
+precision falls to 0.884 [0.741, 0.950] train / 0.868 [0.438, 0.880] heldout (interim: 0.927 /
+0.897): the team heard water rails among the songs (Song → Noise). All kept events: 0.933
+[0.896, 0.952] (interim 0.947; gen_2: 0.927). Errors are almost all → Noise; snipe classes are
+rarely confused (≤ 4 verdicts each way). The 0.7 Song floor stays: it was set on the interim
+train verdicts and is not re-tuned on these numbers.
+
+**Gen 4 plan** (rules fixed 2026-12-09, before training; nothing of gen 4 seen). Training
+(`make_generation.py --gen 4 --dry-run`): XC clips v2 (2 101: Call 633, Drumming 514, Song
+790, Noise 164) + every train-site survey verdict, now including the team's consensus and
+arbitration on gen 3's audit (3 144 judged items, 49 Unsure; 560 heldout verdicts left out)
+→ 4 635 survey windows (Call 1 574, Drumming 618, Song 849, Noise 1 594, water rails among
+the Noise); 6 736 clips in all (gen 3: 4 272). Same hyperparameters, seed 1. Adopt gen 4 for
+a full-survey re-run only if, against gen 3:
+1. XC test: no class's AP significantly lower (difference CI entirely below 0 fails);
+2. survey test set: false alarms / h (any class, ≥ 0.5) not significantly higher
+   (difference CI entirely above 0 fails; gen 3's rule 2 was judged on the point estimate);
+3. gen 2 heldout audit (150 events, frozen 2026-12-04): ≥ 90 % of the true events of each
+   class kept at its floors;
+4. gen 3 heldout audit (new, above): at the survey floors, ≥ 90 % of the true events of each
+   class kept (Drumming 55, Song 66, Call 121), and ≥ half of the false Song (25) and of the
+   false Drumming (24) events removed.
+Reported, no rule: Song 0.5–0.7 at heldout sites (21 true / 67 false: does gen 4 lift true
+songs over 0.7?), the XC mixture metrics.
 
 **Song–Drumming overlap, gen_3, survey thresholds** (dashboard panel "Song & Drumming together",
 computed in the page; kept events at Drumming 0.5, Song 0.7, Call 0.9; all sites):
@@ -306,27 +329,29 @@ clips of the changed recordings are updated (step 4), never by a full re-cut.
   activity counts at such sites are a lower bound.
 - `evaluate.py` keeps reporting the mixed-window metrics (gen 4 included).
 
-**XC training clips v2** (`update_clips.py`, `outputs/clips_v2/changes.csv`, 2026-12-08):
-the label pass and the team's consensus relabels applied to the clips of the 19 changed
-recordings only. The rest are hard links to v1, which is unchanged.
+**XC training clips v2** (`update_clips.py`, `outputs/clips_v2/changes.csv`; built 2026-12-08,
+rebuilt 2026-12-09 with `--force` after the arbitration): the label pass and the team's
+consensus and arbitration relabels applied to the clips of the 21 changed recordings only.
+The rest are hard links to v1, which is unchanged.
 
 | Class | v1 | removed | added | v2 |
 |---|---|---|---|---|
 | Call | 633 | 0 | 0 | 633 |
-| Drumming | 473 | 19 | 44 | 498 |
-| Song | 749 | 49 | 104 | 804 |
-| Noise | 184 | 22 | 0 | 162 |
+| Drumming | 473 | 19 | 60 | 514 |
+| Song | 749 | 59 | 100 | 790 |
+| Noise | 184 | 22 | 2 | 164 |
 
 Removed:
-- 26 box changed (mostly widened Song boxes);
-- 2 box deleted;
-- 18 new foreign overlap, plus 22 clips of the same boxes cut again;
+- 24 box changed (mostly widened Song boxes);
+- 4 box deleted;
+- 12 box relabelled (team consensus and arbitration: Song → Drumming, Noise, Unsure);
+- 16 new foreign overlap, plus 22 clips of the same boxes cut again;
 - 22 Noise windows lying on newly labelled sounds, i.e. 12 % of the XC Noise clips, mostly
   drumming that had no label.
 
 New boxes were cut with the November options read back from v1: `--runs 2 --foreign-tol 1.5`,
-tau 1.0, noise margin 0.5. Gen 4 trains on v2 (`generations.base_clips`), rebuilt with
-`--force` after the pack import adds its XC relabels.
+tau 1.0, noise margin 0.5. Gen 4 trains on v2 (`generations.base_clips`); v2 is frozen once gen 4 is built
+(later relabels go to a v3).
 
 ## Timeline
 
@@ -346,3 +371,4 @@ tau 1.0, noise margin 0.5. Gen 4 trains on v2 (`generations.base_clips`), rebuil
 - **2026-12-07**: sound atlas: clusters named by ear (`listen`), one gen 2 audit verdict corrected (Noise → Call) with `review.py --item`, atlas verdicts refreshed on re-embed, map in t-SNE / PCA / UMAP, 2D and 3D. Pack A11 received; imports held until every pack is back. Later: the Canard cluster re-heard, 9 sounds re-judged blind Noise → Call (13 items, all train sites; one-way corrections, so train-site precision drifts slightly up, heldout untouched); `review.py --item` now passes a verdict on to linked items (a copied gen 3 verdict and its gen 2 source); `audit_events.py report --dry-run` fixed. Mixtures: the models find both Drumming and Song in 2 % of the XC test windows holding both (table above); plan for a label pass and multi-label training.
 - **2026-12-08**: mixture label pass done (49 XC training recordings, `annotator.py --only`): 4.6 % [0, 9.3 %] of Drumming boxes gained Song, under the 10 % gate, so no XC test v2; 16 previously unlabelled drumming stretches found. No model trained on mixtures (decision above). XC training clips v2 built from the label fixes (`update_clips.py`), for gen 4; the November cut's options read back from its clips (`--foreign-tol 1.5`).
 - **2026-12-09**: last 9 review packs back (B02–B10): all 24 imported together (`import_verdicts.py`), agreement 91 % / kappa 0.88, 202 disagreements to arbitrate; XC labels changed, so `update_clips.py --force` is due before gen 4. Talk kit (`make_talk_kit.py`, `../presentation/`): generation figures and leakage checks (no field or XC leak; Call 0.9 threshold set on train + test sites of D4, same decision on train sites alone; test sites often within 1–2 km of a train site). Per threshold (gens 0–3, `evaluate.py` at 0.5 / 0.7 / 0.9): no field false alarm ≥ 0.9 for any gen, none ≥ 0.7 from gen 1 to 2 (gen 3: 0.10 / h); XC recall of gen 3 at the survey thresholds: Call (0.9) 59 %, Drumming (0.5) 75 %, Song (0.7) 72 %. Class colours unified (`common/colours.py`).
+- **2026-12-09 (later)**: arbitration of the 202 disagreements imported (arbiter R01; 118 of them R01 had answered, own answer kept on 92): every pack item has its final verdict; full-survey audit of gen 3 final (2 025 / 2 025): all kept 0.933 [0.896, 0.952], heldout 0.917 [0.836, 0.952], kept Song 0.88 (water rails); XC clips v2 rebuilt with the arbitration relabels (2 101 clips, 21 recordings). Sound atlas map v2 (`sound_atlas.py map` → `data/survey/atlas/map.html`): judged ⇄ detections switch, colours by context and acoustic measures (peak frequency, bandwidth, pulse rate, entropy, contrast, level), filters, a click panel with audio, spectrogram, the 10 nearest items and commands; media are small files next to the page (16 kbps MP3, 16-grey PNG); full event clips only for queued events (`clips`). Judged atlas: 5 593 items.
