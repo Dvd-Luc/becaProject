@@ -1,0 +1,12 @@
+key,value
+built,2026-12-09T16:55:14
+judgments,train (496); train_gen1 (250); audit_D1 (190); audit_D2 (154); audit_D3 (118); audit_D4 (228); presence_D1 (4); presence_D4 (64); audit_gen3_D1 (509); audit_gen3_D2 (255); audit_gen3_D3 (248); audit_gen3_D4 (628)
+audits,"{2: 'data/survey/full/gen_2/raw', 3: 'data/survey/full/gen_3/raw'}"
+conflicting_windows_left_out,0
+n_judged,3144
+as_of,
+base_clips,outputs/clips_v2
+params_from,models/final/gallinago_v0.tflite
+train_seed,1
+max_windows_per_item,3
+train_counts,"{'Call': 2207, 'Drumming': 1132, 'Noise': 1758, 'Song': 1639}"
