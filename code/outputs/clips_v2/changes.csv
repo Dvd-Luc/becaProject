@@ -1,8 +1,6 @@
 recording,label,action,reason,win_start,call_start,call_end,clip
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,removed,box changed,37.378,36.405,41.631,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0037.38s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,removed,box changed,39.285,36.405,41.631,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0039.29s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,removed,new foreign overlap,41.456,41.716,44.408,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0041.46s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,removed,new foreign overlap,41.525,41.716,44.408,outputs/clips/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0041.52s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,removed,box deleted,37.378,36.405,41.631,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0037.38s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,removed,box deleted,39.285,36.405,41.631,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0039.29s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,removed,box changed,55.509,45.996,57.074,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0055.51s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,removed,box changed,55.242,45.996,57.074,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0055.24s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,removed,box changed,71.031,71.382,73.918,outputs/clips/Song/Enkelbeckasin-spel-Timaden2010-04-20_0071.03s.wav
@@ -17,6 +15,8 @@ Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,rem
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,removed,box re-cut,4.788,5.277,10.730,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0004.79s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,removed,box re-cut,7.387,5.277,10.730,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0007.39s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,removed,new foreign overlap,9.674,5.277,10.730,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0009.67s.wav
+Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,removed,box relabelled,56.306,56.514,58.865,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0056.31s.wav
+Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,removed,box relabelled,55.996,56.514,58.865,outputs/clips/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0056.00s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Noise,removed,noise under a label,11.395,,,outputs/clips/Noise/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0011.39s.wav
 Enkelbeckasinmarkspel.mp3,Song,removed,box re-cut,9.656,0.000,12.529,outputs/clips/Song/Enkelbeckasinmarkspel_0009.66s.wav
 Enkelbeckasinmarkspel.mp3,Song,removed,box re-cut,7.393,0.000,12.529,outputs/clips/Song/Enkelbeckasinmarkspel_0007.39s.wav
@@ -28,6 +28,12 @@ Enkelbeckasinmarkspel.mp3,Song,removed,new foreign overlap,5.976,0.000,12.529,ou
 Enkelbeckasinmarkspel.mp3,Song,removed,new foreign overlap,3.773,0.000,12.529,outputs/clips/Song/Enkelbeckasinmarkspel_0003.77s.wav
 Enkelbeckasinmarkspel.mp3,Song,removed,box re-cut,0.857,0.000,12.529,outputs/clips/Song/Enkelbeckasinmarkspel_0000.86s.wav
 Enkelbeckasinmarkspel.mp3,Song,removed,box re-cut,0.000,0.000,12.529,outputs/clips/Song/Enkelbeckasinmarkspel_0000.00s.wav
+Enkelbeckasinmarkspel.mp3,Song,removed,box relabelled,15.386,15.531,22.019,outputs/clips/Song/Enkelbeckasinmarkspel_0015.39s.wav
+Enkelbeckasinmarkspel.mp3,Song,removed,box relabelled,17.590,15.531,22.019,outputs/clips/Song/Enkelbeckasinmarkspel_0017.59s.wav
+Enkelbeckasinmarkspel.mp3,Song,removed,box relabelled,20.587,15.531,22.019,outputs/clips/Song/Enkelbeckasinmarkspel_0020.59s.wav
+Enkelbeckasinmarkspel.mp3,Song,removed,box relabelled,14.887,15.531,22.019,outputs/clips/Song/Enkelbeckasinmarkspel_0014.89s.wav
+Enkelbeckasinmarkspel.mp3,Song,removed,box relabelled,17.051,15.531,22.019,outputs/clips/Song/Enkelbeckasinmarkspel_0017.05s.wav
+Enkelbeckasinmarkspel.mp3,Song,removed,box relabelled,19.430,15.531,22.019,outputs/clips/Song/Enkelbeckasinmarkspel_0019.43s.wav
 XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG.wav,Song,removed,box re-cut,15.355,16.875,21.323,outputs/clips/Song/XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG_0015.36s.wav
 XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG.wav,Song,removed,new foreign overlap,17.775,16.875,21.323,outputs/clips/Song/XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG_0017.78s.wav
 XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG.wav,Song,removed,box re-cut,20.165,16.875,21.323,outputs/clips/Song/XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG_0020.16s.wav
@@ -55,6 +61,10 @@ XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,removed,box changed,74.6
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,removed,box changed,77.509,66.178,82.461,outputs/clips/Song/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0077.51s.wav
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Song,removed,box changed,79.879,66.178,82.461,outputs/clips/Song/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0079.88s.wav
 XC154906-LIFE Dviete CD_05_Gallinago gallinago.mp3,Noise,removed,noise under a label,85.537,,,outputs/clips/Noise/XC154906-LIFE Dviete CD_05_Gallinago gallinago_0085.54s.wav
+XC181155-Snipe_01 odd display!!.mp3,Song,removed,box relabelled,16.919,18.538,19.842,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0016.92s.wav
+XC181155-Snipe_01 odd display!!.mp3,Song,removed,box relabelled,18.149,18.538,19.842,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0018.15s.wav
+XC181155-Snipe_01 odd display!!.mp3,Song,removed,box relabelled,23.669,24.063,26.273,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0023.67s.wav
+XC181155-Snipe_01 odd display!!.mp3,Song,removed,box relabelled,23.353,24.063,26.273,outputs/clips/Song/XC181155-Snipe_01 odd display!!_0023.35s.wav
 XC317690-common_snipe_10_husavik_06052016.mp3,Noise,removed,noise under a label,50.603,,,outputs/clips/Noise/XC317690-common_snipe_10_husavik_06052016_0050.60s.wav
 "XC477386-Common Snipe and Cuckoo, 22 May 2019, 0700HRS.mp3",Song,removed,box re-cut,17.973,7.345,19.669,"outputs/clips/Song/XC477386-Common Snipe and Cuckoo, 22 May 2019, 0700HRS_0017.97s.wav"
 "XC477386-Common Snipe and Cuckoo, 22 May 2019, 0700HRS.mp3",Song,removed,box re-cut,14.985,7.345,19.669,"outputs/clips/Song/XC477386-Common Snipe and Cuckoo, 22 May 2019, 0700HRS_0014.98s.wav"
@@ -89,25 +99,31 @@ XC920215-Common-Snipe-2.mp3,Noise,removed,noise under a label,22.869,,,outputs/c
 XC920215-Common-Snipe-2.mp3,Noise,removed,noise under a label,26.492,,,outputs/clips/Noise/XC920215-Common-Snipe-2_0026.49s.wav
 XC920215-Common-Snipe-2.mp3,Noise,removed,noise under a label,38.775,,,outputs/clips/Noise/XC920215-Common-Snipe-2_0038.78s.wav
 XC920215-Common-Snipe-2.mp3,Noise,removed,noise under a label,42.367,,,outputs/clips/Noise/XC920215-Common-Snipe-2_0042.37s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,2.666,4.016,4.852,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0002.67s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,3.032,4.016,4.852,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0003.03s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,28.458,26.934,31.297,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0028.46s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,29.183,26.934,31.297,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0029.18s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,37.127,36.155,45.377,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0037.13s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,37.777,36.155,45.377,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0037.78s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,40.080,36.155,45.377,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0040.08s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,47.599,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0047.60s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,54.213,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0054.21s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,55.845,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0055.84s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,56.314,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0056.31s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,70.001,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0070.00s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,71.065,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0071.06s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,75.317,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0075.32s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,76.781,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0076.78s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,77.835,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0077.83s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,79.136,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0079.14s.wav
-Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,92.905,94.403,95.802,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0092.91s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,2.451,4.016,4.852,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0002.45s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,2.666,4.016,4.852,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0002.67s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,29.311,26.934,31.297,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0029.31s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,29.805,26.934,31.297,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0029.80s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,35.659,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0035.66s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,35.904,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0035.90s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,38.542,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0038.54s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,38.773,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0038.77s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,40.963,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0040.96s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,41.338,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0041.34s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,43.464,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0043.46s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,44.314,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0044.31s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,44.336,36.155,45.377,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0044.34s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,47.280,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0047.28s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,53.791,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0053.79s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,54.806,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0054.81s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,56.136,45.996,58.119,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0056.14s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,70.679,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0070.68s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,70.754,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0070.75s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,75.634,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0075.63s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,76.471,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0076.47s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,78.443,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0078.44s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Song,added,new or changed box,78.616,71.099,80.338,outputs/clips_v2/Song/Enkelbeckasin-spel-Timaden2010-04-20_0078.62s.wav
 Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,93.551,94.403,95.802,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0093.55s.wav
+Enkelbeckasin-spel-Timaden2010-04-20.mp3,Drumming,added,new or changed box,93.641,94.403,95.802,outputs/clips_v2/Drumming/Enkelbeckasin-spel-Timaden2010-04-20_0093.64s.wav
 Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25.mp3,Drumming,added,new or changed box,11.757,12.783,13.690,outputs/clips_v2/Drumming/Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25_0011.76s.wav
 Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25.mp3,Drumming,added,new or changed box,11.896,12.783,13.690,outputs/clips_v2/Drumming/Enkelbeckasin-spelande-Stong-Myvatn-2011-05-30-kl.18.34-00.25_0011.90s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,added,new or changed box,3.781,5.277,10.730,outputs/clips_v2/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0003.78s.wav
@@ -115,8 +131,10 @@ Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,add
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,added,new or changed box,6.660,5.277,10.730,outputs/clips_v2/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0006.66s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Drumming,added,new or changed box,6.705,5.277,10.730,outputs/clips_v2/Drumming/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0006.71s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Song,added,new or changed box,9.831,9.229,12.260,outputs/clips_v2/Song/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0009.83s.wav
+Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Noise,added,new or changed box,56.105,56.514,58.865,outputs/clips_v2/Noise/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0056.10s.wav
+Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Noise,added,new or changed box,56.443,56.514,58.865,outputs/clips_v2/Noise/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0056.44s.wav
 Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Song,added,new or changed box,88.574,90.446,91.352,outputs/clips_v2/Song/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0088.57s.wav
-Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Song,added,new or changed box,89.125,90.446,91.352,outputs/clips_v2/Song/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0089.12s.wav
+Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.mp3,Song,added,new or changed box,89.209,90.446,91.352,outputs/clips_v2/Song/Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43_0089.21s.wav
 Enkelbeckasinmarkspel.mp3,Song,added,new or changed box,0.000,0.000,12.529,outputs/clips_v2/Song/Enkelbeckasinmarkspel_0000.00s.wav
 Enkelbeckasinmarkspel.mp3,Song,added,new or changed box,0.217,0.000,12.529,outputs/clips_v2/Song/Enkelbeckasinmarkspel_0000.22s.wav
 Enkelbeckasinmarkspel.mp3,Song,added,new or changed box,1.229,0.000,12.529,outputs/clips_v2/Song/Enkelbeckasinmarkspel_0001.23s.wav
@@ -125,6 +143,12 @@ Enkelbeckasinmarkspel.mp3,Song,added,new or changed box,7.057,0.000,12.529,outpu
 Enkelbeckasinmarkspel.mp3,Song,added,new or changed box,8.610,0.000,12.529,outputs/clips_v2/Song/Enkelbeckasinmarkspel_0008.61s.wav
 Enkelbeckasinmarkspel.mp3,Song,added,new or changed box,9.998,0.000,12.529,outputs/clips_v2/Song/Enkelbeckasinmarkspel_0010.00s.wav
 Enkelbeckasinmarkspel.mp3,Drumming,added,new or changed box,12.520,12.628,15.490,outputs/clips_v2/Drumming/Enkelbeckasinmarkspel_0012.52s.wav
+Enkelbeckasinmarkspel.mp3,Drumming,added,new or changed box,14.407,15.531,22.019,outputs/clips_v2/Drumming/Enkelbeckasinmarkspel_0014.41s.wav
+Enkelbeckasinmarkspel.mp3,Drumming,added,new or changed box,14.997,15.531,22.019,outputs/clips_v2/Drumming/Enkelbeckasinmarkspel_0015.00s.wav
+Enkelbeckasinmarkspel.mp3,Drumming,added,new or changed box,16.696,15.531,22.019,outputs/clips_v2/Drumming/Enkelbeckasinmarkspel_0016.70s.wav
+Enkelbeckasinmarkspel.mp3,Drumming,added,new or changed box,17.227,15.531,22.019,outputs/clips_v2/Drumming/Enkelbeckasinmarkspel_0017.23s.wav
+Enkelbeckasinmarkspel.mp3,Drumming,added,new or changed box,19.027,15.531,22.019,outputs/clips_v2/Drumming/Enkelbeckasinmarkspel_0019.03s.wav
+Enkelbeckasinmarkspel.mp3,Drumming,added,new or changed box,19.350,15.531,22.019,outputs/clips_v2/Drumming/Enkelbeckasinmarkspel_0019.35s.wav
 XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG.wav,Drumming,added,new or changed box,6.564,8.081,9.498,outputs/clips_v2/Drumming/XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG_0006.56s.wav
 XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG.wav,Drumming,added,new or changed box,7.307,8.081,9.498,outputs/clips_v2/Drumming/XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG_0007.31s.wav
 XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG.wav,Song,added,new or changed box,16.185,16.875,21.323,outputs/clips_v2/Song/XC1003873-30052025_011-tisnes-em272-ebekk-vipe-SANDSVALE_DROPRIG_0016.18s.wav

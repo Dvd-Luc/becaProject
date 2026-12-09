@@ -1,5 +1,5 @@
 {
-  "built": "2026-12-08T15:33:24",
+  "built": "2026-12-09T16:46:21",
   "settings": {
     "base": "outputs/clips",
     "out": "outputs/clips_v2",
@@ -16,10 +16,10 @@
   },
   "change_logs": {
     "data/mixture_pass/changes.csv": 56,
-    "data/annotation_labels/corrections.csv": 2
+    "data/annotation_labels/corrections.csv": 11
   },
-  "recordings_updated": 19,
-  "clips": 2097,
-  "removed": 90,
-  "added": 148
+  "recordings_updated": 21,
+  "clips": 2101,
+  "removed": 100,
+  "added": 162
 }
