@@ -221,6 +221,11 @@ atlas:                                    # sound_atlas.py: BirdNET embeddings, 
     default: tsne-2                       # layout shown first
     umap_neighbors: 15                    # UMAP: neighbourhood size (larger = more global structure)
     umap_min_dist: 0.1                    # UMAP: how tightly points may pack
+  media:                                  # map: 5 s MP3 + spectrogram per train-site / XC item (atlas.dir/media/)
+    mp3_kbps: 16                          # constant bitrate: 16 = ~10 KB per 5 s, keeps 0-5.5 kHz (32: 0-7.3 kHz)
+    spec_rows: 64                         # spectrogram: 0-8 kHz in 64 rows (125 Hz each)
+    spec_cols: 120                        # 5 s in 120 columns (~40 ms each)
+    spec_levels: 16                       # grey levels from the background (white) to the loudest (4-bit PNG, ~2 KB)
 
 # ---------- mixtures: Drumming + Song in the same window (plan in .claude/notes/mixtures.md) ----------
 mixtures:

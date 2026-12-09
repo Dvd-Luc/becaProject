@@ -1,16 +1,20 @@
 """Sound atlas: BirdNET embeddings of judged windows and detections; search by example, clusters, map.
 
     python src/survey/sound_atlas.py embed --source judged --dry-run    # windows to embed, write nothing
-    python src/survey/sound_atlas.py embed --source judged              # embed them (resumable)
+    python src/survey/sound_atlas.py embed --source judged              # embed + measure them (resumable)
+    python src/survey/sound_atlas.py embed --source detections --drive D1 --root /mnt/d --dry-run
     python src/survey/sound_atlas.py embed --source detections --drive D1 --root /mnt/d --limit 20
     python src/survey/sound_atlas.py embed --source detections --drive D1 --root /mnt/d
     python src/survey/sound_atlas.py search --query <item_id | file.wav> --name rails   # most similar items
     python src/survey/sound_atlas.py search --query <item_id> --name rails --scope detections --queue
+    python src/survey/sound_atlas.py clips --name rails --drive D1 --root /mnt/d --dry-run
+    python src/survey/sound_atlas.py clips --name rails --drive D1 --root /mnt/d   # a queue's event clips
     python src/survey/sound_atlas.py clusters                           # groups of judged false positives
     python src/survey/sound_atlas.py listen --dry-run                   # clusters to name, write nothing
     python src/survey/sound_atlas.py listen                             # hear each cluster, name its sound
     python src/survey/sound_atlas.py listen --cluster 3                 # one cluster only
-    python src/survey/sound_atlas.py map                                # local page of the whole atlas
+    python src/survey/sound_atlas.py map --dry-run                      # items and media to build
+    python src/survey/sound_atlas.py map                                # local page: judged + detections
     python src/survey/sound_atlas.py map --search rails                 # ... with a search drawn on it
     python src/survey/sound_atlas.py figure --search rails              # one image explaining a search
 
@@ -28,8 +32,14 @@ embed     judged       every window of the judged items, placed on the file grid
                        (review.dir/audit_testset.csv).
           detections   the best <= 3 windows of every event of one drive in
                        drive_detection.dir/events.csv, read on the plugged-in drive (or a copy,
-                       --root), plus a 16 kHz MP3 clip of each event +- atlas.context_s, so a
-                       queued event can be judged without plugging the drive again.
+                       --root), plus the map media of each train-site event (5 s MP3 and
+                       spectrogram, see map). Full event clips are cut only for queued
+                       events (clips).
+          Every window also gets acoustic measures, on the audio BirdNET reads (150 Hz-12 kHz):
+          peak frequency, bandwidth (5-95 % of the energy), level, contrast (how much a sound
+          stands out of the background), pulse rate (peak of the amplitude envelope's
+          spectrum, 1.5-30 Hz) and entropy (0 = pure tone, 1 = white noise). They describe the
+          whole 3 s window, background included, and colour the map.
           Resumable: windows already embedded are skipped, but their verdicts are refreshed
           (re-run embed after new verdicts: seconds). settings.json records the model
           (file hash) and the audio settings; a change stops the run (--force re-embeds).
@@ -39,7 +49,11 @@ search    The query (an item_id or window_id of the atlas, or an audio file: the
           only) the train-site results not judged yet are frozen as a review queue
           atlas_<name>, judged blind with review.py --queue atlas --name <name>, and read by
           make_generation.py as training material. A queue needs a train-site or XC seed
-          (or an audio file): heldout items may be explored, never queued.
+          (or an audio file): heldout items may be explored, never queued. Its event clips
+          (event +- atlas.context_s) are cut from the drives: --drive D --root PATH here, or
+          clips later, once per drive.
+clips     Cut the missing event clips of a frozen atlas queue (--name) that are on the
+          plugged-in drive (--drive, --root); prints what is still missing on other drives.
 clusters  Judged false positives (an event of a class judged Noise) grouped by sound
           (HDBSCAN on PCA-reduced item embeddings): size, classes predicted, sites, and the
           train-site items nearest each cluster centre, to listen to and name the confusers.
@@ -53,16 +67,28 @@ listen    One window per cluster (GUI): the spectrograms of its 5 train-site ite
           Keys: 1-5 or a click play one item, Space plays all, m 5 more items, Enter types
           the name (Enter saves, Esc cancels), n / right next cluster, b / left previous,
           q quits. --cluster K: that cluster only.
-map       Every item on one local page, in several layouts (atlas.map: t-SNE, PCA, UMAP, in
-          2D and 3D; buttons switch between them; 3D: drag to rotate, scroll to zoom), coloured
-          by verdict, predicted class or cluster, with the cluster names, hover details and
-          audio for cluster representatives. Each layout shows how much it keeps: the share
-          of each item's 10 nearest neighbours still nearest on the map (all methods), and
-          for PCA the share of the variance its axes keep (t-SNE and UMAP axes mean nothing).
+map       One local page (atlas.dir/map.html) with a switch between the judged items and the
+          detections (each embedded drive). Layouts (atlas.map: t-SNE, PCA, UMAP, in 2D and
+          3D; 3D: drag to rotate, scroll to zoom), each with how much it keeps: the share of
+          each item's 10 nearest neighbours still nearest on the map, and for PCA the share
+          of the variance and what each axis follows (Spearman rho with the measures, time
+          and score; descriptive, the items of a site are not independent). t-SNE and UMAP
+          axes mean nothing. Colours: verdict, predicted class, false-alarm cluster (named by
+          listen), neighbours disagreeing with the verdict (a possible label error), source,
+          split, drive, generation, BirdNET score, time of day, day of year, each measure.
+          Filters: source, split, verdict, predicted class, site. A click on a point: its
+          details, 5 s of audio and a spectrogram (0-8 kHz), its 10 nearest items (in the full
+          embedding, not on the map), for a detection its 5 nearest judged items, and commands
+          to copy (search --queue, review.py --item, listen --cluster).
+          Media: one 5 s MP3 (constant atlas.media.mp3_kbps, 16 kHz) and one small
+          16-grey PNG per train-site / XC item, next to the page in atlas.dir/media/<scope>/
+          (judged: built here; detections: by embed). Heldout items get none, and no command.
+          Re-judging items because the atlas flags them biases the train-site precision
+          estimates (the heldout ones are untouched).
           Layouts are cached in atlas.dir/projections/ (recomputed when the items change,
           or --force): a first run takes minutes, later ones seconds.
-          --search NAME draws search_<name>.csv on it: the seed (star) and its 20 nearest
-          items (ringed, numbered), each playable (5 s around its window).
+          --search NAME draws search_<name>.csv on it: the seed and its 20 nearest items
+          (ringed, numbered).
 figure    --search NAME: one image explaining a search: the map with the seed and its 20
           nearest items, the similarity of every item to the seed, and the spectrograms of
           the seed and its 5 nearest items.
@@ -72,18 +98,21 @@ verdicts must never estimate precision (audit_events.py report reads only audit 
 presence queues). Cluster names describe false alarms already judged: they never change a
 verdict.
 
-Writes, under atlas.dir (gitignored):
-    judged/index.csv, judged/embeddings.npy, judged/settings.json
-    detections/<drive>/index.csv, embeddings.npy, settings.json, clips/<event_id>.mp3
-    audio/<item_id>.mp3                     map audio cache
+Writes, under atlas.dir (gitignored, local: site names inside):
+    judged/index.csv, embeddings.npy, settings.json, measures.csv, measures.json
+    detections/<drive>/index.csv, embeddings.npy, settings.json, measures.csv, measures.json
+    detections/<drive>/clips/<event_id>.mp3   clips: event clips of queued events
+    media/<scope>/<item>.mp3, <item>.png, media.json   map audio and spectrograms
     projections/<scope>/<method>_<dims>d.npz  map layouts (cache)
+    map.html                                  the map page (open it in a browser)
+    items_<scope>.csv                         every item of the map: verdict, context,
+                                              measures, coordinates of each layout
 Writes, under results/survey/atlas/:
     search_<name>.csv                       ranked results, rank 0 = the seed (committed)
     search_<name>.png                       figure --search (gitignored: an image)
     clusters.csv, cluster_items.csv         clusters of false positives (committed)
     cluster_names.csv                       listen: name of each item heard (append-only,
                                             last row of an item wins; committed)
-    map.html                                the map page (gitignored: audio inside)
     <review.dir>/atlas_<name>_queue.csv     search --queue: frozen review queue
 
 Run from code/.
@@ -98,7 +127,7 @@ import re
 import sys
 import time
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
@@ -106,7 +135,7 @@ import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from make_generation import windows_of  # noqa: E402
-from make_review_packs import encode  # noqa: E402
+from make_review_packs import cut_audio, encode  # noqa: E402
 from review import QUEUE_HEADER, audit_queue_name, load_judgments  # noqa: E402
 
 from common.colours import CLASS_COLOURS  # noqa: E402
@@ -131,6 +160,17 @@ PAGE = 5                         # items shown at once by listen
 LAYOUT_VERSION = 1               # bump when the layout code changes: cached layouts are recomputed
 METHOD_NAMES = {"tsne": "t-SNE", "pca": "PCA", "umap": "UMAP"}
 NEIGHBOURS_K = 10                # neighbours_kept: nearest items compared
+MEASURES = ["peak_hz", "bandwidth_hz", "level_db", "contrast_db", "pulse_hz", "entropy"]
+MEASURE_SETTINGS = {"version": 1, "band_hz": [150, 12000], "frame_s": 0.025, "envelope_hop_s": 0.005,
+                    "pulse_range_hz": [1.5, 30]}   # a change re-measures every window (measures.json)
+NUMBER_NAMES = {"score": "BirdNET score", "hour": "time of day", "day": "day of year",
+                "peak_hz": "peak frequency", "bandwidth_hz": "bandwidth", "level_db": "level",
+                "contrast_db": "contrast", "pulse_hz": "pulse rate", "entropy": "entropy",
+                "disagree": "neighbours disagreeing"}
+MEDIA_RATE = 16000               # map MP3s and spectrograms: 0-8 kHz
+NEAR_JUDGED_K = 5                # detections map: nearest judged items listed for an event
+FILE_TIME = re.compile(r"(\d{8})_(\d{6})(?:_(\d+))?$")   # file / clip ids: date_time[_clip offset s]
+TIME_EPOCH = datetime(1900, 1, 1)                         # map page: times in minutes since then (the page uses it too)
 
 
 # ---------------------------------------------------------------- embedding
@@ -171,7 +211,13 @@ def read_window(path, read_s):
 
 
 class BirdnetEmbedder:
-    """Embeds lists of (audio path, start) windows with BirdNET's base model."""
+    """Embeds lists of (audio path, start) windows with BirdNET's base model.
+
+    Attributes:
+        settings (dict): birdnet_settings().
+        measured (dict): (audio path, start rounded to ms) -> window_measures() of every window
+            embedded, so measure_into() need not read the audio a second time.
+    """
 
     def __init__(self, threads):
         """Configure BirdNET.
@@ -180,9 +226,10 @@ class BirdnetEmbedder:
             threads (int): TFLite threads.
         """
         self.settings = birdnet_settings(threads)
+        self.measured = {}
 
     def __call__(self, windows):
-        """Embeddings of a batch of windows.
+        """Embeddings of a batch of windows (their acoustic measures are kept in self.measured).
 
         Args:
             windows (list[tuple[str, float]]): (audio path, start s).
@@ -191,8 +238,179 @@ class BirdnetEmbedder:
             numpy.ndarray: float32, shape (len(windows), 1024).
         """
         from birdnet_analyzer import model
-        batch = np.stack([read_window(path, start) for path, start in windows])
-        return np.asarray(model.embeddings(batch), dtype=np.float32)
+        samples = [read_window(path, start) for path, start in windows]
+        for (path, start), signal in zip(windows, samples, strict=True):
+            self.measured[(str(path), round(float(start), 3))] = window_measures(signal, RATE)
+        return np.asarray(model.embeddings(np.stack(samples)), dtype=np.float32)
+
+
+# ---------------------------------------------------------------- acoustic measures and context
+def window_measures(samples, rate):
+    """Acoustic measures of one window, to colour the map and read its axes.
+
+    Computed on the audio BirdNET reads (48 kHz, then a 150 Hz-12 kHz band). A window
+    measure describes everything in the 3 s, background included, not the call alone.
+
+    Args:
+        samples (numpy.ndarray): Mono samples (zero padding past the end of the file is ignored).
+        rate (int): Sample rate.
+
+    Returns:
+        dict[str, str]: MEASURES -> value as text, all "" for a silent or too short window:
+            peak_hz (frequency of the most energy), bandwidth_hz (5-95 % of the energy),
+            level_db (band energy, dB re full scale), contrast_db (95th - 5th percentile of
+            25 ms frame energies: how much a sound stands out of the background), pulse_hz
+            (peak of the amplitude envelope's spectrum, 1.5-30 Hz: pulses or wing beats per
+            second), entropy (0 = a pure tone ... 1 = white noise).
+    """
+    from scipy.signal import butter, sosfiltfilt, welch
+    samples = np.trim_zeros(np.asarray(samples, dtype=np.float64), "b")
+    low, high = MEASURE_SETTINGS["band_hz"]
+    if len(samples) < rate // 2 or not np.any(samples):
+        return dict.fromkeys(MEASURES, "")
+    freqs, power = welch(samples, rate, nperseg=2048)
+    keep = (freqs >= low) & (freqs <= high)
+    freqs, power = freqs[keep], power[keep]
+    total = float(power.sum())
+    if total <= 0:
+        return dict.fromkeys(MEASURES, "")
+    share = np.cumsum(power) / total
+    f_low, f_high = freqs[np.searchsorted(share, 0.05)], freqs[min(np.searchsorted(share, 0.95), len(freqs) - 1)]
+    fraction = power[power > 0] / total
+    entropy = float(-(fraction * np.log(fraction)).sum() / np.log(len(power)))
+    band = sosfiltfilt(butter(4, [low, high], btype="band", fs=rate, output="sos"), samples)
+    frame = int(MEASURE_SETTINGS["frame_s"] * rate)
+    n_frames = len(band) // frame
+    frame_db = 10 * np.log10(np.mean(band[:n_frames * frame].reshape(n_frames, frame) ** 2, axis=1) + 1e-12)
+    hop = int(MEASURE_SETTINGS["envelope_hop_s"] * rate)
+    n_hops = len(band) // hop
+    envelope = np.sqrt(np.mean(band[:n_hops * hop].reshape(n_hops, hop) ** 2, axis=1))
+    envelope = (envelope - envelope.mean()) * np.hanning(n_hops)
+    modulation = np.abs(np.fft.rfft(envelope, n=8192))
+    mod_freqs = np.fft.rfftfreq(8192, d=hop / rate)
+    lo_pulse, hi_pulse = MEASURE_SETTINGS["pulse_range_hz"]
+    in_range = (mod_freqs >= lo_pulse) & (mod_freqs <= hi_pulse)
+    return {"peak_hz": f"{freqs[np.argmax(power)]:.0f}", "bandwidth_hz": f"{f_high - f_low:.0f}",
+            "level_db": f"{10 * np.log10(total * (freqs[1] - freqs[0]) + 1e-12):.1f}",
+            "contrast_db": f"{np.percentile(frame_db, 95) - np.percentile(frame_db, 5):.1f}",
+            "pulse_hz": f"{mod_freqs[in_range][np.argmax(modulation[in_range])]:.2f}", "entropy": f"{entropy:.3f}"}
+
+
+def read_measures(folder):
+    """Measures of the windows of one store, if made with the current MEASURE_SETTINGS.
+
+    Args:
+        folder (Path): Store folder.
+
+    Returns:
+        dict[str, dict]: window_id -> measures row ({} if none or made with other settings).
+    """
+    path, settings_path = folder / "measures.csv", folder / "measures.json"
+    if not path.exists() or not settings_path.exists() \
+            or json.loads(settings_path.read_text(encoding="utf-8")) != MEASURE_SETTINGS:
+        return {}
+    return {row["window_id"]: row for row in read_dicts(path)}
+
+
+def save_measures(folder, measured):
+    """Write the measures of one store (measures.csv + measures.json).
+
+    Args:
+        folder (Path): Store folder.
+        measured (dict[str, dict]): window_id -> measures row.
+    """
+    folder.mkdir(parents=True, exist_ok=True)
+    write_dicts(folder / "measures.csv", ["window_id"] + MEASURES, list(measured.values()))
+    (folder / "measures.json").write_text(json.dumps(MEASURE_SETTINGS, indent=1) + "\n", encoding="utf-8")
+
+
+def measure_into(folder, rows, reader=read_window, known=None, dry_run=False):
+    """Measure the windows of a store not measured yet (resumable, saving as it goes).
+
+    Args:
+        folder (Path): Store folder.
+        rows (list[dict]): Index rows of the windows to have (their audio must exist).
+        reader (Callable): (audio path, start s) -> 48 kHz samples (read_window).
+        known (dict | None): (audio path, start rounded to ms) -> measures already computed
+            while embedding (BirdnetEmbedder.measured).
+        dry_run (bool): Count only.
+
+    Returns:
+        tuple[int, int]: (windows measured before, windows measured now (to measure, dry run)).
+    """
+    measured = read_measures(folder)
+    before = len(measured)
+    todo = [row for row in rows if row["window_id"] not in measured]
+    if dry_run or not todo:
+        return before, len(todo)
+    known = known or {}
+    for k, row in enumerate(todo):
+        values = known.get((row["audio_path"], round(float(row["read_s"]), 3)))
+        if values is None:
+            values = window_measures(reader(row["audio_path"], float(row["read_s"])), RATE)
+        measured[row["window_id"]] = {"window_id": row["window_id"], **values}
+        if (k + 1) % SAVE_EVERY == 0 or k + 1 == len(todo):
+            save_measures(folder, measured)
+    return before, len(todo)
+
+
+def site_drives(cfg):
+    """The drive of each survey site.
+
+    Args:
+        cfg (dict): Project config (survey.dir).
+
+    Returns:
+        dict[str, str]: site -> drive ({} if sites.csv is missing).
+    """
+    path = Path(cfg["survey"]["dir"]) / "sites.csv"
+    return {row["site"]: row["drive"] for row in read_dicts(path)} if path.exists() else {}
+
+
+def xc_dates(cfg):
+    """Recording date and time of each XC training clip, from the Xeno-canto metadata.
+
+    Args:
+        cfg (dict): Project config (xc.clips_dir, xc.metadata_csv, xc.file_col).
+
+    Returns:
+        dict[str, tuple[str, str]]: clip file name -> (date, time) as Xeno-canto writes them.
+    """
+    clips_meta, xc_meta = Path(cfg["xc"]["clips_dir"]) / "metadata.csv", Path(cfg["xc"].get("metadata_csv", ""))
+    if not clips_meta.exists() or not xc_meta.is_file():
+        return {}
+    file_col = cfg["xc"].get("file_col", "file-name")
+    when = {row[file_col]: (row.get("date", ""), row.get("time", "")) for row in read_dicts(xc_meta)}
+    return {Path(row["clip"]).name: when.get(row["recording"], ("", "")) for row in read_dicts(clips_meta)}
+
+
+def item_time(item, xc_when):
+    """When an item was recorded.
+
+    Survey items: the date_time in their file or clip id (survey clips add their offset in
+    the file, the last number of the id), plus the event start. XC clips: the date and time
+    the recordist gave.
+
+    Args:
+        item (dict): Atlas row.
+        xc_when (dict): xc_dates().
+
+    Returns:
+        tuple[datetime | None, bool]: (the time, whether the clock time is known).
+    """
+    if item["source"] == "xc":
+        date, clock = xc_when.get(Path(item["audio_path"]).name, ("", ""))
+        for text, pattern in ((f"{date} {clock}", "%Y-%m-%d %H:%M"), (date, "%Y-%m-%d")):
+            try:
+                return datetime.strptime(text, pattern), pattern.endswith("%M")
+            except ValueError:
+                continue
+        return None, False
+    match = FILE_TIME.search(item.get("file_id") or "")
+    if not match:
+        return None, False
+    start = datetime.strptime(match[1] + match[2], "%Y%m%d%H%M%S")
+    return start + timedelta(seconds=float(match[3] or 0) + float(item.get("event_start_s") or 0)), True
 
 
 # ---------------------------------------------------------------- the windows to embed
@@ -279,6 +497,9 @@ def judged_windows(cfg):
 def detection_windows(cfg, drive, root, context_s, limit=None):
     """Index rows of every kept event of one drive: its best <= 3 windows (read on the drive).
 
+    Each row names the event clip (event +- context_s) a review queue would play; the clip is
+    cut only if the event is queued (sound_atlas.py clips).
+
     Args:
         cfg (dict): Project config.
         drive (str): Drive name.
@@ -287,22 +508,20 @@ def detection_windows(cfg, drive, root, context_s, limit=None):
         limit (int | None): First N events only (tests).
 
     Returns:
-        tuple[list[dict], dict[str, tuple]]: (rows keyed by INDEX_HEADER, event_id -> (audio path,
-            clip start s, clip length s) of the clips to write).
+        list[dict]: Rows keyed by INDEX_HEADER.
     """
     out_dir = Path(cfg["drive_detection"]["dir"])
     files = {row["file_id"]: row for row in read_dicts(out_dir / "files" / f"{drive}_files.csv")}
     events = [row for row in read_dicts(out_dir / "events.csv") if row["drive"] == drive][:limit]
     max_n, gen = int(cfg["generations"].get("max_windows_per_item", 3)), cfg["drive_detection"]["gen"]
     atlas_dir = Path(cfg["atlas"]["dir"]) / "detections" / drive / "clips"
-    rows, clips = [], {}
+    rows = []
     for event in events:
         start_s, end_s = float(event["start_s"]), float(event["end_s"])
         event_id = f"{event['file_id']}_{event['label']}_{int(start_s)}"
         audio = root / files[event["file_id"]]["rel_path"]
         clip_start = max(0.0, start_s - context_s)
         clip_path = atlas_dir / f"{event_id}.mp3"
-        clips[event_id] = (audio, clip_start, end_s - clip_start + context_s, clip_path)
         item = {"kind": "event", "clip_id": event["file_id"], "start_s": start_s, "end_s": end_s,
                 "predicted": event["label"]}
         for start in windows_of(item, out_dir / "raw", max_n):
@@ -312,7 +531,7 @@ def detection_windows(cfg, drive, root, context_s, limit=None):
                          "audio_path": str(audio), "read_s": f"{start:.3f}", "start_s": f"{start:.1f}",
                          "clip_path": str(clip_path), "clip_start_s": f"{clip_start:.3f}",
                          "file_id": event["file_id"], "event_start_s": f"{start_s:.1f}", "event_end_s": f"{end_s:.1f}"})
-    return rows, clips
+    return rows
 
 
 # ---------------------------------------------------------------- the store
@@ -329,6 +548,24 @@ def store_paths(cfg, scope, drive=None):
     """
     base = Path(cfg["atlas"]["dir"]) / scope
     return base / drive if drive else base
+
+
+def scope_folders(cfg, scope):
+    """The store folders of one or both scopes.
+
+    Args:
+        cfg (dict): Project config.
+        scope (str): "judged", "detections" or "all".
+
+    Returns:
+        list[Path]: Folders (detections: one per embedded drive).
+    """
+    folders = []
+    if scope in ("judged", "all"):
+        folders.append(store_paths(cfg, "judged"))
+    if scope in ("detections", "all"):
+        folders += sorted(p for p in store_paths(cfg, "detections").glob("*") if (p / "index.csv").exists())
+    return folders
 
 
 def read_store(folder):
@@ -424,13 +661,8 @@ def load_scope(cfg, scope):
     Returns:
         tuple[list[dict], numpy.ndarray]: (rows, embeddings normalised to unit length).
     """
-    folders = []
-    if scope in ("judged", "all"):
-        folders.append(store_paths(cfg, "judged"))
-    if scope in ("detections", "all"):
-        folders += sorted(p for p in store_paths(cfg, "detections").glob("*") if (p / "index.csv").exists())
     rows, parts = [], []
-    for folder in folders:
+    for folder in scope_folders(cfg, scope):
         folder_rows, vectors = read_store(folder)
         rows += folder_rows
         parts.append(vectors)
@@ -716,24 +948,338 @@ def cached_layout(cfg, scope, items, vectors, method, dims, force=False):
     return coords, variance, kept, False
 
 
+# ---------------------------------------------------------------- map media (small files next to the page)
+def media_name(item_id):
+    """File name stem of an item's media (the page computes the same from the item id).
+
+    Args:
+        item_id (str): Item id.
+
+    Returns:
+        str: The id with every character but A-Z a-z 0-9 _ . - replaced by _.
+    """
+    return re.sub(r"[^A-Za-z0-9_.-]", "_", item_id)
+
+
+def media_paths(cfg, scope, item_id):
+    """The MP3 and spectrogram of one item.
+
+    Args:
+        cfg (dict): Project config (atlas.dir).
+        scope (str): "judged" or "detections".
+        item_id (str): Item id.
+
+    Returns:
+        tuple[Path, Path]: (mp3, png) in atlas.dir/media/<scope>/.
+    """
+    stem = Path(cfg["atlas"]["dir"]) / "media" / scope / media_name(item_id)
+    return stem.with_name(stem.name + ".mp3"), stem.with_name(stem.name + ".png")
+
+
+def write_mp3(samples, path, kbps):
+    """Save samples (MEDIA_RATE) as a constant-bitrate MP3: small, 0 to ~5.5 kHz at 16 kbps.
+
+    libsndfile spreads compression_level 0-1 over MPEG-2 layer III's 160-8 kbps; LAME takes
+    the nearest allowed rate.
+
+    Args:
+        samples (numpy.ndarray): Mono samples at MEDIA_RATE.
+        path (Path): Output file.
+        kbps (int): Bitrate (8-160).
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    sf.write(str(path), samples, MEDIA_RATE, format="MP3", subtype="MPEG_LAYER_III", bitrate_mode="CONSTANT",
+             compression_level=min(1.0, max(0.0, (160 - float(kbps)) / 152)))
+
+
+def write_spectrogram(samples, path, media_cfg):
+    """Save a small spectrogram (0-8 kHz, a few grey levels, loud = dark) as a palette PNG.
+
+    Grey runs from the median level (the background: white) to the loudest 0.5 % (black), so
+    field noise does not fill the picture and faint sounds stay visible.
+
+    Args:
+        samples (numpy.ndarray): Mono samples at MEDIA_RATE.
+        path (Path): Output PNG.
+        media_cfg (dict): atlas.media (spec_rows, spec_cols, spec_levels).
+    """
+    from PIL import Image
+
+    from tools.annotator import compute_spectrogram
+    n_rows, n_cols = int(media_cfg.get("spec_rows", 64)), int(media_cfg.get("spec_cols", 120))
+    levels = int(media_cfg.get("spec_levels", 16))
+    n_fft = 512
+    hop = max(1, (len(samples) - n_fft) // max(1, n_cols - 1))
+    spec, _, _ = compute_spectrogram(samples, MEDIA_RATE, n_fft, hop, 0, MEDIA_RATE / 2)
+    spec = spec[:(spec.shape[0] // n_rows) * n_rows]
+    spec = spec.reshape(n_rows, -1, spec.shape[1]).mean(axis=1)[:, :n_cols]
+    top, background = float(np.percentile(spec, 99.5)), float(np.median(spec))
+    loudness = np.clip((spec - background) / max(top - background, 1e-6), 0, 1)
+    grey = ((levels - 1) - np.round(loudness * (levels - 1))).astype(np.uint8)[::-1]   # low frequencies at the bottom
+    image = Image.fromarray(grey, "P")
+    step = 255 // (levels - 1)
+    image.putpalette([value for k in range(levels) for value in (k * step,) * 3])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    image.save(path, optimize=True, bits=max(1, int(np.ceil(np.log2(levels)))))
+
+
+def build_media(cfg, scope, items, dry_run=False):
+    """The MP3 and spectrogram of every train-site / XC item, written once (existing files kept).
+
+    The clip is the item's window with 1 s before and after (XC clips: the whole 3 s clip).
+    Heldout items get none: what fools the model at the blind sites is never listened to.
+    media.json records the settings: other atlas.media settings rewrite every file.
+
+    Args:
+        cfg (dict): Project config (atlas.dir, atlas.media).
+        scope (str): "judged" or "detections".
+        items (list[dict]): Item rows (first window of each item).
+        dry_run (bool): Count only.
+
+    Returns:
+        dict[str, int]: written (to write, dry run), kept (already there), missing (audio not
+            found), clashes (items whose media name another item already has: no media).
+    """
+    media_cfg = cfg["atlas"].get("media", {})
+    settings = media_settings(cfg)
+    settings_path = Path(cfg["atlas"]["dir"]) / "media" / scope / "media.json"
+    same = settings_path.exists() and json.loads(settings_path.read_text(encoding="utf-8")) == settings
+    recorded = same
+    counts = Counter(written=0, kept=0, missing=0, clashes=0)
+    owner = {}
+    for item in items:
+        if item["split"] not in TRAIN_SPLITS:
+            continue
+        name = media_name(item["item_id"])
+        if owner.setdefault(name, item["item_id"]) != item["item_id"]:
+            counts["clashes"] += 1
+            continue
+        mp3, png = media_paths(cfg, scope, item["item_id"])
+        if same and mp3.exists() and png.exists():
+            counts["kept"] += 1
+            continue
+        if not Path(item["audio_path"]).exists():
+            counts["missing"] += 1
+            continue
+        counts["written"] += 1
+        if dry_run:
+            continue
+        if not recorded:                              # first file written: record the settings
+            settings_path.parent.mkdir(parents=True, exist_ok=True)
+            settings_path.write_text(json.dumps(settings, indent=1) + "\n", encoding="utf-8")
+            recorded = True
+        start, length = (0.0, None) if item["source"] == "xc" else (max(0.0, float(item["read_s"]) - 1.0), WIN + 2.0)
+        samples = cut_audio(item["audio_path"], start, length, MEDIA_RATE)
+        write_mp3(samples, mp3, media_cfg.get("mp3_kbps", 16))
+        write_spectrogram(samples, png, media_cfg)
+    return dict(counts)
+
+
+def media_settings(cfg):
+    """Everything the map media depend on (recorded in media/<scope>/media.json).
+
+    Args:
+        cfg (dict): Project config (atlas.media).
+
+    Returns:
+        dict: Settings.
+    """
+    media_cfg = cfg["atlas"].get("media", {})
+    return {"version": 2, "rate": MEDIA_RATE, "clip_s": WIN + 2.0, "mp3_kbps": int(media_cfg.get("mp3_kbps", 16)),
+            **{key: int(media_cfg.get(key, default)) for key, default in
+               (("spec_rows", 64), ("spec_cols", 120), ("spec_levels", 16))}}
+
+
+def folder_mb(folder):
+    """Size of the files in a folder.
+
+    Args:
+        folder (Path): Folder (may not exist).
+
+    Returns:
+        float: Megabytes.
+    """
+    return sum(entry.stat().st_size for entry in os.scandir(folder) if entry.is_file()) / 1e6 if folder.exists() else 0.0
+
+
+# ---------------------------------------------------------------- map: neighbours, meanings, page data
+def nearest_items(vectors, k, others=None, chunk=1024):
+    """The k most similar items of each item (cosine, in the full 1,024-number space).
+
+    Args:
+        vectors (numpy.ndarray): Unit item vectors.
+        k (int): Neighbours per item.
+        others (numpy.ndarray | None): Unit vectors to search (None: `vectors`, each item's
+            own row left out).
+        chunk (int): Rows compared at once (memory).
+
+    Returns:
+        tuple[numpy.ndarray, numpy.ndarray]: (indices into `others`, similarities), both
+            (n, k), most similar first.
+    """
+    same = others is None
+    others = vectors if same else others
+    k = min(k, len(others) - (1 if same else 0))
+    index = np.zeros((len(vectors), k), dtype=np.int64)
+    similarity = np.zeros((len(vectors), k), dtype=np.float32)
+    if k <= 0:
+        return index, similarity
+    others32 = np.asarray(others, dtype=np.float32)
+    for start in range(0, len(vectors), chunk):
+        block = np.asarray(vectors[start:start + chunk], dtype=np.float32) @ others32.T
+        if same:
+            block[np.arange(len(block)), np.arange(start, start + len(block))] = -np.inf
+        top = np.argpartition(-block, k - 1, axis=1)[:, :k]
+        top_sim = np.take_along_axis(block, top, axis=1)
+        order = np.argsort(-top_sim, axis=1)
+        index[start:start + len(block)] = np.take_along_axis(top, order, axis=1)
+        similarity[start:start + len(block)] = np.take_along_axis(top_sim, order, axis=1)
+    return index, similarity
+
+
+def neighbour_disagreement(labels, near_index):
+    """Share of each judged item's nearest judged items whose verdict differs from its own.
+
+    A high share flags a possible label error (or a sound between two classes). Unsure and
+    unjudged items get no value and are not counted as neighbours.
+
+    Args:
+        labels (list[str]): Verdict of each item.
+        near_index (numpy.ndarray): nearest_items() indices into the same items.
+
+    Returns:
+        numpy.ndarray: Share 0-1 per item, nan when it has no value.
+    """
+    usable = [label not in ("", "Unsure") for label in labels]
+    out = np.full(len(labels), np.nan)
+    for i, label in enumerate(labels):
+        others = [labels[j] for j in near_index[i] if usable[j]]
+        if usable[i] and others:
+            out[i] = sum(other != label for other in others) / len(others)
+    return out
+
+
+def axis_meanings(coords, numbers, n_top=3, min_items=10):
+    """What each axis of a layout follows: Spearman rho with each numeric variable.
+
+    Descriptive only: items of one site are not independent, so no interval is given.
+
+    Args:
+        coords (numpy.ndarray): (n, dims) layout coordinates (meaningful for PCA only).
+        numbers (dict[str, numpy.ndarray]): Variable -> value per item (nan = unknown).
+        n_top (int): Variables kept per axis.
+        min_items (int): Fewest items with a value for a variable to be used.
+
+    Returns:
+        list[list[list]]: Per axis, [name, rho, items] of the strongest variables, |rho| first.
+    """
+    from scipy.stats import spearmanr
+    meanings = []
+    for axis in range(coords.shape[1]):
+        found = []
+        for name, values in numbers.items():
+            values = np.asarray(values, dtype=float)
+            known = np.isfinite(values)
+            if known.sum() < min_items or np.ptp(values[known]) == 0:
+                continue
+            rho = float(spearmanr(coords[known, axis], values[known]).statistic)
+            if np.isfinite(rho):
+                found.append([name, round(rho, 3), int(known.sum())])
+        meanings.append(sorted(found, key=lambda entry: -abs(entry[1]))[:n_top])
+    return meanings
+
+
+def pack(values, dtype):
+    """Numbers as base64 of their little-endian bytes (the page reads them as a typed array).
+
+    Args:
+        values (array-like): Numbers.
+        dtype (str): numpy dtype ("<u1", "<u2", "<u4", "<i2").
+
+    Returns:
+        str: Base64 text.
+    """
+    return base64.b64encode(np.ascontiguousarray(values, dtype=dtype).tobytes()).decode()
+
+
+def pack_numbers(values):
+    """Numbers (nan = unknown) as 16-bit steps over their range: 4 decimals are plenty for colours.
+
+    Args:
+        values (array-like): One number per item.
+
+    Returns:
+        dict: {"b64": uint16 codes (65535 = unknown), "min": first value, "step": value of a step}.
+    """
+    values = np.asarray(values, dtype=float)
+    known = np.isfinite(values)
+    codes = np.full(len(values), 65535, dtype="<u2")
+    low = float(values[known].min()) if known.any() else 0.0
+    step = (float(values[known].max()) - low) / 65534 if known.any() else 0.0
+    step = step or 1.0
+    codes[known] = np.round((values[known] - low) / step)
+    return {"b64": pack(codes, "<u2"), "min": low, "step": step}
+
+
+def pack_codes(values):
+    """Text values as small codes into a table.
+
+    Args:
+        values (list[str]): One value per item.
+
+    Returns:
+        dict: {"table": sorted distinct values, "b64": codes, "bytes": 1 or 2}.
+    """
+    table = sorted(set(values))
+    position = {value: k for k, value in enumerate(table)}
+    size = 1 if len(table) < 256 else 2
+    return {"table": table, "b64": pack([position[value] for value in values], f"<u{size}"), "bytes": size}
+
+
+def pack_ids(items):
+    """Item ids without the site name they contain (the page puts it back: prefix + site + rest).
+
+    Args:
+        items (list[dict]): Item rows (item_id, site).
+
+    Returns:
+        dict: {"prefixes": table, "b64": uint8 prefix codes (255 = the id holds no site name),
+            "rest": the text after the site name (the whole id when it holds none)}.
+    """
+    prefixes, codes, rest = {}, [], []
+    for item in items:
+        item_id, site = item["item_id"], item["site"]
+        at = item_id.find(site) if site else -1
+        if at < 0 or len(prefixes) >= 255 and item_id[:at] not in prefixes:
+            codes.append(255)
+            rest.append(item_id)
+            continue
+        codes.append(prefixes.setdefault(item_id[:at], len(prefixes)))
+        rest.append(item_id[at + len(site):])
+    return {"prefixes": list(prefixes), "b64": pack(codes, "<u1"), "rest": rest}
+
+
 # ---------------------------------------------------------------- commands
-def run_embed(cfg, args, embedder_factory):
-    """embed: the judged windows, or the detections of one drive.
+def run_embed(cfg, args, embedder_factory, reader=read_window):
+    """embed: the judged windows, or the detections of one drive; their acoustic measures;
+    for detections, the map media of the train-site events (the drive is plugged in now).
 
     Args:
         cfg (dict): Project config.
         args (argparse.Namespace): source, drive, root, limit, force, dry_run.
         embedder_factory (Callable): () -> embedder with a .settings dict.
+        reader (Callable): (audio path, start s) -> 48 kHz window, for the measures.
 
     Raises:
         SystemExit: If --drive / --root are missing for detections.
     """
-    if args.source == "judged":
-        wanted, clips, folder = judged_windows(cfg), {}, store_paths(cfg, "judged")
+    detections = args.source == "detections"
+    if not detections:
+        wanted, folder = judged_windows(cfg), store_paths(cfg, "judged")
     else:
         if not args.drive or not args.root:
             raise SystemExit("embed --source detections needs --drive and --root (the plugged-in drive)")
-        wanted, clips = detection_windows(cfg, args.drive, Path(args.root), float(cfg["atlas"]["context_s"]), args.limit)
+        wanted = detection_windows(cfg, args.drive, Path(args.root), float(cfg["atlas"]["context_s"]), args.limit)
         folder = store_paths(cfg, "detections", args.drive)
     missing = sorted({row["audio_path"] for row in wanted if not Path(row["audio_path"]).exists()})
     if missing:
@@ -742,22 +1288,31 @@ def run_embed(cfg, args, embedder_factory):
               f"skipped (drive not plugged in, or wrong --root?), e.g. {missing[0]}")
         wanted = kept
     by_source = Counter(row["source"] for row in wanted)
+    first = {}
+    for row in wanted:
+        first.setdefault(row["item_id"], row)
+    media_dir = Path(cfg["atlas"]["dir"]) / "media" / "detections"
     if args.dry_run:
         done, todo, relabelled = embed_into(
             folder, wanted, None, None if not (folder / "settings.json").exists()
             else json.loads((folder / "settings.json").read_text(encoding="utf-8")), dry_run=True)
+        _, to_measure = measure_into(folder, wanted, dry_run=True)
+        media = build_media(cfg, "detections", list(first.values()), dry_run=True) if detections else {}
         print(f"{len(wanted)} windows ({dict(by_source)}); {done} already embedded ({relabelled} verdicts "
-              f"changed since), {todo} to embed; {len(clips)} event clips; nothing written (--dry-run)")
+              f"changed since), {todo} to embed, {to_measure} to measure"
+              + (f"; map media of {media['written']} train-site events to write ({media['kept']} there)"
+                 if detections else "") + "; nothing written (--dry-run)")
         return
     embedder = embedder_factory()
     done, new, relabelled = embed_into(folder, wanted, embedder, embedder.settings, force=args.force)
-    n_clips = 0
-    for audio, clip_start, length, clip_path in clips.values():
-        if not clip_path.exists() and Path(audio).exists():
-            encode(audio, clip_start, length, 16000, clip_path)
-            n_clips += 1
-    print(f"{folder}: {done + new} windows ({new} new, {relabelled} verdicts updated; {dict(by_source)}); "
-          f"{n_clips} event clips written")
+    _, measured = measure_into(folder, wanted, reader, getattr(embedder, "measured", None))
+    line = (f"{folder}: {done + new} windows ({new} new, {relabelled} verdicts updated; {dict(by_source)}); "
+            f"{measured} measured")
+    if detections:
+        media = build_media(cfg, "detections", list(first.values()))
+        line += (f"; map media of {media['written']} train-site events written ({media['kept']} there, "
+                 f"{folder_mb(media_dir):.0f} MB in {media_dir})")
+    print(line)
 
 
 def run_search(cfg, args, embedder_factory):
@@ -799,8 +1354,86 @@ def run_search(cfg, args, embedder_factory):
             raise SystemExit(f"{path} exists (frozen): another --name, or --force while nothing is judged")
         queue = atlas_queue_rows(args.name, ranked, n)
         write_dicts(path, ATLAS_QUEUE_HEADER, queue)
-        print(f"froze {path}: {len(queue)} train-site detections; judge them with "
-              f"review.py --queue atlas --name {args.name}")
+        print(f"froze {path}: {len(queue)} train-site detections")
+        drive, root = getattr(args, "drive", None), getattr(args, "root", None)
+        written, missing = queue_clips(cfg, args.name, drive, root, dry_run=not (drive and root))
+        report_queue_clips(args.name, written if drive and root else 0, missing)
+
+
+def queue_clips(cfg, name, drive, root, dry_run=False):
+    """Cut the event clips of a frozen atlas queue that are on one plugged-in drive (resumable).
+
+    Clips are the event +- atlas.context_s, read on the drive, as the queue rows say (offset_s
+    = clip start in the file, end_s relative to the clip).
+
+    Args:
+        cfg (dict): Project config.
+        name (str): Queue name (atlas_<name>_queue.csv).
+        drive (str | None): Drive plugged in (None: count only).
+        root (str | Path | None): Its root (or a copy).
+        dry_run (bool): Count only.
+
+    Returns:
+        tuple[int, dict[str, int]]: (clips written (to write, dry run), clips still missing per drive).
+
+    Raises:
+        SystemExit: If the queue does not exist.
+    """
+    queue_path = Path(cfg["review"]["dir"]) / f"atlas_{name}_queue.csv"
+    if not queue_path.exists():
+        raise SystemExit(f"{queue_path} not found: freeze it first (sound_atlas.py search ... --queue)")
+    file_of = {}
+    for path in sorted((Path(cfg["drive_detection"]["dir"]) / "files").glob("*_files.csv")):
+        for row in read_dicts(path):
+            file_of[row["file_id"]] = (path.name[:-len("_files.csv")], row["rel_path"])
+    context, written, missing = float(cfg["atlas"]["context_s"]), 0, Counter()
+    for row in read_dicts(queue_path):
+        clip = Path(row["clip_path"])
+        if clip.exists():
+            continue
+        file_drive, rel_path = file_of.get(row["clip_id"], ("unknown drive", ""))
+        audio = Path(root) / rel_path if drive and root and file_drive == drive else None
+        if audio is None or not audio.exists():
+            missing[file_drive] += 1
+            continue
+        if not dry_run:
+            encode(audio, float(row["offset_s"]), float(row["end_s"]) + context, 16000, clip)
+        written += 1
+    return written, dict(missing)
+
+
+def report_queue_clips(name, written, missing):
+    """Print what queue_clips() did and what is left.
+
+    Args:
+        name (str): Queue name.
+        written (int): Clips written.
+        missing (dict[str, int]): Clips still missing per drive.
+    """
+    left = "; ".join(f"{drive} {n}" for drive, n in sorted(missing.items()))
+    print(f"{written} event clips written" + (f"; still to cut: {left}: plug each drive in and run "
+                                              f"sound_atlas.py clips --name {name} --drive D --root <mount>"
+                                              if missing else f"; judge them with review.py --queue atlas --name {name}"))
+
+
+def run_clips(cfg, args):
+    """clips: cut the event clips of a frozen atlas queue that are on the plugged-in drive.
+
+    Args:
+        cfg (dict): Project config.
+        args (argparse.Namespace): name, drive, root, dry_run.
+
+    Raises:
+        SystemExit: If --name, --drive or --root is missing.
+    """
+    if not args.name or not args.drive or not args.root:
+        raise SystemExit("clips needs --name (the queue), --drive and --root (the plugged-in drive)")
+    written, missing = queue_clips(cfg, args.name, args.drive, args.root, dry_run=args.dry_run)
+    if args.dry_run:
+        print(f"{written} event clips to cut on {args.drive}; missing after that: {missing or 'none'}; "
+              "nothing written (--dry-run)")
+        return
+    report_queue_clips(args.name, written, missing)
 
 
 def run_clusters(cfg, args):
@@ -860,23 +1493,6 @@ def read_search(name):
     return {row["item_id"]: int(row["rank"]) for row in read_dicts(path)}
 
 
-def listen_clip(cfg, item):
-    """5 s MP3 around an item's window (1 s before), cached, base64.
-
-    Args:
-        cfg (dict): Project config (atlas.dir).
-        item (dict): Atlas row.
-
-    Returns:
-        str: Base64 MP3 ("" if the audio is missing).
-    """
-    if not Path(item["audio_path"]).exists():
-        return ""
-    mp3 = Path(cfg["atlas"]["dir"]) / "audio" / f"{re.sub(r'[^A-Za-z0-9_.-]', '_', item['item_id'])}_listen.mp3"
-    return base64.b64encode(encode(item["audio_path"], max(0.0, float(item["read_s"]) - 1.0), 5.0, 16000,
-                                   mp3)).decode()
-
-
 def atlas_items(cfg, scope):
     """Items of a scope and their unit vectors (one per item).
 
@@ -912,61 +1528,233 @@ def atlas_map(cfg, scope, force=False):
     return items, vectors, cached_layout(cfg, scope, items, vectors, "tsne", 2, force)[0]
 
 
-def run_map(cfg, args):
-    """map: the local page of every item (every layout of atlas.map, colours, audio of representatives).
+def map_layouts(cfg, scope, items, vectors, force=False):
+    """Every layout of atlas.map for one scope (cached), with what each keeps.
 
     Args:
         cfg (dict): Project config.
-        args (argparse.Namespace): scope, search (a search name to draw, or None), force.
+        scope (str): "judged" or "detections".
+        items (list[dict]): Item rows.
+        vectors (numpy.ndarray): Unit item vectors.
+        force (bool): Recompute even if cached.
+
+    Returns:
+        tuple[dict, dict, list[str]]: (key "method-dims" -> coordinates, key -> {"kept",
+            "variance"}, printed lines).
+
+    Raises:
+        SystemExit: If no layout method is available.
     """
-    items, vectors = atlas_items(cfg, args.scope)
     map_cfg = cfg["atlas"].get("map", {})
-    layouts, layout_info = {}, {}
+    layouts, info, lines = {}, {}, []
     for method in map_cfg.get("methods", ["tsne"]):
         if method == "umap" and importlib.util.find_spec("umap") is None:
             print("warning: umap-learn is not installed: UMAP layouts skipped (pip install umap-learn)")
             continue
         for dims in map_cfg.get("dims", [2]):
-            coords, variance, kept, cached = cached_layout(cfg, args.scope, items, vectors, method, int(dims),
-                                                           getattr(args, "force", False))
+            coords, variance, kept, cached = cached_layout(cfg, scope, items, vectors, method, int(dims), force)
             key = f"{method}-{dims}"
-            layouts[key] = [[round(float(value), 4) for value in row] for row in coords]
-            layout_info[key] = {"kept": round(kept, 4), "variance": [round(share, 4) for share in variance]}
-            print(f"{METHOD_NAMES[method]} {dims}D: {kept:.0%} of each item's {NEIGHBOURS_K} nearest neighbours kept"
-                  + (f", {sum(variance):.1%} of the variance" if variance else "") + (" (cached)" if cached else ""))
+            layouts[key] = coords
+            info[key] = {"kept": round(kept, 4), "variance": [round(share, 4) for share in variance]}
+            lines.append(f"{METHOD_NAMES[method]} {dims}D {kept:.0%}" + (f" ({sum(variance):.0%} var.)" if variance else "")
+                         + (" cached" if cached else ""))
     if not layouts:
         raise SystemExit("no layout to draw: check atlas.map.methods")
-    default = map_cfg.get("default", "tsne-2")
-    rank_of = read_search(args.search) if args.search else {}
+    return layouts, info, lines
+
+
+def item_numbers(cfg, scope, rows, items):
+    """The numeric variables of each item: BirdNET score, time, acoustic measures (medians of
+    its windows).
+
+    Args:
+        cfg (dict): Project config.
+        scope (str): "judged" or "detections".
+        rows (list[dict]): Window rows of the scope.
+        items (list[dict]): Item rows (item_table order).
+
+    Returns:
+        tuple[dict[str, numpy.ndarray], list[datetime | None]]: (variable -> value per item, nan
+            = unknown; "hour" is hours after noon so that evening, night and morning follow
+            each other), (recording time per item).
+    """
+    measured = {}
+    for folder in scope_folders(cfg, scope):
+        measured.update(read_measures(folder))
+    windows = {}
+    for row in rows:
+        if row["window_id"] in measured:
+            windows.setdefault((row["scope"], row["item_id"]), []).append(measured[row["window_id"]])
+    numbers = {name: np.full(len(items), np.nan) for name in ["score", "hour", "day", *MEASURES]}
+    xc_when, times = xc_dates(cfg), []
+    for i, item in enumerate(items):
+        if item.get("max_conf"):
+            numbers["score"][i] = float(item["max_conf"])
+        when, clock = item_time(item, xc_when)
+        times.append(when)
+        if when is not None:
+            numbers["day"][i] = when.timetuple().tm_yday
+            if clock:
+                numbers["hour"][i] = (when.hour + when.minute / 60 - 12) % 24
+        for name in MEASURES:
+            values = [float(entry[name]) for entry in windows.get((item["scope"], item["item_id"]), []) if entry[name]]
+            if values:
+                numbers[name][i] = float(np.median(values))
+    return numbers, times
+
+
+def time_codes(times):
+    """Recording times as whole minutes since TIME_EPOCH (uint32 on the page; XC goes back decades).
+
+    Args:
+        times (list[datetime | None]): Time of each item.
+
+    Returns:
+        list[int]: Minutes since TIME_EPOCH, 0xFFFFFFFF when unknown or out of range.
+    """
+    codes = []
+    for when in times:
+        minutes = int((when - TIME_EPOCH).total_seconds() // 60) if when else -1
+        codes.append(minutes if 0 <= minutes < 0xFFFFFFFF else 0xFFFFFFFF)
+    return codes
+
+
+def scope_page(cfg, scope, args, judged=None):
+    """Everything the page shows of one scope, packed small, and the table of its items.
+
+    Args:
+        cfg (dict): Project config.
+        scope (str): "judged" or "detections".
+        args (argparse.Namespace): search (or None), force.
+        judged (tuple | None): (judged items, their unit vectors), for the detections map: the
+            nearest judged items of each event.
+
+    Returns:
+        tuple[dict | None, list[dict], numpy.ndarray, list[dict]]: (page data, None if too few
+            items; items; unit vectors; rows of items_<scope>.csv).
+    """
+    rows, embeddings = load_scope(cfg, scope)
+    items, vectors = item_table(rows, embeddings)
+    if len(items) < 10:
+        return None, items, vectors, []
+    layouts, layout_info, lines = map_layouts(cfg, scope, items, vectors, getattr(args, "force", False))
+    numbers, times = item_numbers(cfg, scope, rows, items)
+    near_index, near_sim = nearest_items(vectors, NEIGHBOURS_K)
+    labels = [item["label"] or "" for item in items]
+    cluster_of, names = {}, {}
     clusters_path = Path("results/survey/atlas/cluster_items.csv")
-    cluster_of, reps, names = {}, set(), {}
-    if clusters_path.exists():
-        for row in read_dicts(clusters_path):
-            cluster_of[row["item_id"]] = int(row["cluster"])
-            if row["representative"] == "1":
-                reps.add(row["item_id"])
-        names = cluster_names(cluster_of, read_names(clusters_path.parent / "cluster_names.csv"))
-    points, audio = [], {}
-    for item in items:                    # cluster: K, -1 = false alarm in no cluster, -2 = not a false alarm
-        rank = rank_of.get(item["item_id"], -1)
-        if item["split"] in TRAIN_SPLITS and (item["item_id"] in reps or 0 <= rank <= 20):
-            audio[item["item_id"]] = listen_clip(cfg, item)
-        points.append([item["label"] or "", item["predicted"], item["source"], item["site"], item["split"],
-                       item["item_id"], item.get("max_conf", ""), cluster_of.get(item["item_id"], -2),
-                       rank if rank <= 20 else -1])
+    if scope == "judged":
+        numbers["disagree"] = neighbour_disagreement(labels, near_index)
+        if clusters_path.exists():
+            cluster_of = {row["item_id"]: int(row["cluster"]) for row in read_dicts(clusters_path)}
+            names = cluster_names(cluster_of, read_names(clusters_path.parent / "cluster_names.csv"))
+    for key in layouts:                                  # what the axes of PCA follow (same axes in 2D and 3D)
+        if key.startswith("pca"):
+            layout_info[key]["axes"] = axis_meanings(layouts[key], numbers)
+    media = build_media(cfg, scope, items) if scope == "judged" else {}
+    has_media = [int(item["split"] in TRAIN_SPLITS and media_paths(cfg, scope, item["item_id"])[0].exists())
+                 for item in items]
+    rank_of = read_search(args.search) if getattr(args, "search", None) else {}
+    ranks = [rank_of.get(item["item_id"], -1) for item in items]
+    ranks = [rank if rank <= 20 else -1 for rank in ranks]
+    drives = site_drives(cfg)
+    minutes = time_codes(times)
+    index_type = "<u2" if len(items) < 65535 else "<u4"
+    data = {"n": len(items), "ids": pack_ids(items), "k": int(near_index.shape[1]),
+            "codes": {"label": pack_codes(labels), "predicted": pack_codes([item["predicted"] for item in items]),
+                      "source": pack_codes([item["source"] for item in items]),
+                      "split": pack_codes([item["split"] for item in items]),
+                      "site": pack_codes([item["site"] for item in items]),
+                      "drive": pack_codes([drives.get(item["site"], "") for item in items]),
+                      "gen": pack_codes([str(item["gen"]) for item in items])},
+            "numbers": {name: pack_numbers(values) for name, values in numbers.items()},
+            "time": pack(minutes, "<u4"), "media": pack(has_media, "<u1"), "rank": pack(ranks, "<i2"),
+            "cluster": pack([cluster_of.get(item["item_id"], -2) for item in items], "<i2") if scope == "judged" else "",
+            "cluster_names": {str(k): v for k, v in names.items()},
+            "layouts": {key: pack(np.round(coords * 32767), "<i2") for key, coords in layouts.items()},
+            "dims": {key: int(coords.shape[1]) for key, coords in layouts.items()},
+            "layout_info": layout_info, "index_bytes": int(index_type[-1]),
+            "near": pack(near_index, index_type), "near_sim": pack(np.clip(np.round(near_sim * 255), 0, 255), "<u1")}
+    if judged is not None and scope == "detections":
+        judged_index, judged_sim = nearest_items(vectors, NEAR_JUDGED_K, others=judged[1])
+        data.update({"near_judged": pack(judged_index, "<u2" if len(judged[0]) < 65535 else "<u4"),
+                     "near_judged_sim": pack(np.clip(np.round(judged_sim * 255), 0, 255), "<u1"),
+                     "kj": int(judged_index.shape[1]), "judged_index_bytes": 2 if len(judged[0]) < 65535 else 4})
+    table = []
+    for i, item in enumerate(items):
+        row = {"item_id": item["item_id"], "scope": scope, "source": item["source"], "queue": item["queue"],
+               "site": item["site"], "drive": drives.get(item["site"], ""), "split": item["split"],
+               "label": item["label"], "predicted": item["predicted"], "max_conf": item["max_conf"], "gen": item["gen"],
+               "time": times[i].isoformat(timespec="minutes") if times[i] else "",
+               "cluster": cluster_of.get(item["item_id"], "")}
+        for name, values in numbers.items():
+            row[name] = "" if np.isnan(values[i]) else round(float(values[i]), 4)
+        for key, coords in layouts.items():
+            for axis in range(coords.shape[1]):
+                row[f"{key.replace('-', '')}d_{'xyz'[axis]}"] = round(float(coords[i, axis]), 4)
+        table.append(row)
+    n_measured = int(np.isfinite(numbers["peak_hz"]).sum())
+    print(f"{scope}: {len(items)} items, {n_measured} measured; layouts (neighbours kept): {', '.join(lines)}"
+          + (f"; media {media['written']} written, {media['kept']} there"
+             + (f", {media['missing']} audio missing" if media.get("missing") else "") if media else "")
+          + f"; {sum(has_media)} playable ({folder_mb(Path(cfg['atlas']['dir']) / 'media' / scope):.0f} MB of media)")
+    if media.get("clashes"):
+        print(f"warning: {media['clashes']} items share a media file name with another item: no audio for them")
+    return data, items, vectors, table
+
+
+def run_map(cfg, args):
+    """map: one local page of the judged items and the detections (a switch), with every layout of
+    atlas.map, colours, filters, and a panel for the clicked item (audio, spectrogram,
+    neighbours, commands).
+
+    Args:
+        cfg (dict): Project config.
+        args (argparse.Namespace): scope, search (a search name to draw, or None), force, dry_run.
+
+    Raises:
+        SystemExit: If no scope has enough items embedded.
+    """
+    atlas_dir = Path(cfg["atlas"]["dir"])
+    scopes = ["judged", "detections"] if args.scope == "all" else [args.scope]
+    if getattr(args, "dry_run", False):
+        for scope in scopes:
+            rows, embeddings = load_scope(cfg, scope)
+            items, _ = item_table(rows, embeddings)
+            media = build_media(cfg, scope, items, dry_run=True) if scope == "judged" else {}
+            print(f"{scope}: {len(items)} items" + (f"; media to write {media['written']} ({media['kept']} there, "
+                                                    f"{media['missing']} audio missing)" if media else ""))
+        print(f"nothing written (--dry-run); the page would be {atlas_dir / 'map.html'}")
+        return
+    scopes_data, tables, judged = {}, [], None
+    if "detections" in scopes and "judged" not in scopes:
+        rows, embeddings = load_scope(cfg, "judged")
+        judged = item_table(rows, embeddings) if rows else None
+    for scope in scopes:
+        data, items, vectors, table = scope_page(cfg, scope, args, judged)
+        if data is None:
+            print(f"{scope}: {len(items)} items embedded, too few for a map: left out (sound_atlas.py embed)")
+            continue
+        scopes_data[scope] = data
+        tables.append((scope, table))
+        if scope == "judged":
+            judged = (items, vectors)
+    if not scopes_data:
+        raise SystemExit("too few items embedded for a map (sound_atlas.py embed)")
+    for scope, table in tables:
+        write_dicts(atlas_dir / f"items_{scope}.csv", list(table[0]), table)
+    default = cfg["atlas"].get("map", {}).get("default", "tsne-2")
     template = (Path(__file__).resolve().parent / "viz_assets" / "atlas_page.html").read_text(encoding="utf-8")
     d3 = Path(cfg["viz"]["d3"]).read_text(encoding="utf-8")
-    page = (template.replace("/*__D3__*/", d3)
-            .replace("/*__DATA__*/", json.dumps({"points": points, "audio": {k: v for k, v in audio.items() if v},
-                                                 "colours": ATLAS_COLOURS, "search": args.search or "",
-                                                 "cluster_names": names, "layouts": layouts,
-                                                 "layout_info": layout_info, "k": NEIGHBOURS_K,
-                                                 "default": default if default in layouts else next(iter(layouts))},
-                                                separators=(",", ":"))))
-    out = Path("results/survey/atlas/map.html")
+    payload = {"scopes": scopes_data, "colours": ATLAS_COLOURS, "search": getattr(args, "search", None) or "",
+               "default": default, "number_names": NUMBER_NAMES, "neighbours_k": NEIGHBOURS_K,
+               "classes": list(cfg.get("classes", []))}
+    page = template.replace("/*__D3__*/", d3).replace("/*__DATA__*/", json.dumps(payload, separators=(",", ":")))
+    out = atlas_dir / "map.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(page, encoding="utf-8")
-    print(f"wrote {out} ({len(points)} items, {len(audio)} with audio): open it in a browser; keep it local")
+    print(f"wrote {out} ({out.stat().st_size / 1e6:.1f} MB; {', '.join(scopes_data)}) and "
+          f"{', '.join(f'items_{scope}.csv' for scope, _ in tables)} next to it: open the page in a browser; keep it local")
 
 
 def run_figure(cfg, args):
@@ -1461,25 +2249,26 @@ def run_listen(cfg, args):
 
 
 def main():
-    """CLI entry point: embed, search, clusters, listen, map or figure."""
+    """CLI entry point: embed, search, clips, clusters, listen, map or figure."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("command", choices=["embed", "search", "clusters", "listen", "map", "figure"])
+    parser.add_argument("command", choices=["embed", "search", "clips", "clusters", "listen", "map", "figure"])
     parser.add_argument("--config", default="config/project.yaml")
     parser.add_argument("--source", choices=["judged", "detections"], default="judged", help="embed: what to embed")
-    parser.add_argument("--drive", help="embed --source detections: the drive")
-    parser.add_argument("--root", help="embed --source detections: the drive root (or a copy)")
+    parser.add_argument("--drive", help="embed --source detections / clips / search --queue: the plugged-in drive")
+    parser.add_argument("--root", help="embed --source detections / clips / search --queue: the drive root (or a copy)")
     parser.add_argument("--limit", type=int, help="embed --source detections: first N events only (test)")
     parser.add_argument("--query", help="search: item_id / window_id of the atlas, or an audio file")
     parser.add_argument("--scope", choices=["judged", "detections", "all"], default="all", help="search / map scope")
     parser.add_argument("--n", type=int, help="search: results (default atlas.n_results)")
-    parser.add_argument("--name", help="search: name of the result (and queue)")
+    parser.add_argument("--name", help="search: name of the result (and queue); clips: the queue")
     parser.add_argument("--queue", action="store_true", help="search: freeze the train-site results as a review queue")
     parser.add_argument("--min-size", type=int, default=8, help="clusters: smallest cluster")
     parser.add_argument("--cluster", type=int, help="listen: this cluster only")
     parser.add_argument("--search", help="map / figure: a search to draw (search_<name>.csv)")
     parser.add_argument("--force", action="store_true",
                         help="re-embed (settings changed) / replace a queue / recompute the map layouts")
-    parser.add_argument("--dry-run", action="store_true", help="embed / listen: show what would be done, write nothing")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="embed / clips / listen / map: show what would be done, write nothing")
     args = parser.parse_args()
     cfg = load(args.config)
     factory = lambda: BirdnetEmbedder(cfg["atlas"].get("threads", 4))  # noqa: E731
@@ -1489,6 +2278,8 @@ def main():
         if not args.query or not args.name:
             raise SystemExit("search needs --query and --name")
         run_search(cfg, args, factory)
+    elif args.command == "clips":
+        run_clips(cfg, args)
     elif args.command == "clusters":
         run_clusters(cfg, args)
     elif args.command == "listen":

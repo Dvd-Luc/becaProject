@@ -5,196 +5,347 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sound atlas</title>
 <style>
-  :root { --bg: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #85847e; --line: #dcdbd5; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86; --line: #383835; } }
-  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+  :root { color-scheme: light; --bg: #fcfcfb; --ink: #0b0b0b; --ink-2: #52514e; --ink-3: #85847e; --line: #dcdbd5;
+          --panel: #f4f3ef; --missing: #c9c8c1; }
+  @media (prefers-color-scheme: dark) {
+    :root { color-scheme: dark; --bg: #1a1a19; --ink: #f0efec; --ink-2: #c3c2b7; --ink-3: #8f8e86; --line: #383835;
+            --panel: #222221; --missing: #4a4a46; }
+    img.spec { filter: invert(1); }
+  }
+  html, body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
   body { display: flex; flex-direction: column; height: 100vh; }
-  header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); }
-  h1 { font-size: 16px; margin: 0 12px 0 0; }
+  header, #filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; padding: 8px 16px; }
+  header { border-bottom: 1px solid var(--line); }
+  #filters { padding-top: 6px; padding-bottom: 2px; font-size: 12px; color: var(--ink-2); }
+  h1 { font-size: 16px; margin: 0 8px 0 0; }
   .seg { display: flex; }
-  .seg button { border: 1px solid var(--line); background: none; color: var(--ink-2); padding: 4px 10px; cursor: pointer; }
+  .seg button { border: 1px solid var(--line); background: none; color: var(--ink-2); padding: 4px 10px; cursor: pointer; font: inherit; }
   .seg button + button { border-left: none; }
   .seg button.on { background: var(--ink); color: var(--bg); }
   .seg button:disabled { opacity: 0.35; cursor: default; }
-  #legend { display: flex; flex-wrap: wrap; gap: 10px; color: var(--ink-2); font-size: 12px; }
-  #legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px;
+  select, input, button { font: inherit; color: var(--ink); }
+  select, #find { padding: 3px 6px; border: 1px solid var(--line); background: var(--bg); }
+  #find { min-width: 200px; }
+  .group { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center; }
+  .group b { font-weight: 600; color: var(--ink); margin-right: 2px; }
+  .group label { white-space: nowrap; cursor: pointer; }
+  #legend { display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 4px 16px; color: var(--ink-2); font-size: 12px; align-items: center; }
+  #legend .key { cursor: pointer; white-space: nowrap; }
+  #legend .key.off { opacity: 0.35; }
+  #legend .key::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 4px;
     background: var(--c); vertical-align: -1px; }
-  #legend span.ring::before { background: none; border: 1.5px solid var(--ink); width: 8px; height: 8px; }
-  .cname { font: 700 13px system-ui, sans-serif; fill: var(--ink); stroke: var(--bg); stroke-width: 4px;
-    paint-order: stroke; pointer-events: none; }
-  #find { padding: 4px 8px; border: 1px solid var(--line); background: none; color: var(--ink); min-width: 220px; }
-  #quality { padding: 6px 16px 0; color: var(--ink); font-size: 13px; }
+  #legend .bar { display: inline-block; width: 160px; height: 10px; vertical-align: -1px; margin: 0 6px; border-radius: 2px; }
+  #quality { padding: 2px 16px 0; color: var(--ink); font-size: 13px; }
+  #axes { padding: 0 16px; color: var(--ink-2); font-size: 12px; }
   #note { padding: 2px 16px 4px; color: var(--ink-3); font-size: 12px; }
-  #chart, #chart3d { display: block; flex: 1; min-height: 0; width: 100%; }
+  main { flex: 1; min-height: 0; display: flex; border-top: 1px solid var(--line); }
+  #plot { flex: 1; min-width: 0; position: relative; }
+  #plot canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #chart3d { cursor: grab; }
+  #panel { width: 380px; flex: none; overflow-y: auto; border-left: 1px solid var(--line); background: var(--panel);
+    padding: 10px 14px 16px; font-size: 13px; }
+  #panel[hidden] { display: none; }
+  #panel h2 { font-size: 15px; margin: 0 0 2px; }
+  #panel h3 { font-size: 13px; margin: 14px 0 4px; }
+  #panel .id { color: var(--ink-3); font-size: 11px; word-break: break-all; margin: 0 0 6px; }
+  #panel .close { float: right; border: none; background: none; font-size: 18px; cursor: pointer; color: var(--ink-2); }
+  #panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 1px 10px; margin: 6px 0; }
+  #panel dt { color: var(--ink-3); }
+  #panel dd { margin: 0; font-variant-numeric: tabular-nums; }
+  #panel img.spec { display: block; width: 100%; image-rendering: pixelated; border: 1px solid var(--line); margin: 6px 0 4px; }
+  #panel audio { width: 100%; height: 32px; }
+  #panel .blind { color: var(--ink-2); font-style: italic; }
+  #panel ol { list-style: none; padding: 0; margin: 0; }
+  #panel li { display: grid; grid-template-columns: 20px 26px 60px 1fr; gap: 6px; align-items: center; padding: 3px 0;
+    border-bottom: 1px solid var(--line); cursor: pointer; }
+  #panel li:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+  #panel li img.spec { width: 60px; margin: 0; border: none; }
+  #panel li .play { border: 1px solid var(--line); background: var(--bg); cursor: pointer; padding: 0; width: 24px; height: 22px; }
+  #panel li .play:disabled { opacity: 0.3; cursor: default; }
+  #panel li .what { font-size: 12px; line-height: 1.3; }
+  #panel li .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; background: var(--c); }
+  #panel .cmd { display: flex; gap: 4px; margin: 4px 0 2px; }
+  #panel .cmd input { flex: 1; min-width: 0; font: 11px ui-monospace, monospace; padding: 3px 4px; border: 1px solid var(--line);
+    background: var(--bg); }
+  #panel .cmd button { border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-size: 12px; }
+  #panel .hint { color: var(--ink-3); font-size: 12px; margin: 0 0 6px; }
   #tip { position: fixed; pointer-events: none; background: var(--bg); border: 1px solid var(--line); padding: 6px 8px;
-    font-size: 12px; max-width: 360px; display: none; box-shadow: 0 2px 8px rgba(0,0,0,.15); white-space: pre-line; }
+    font-size: 12px; max-width: 360px; display: none; box-shadow: 0 2px 8px rgba(0,0,0,.15); white-space: pre-line; z-index: 5; }
 </style>
 </head>
 <body>
 <header>
   <h1>Sound atlas</h1>
+  <div class="seg" id="scope"></div>
   <div class="seg" id="method"></div>
   <div class="seg" id="dims"></div>
-  <div class="seg" id="colour"><button class="on" data-by="label">Verdict</button><button data-by="predicted">Predicted</button><button data-by="cluster">Cluster</button></div>
-  <div id="legend"></div>
+  <label>Colour <select id="colour"></select></label>
   <input id="find" placeholder="item id or site (highlight)">
 </header>
+<div id="filters"></div>
+<div id="legend"></div>
 <div id="quality"></div>
-<div id="note">Each point is one judged item (or detection): close points sound alike (BirdNET embeddings).
-  Ringed points: the clips to listen to in each cluster (train sites), click to hear 5 s. Names: from sound_atlas.py listen.
-  2D: scroll to zoom, drag to pan. 3D: drag to rotate, scroll to zoom. The frame fits 99 % of the points: zoom out
-  for the few isolated ones. Local page: do not upload.</div>
-<svg id="chart"></svg>
-<canvas id="chart3d"></canvas>
+<div id="axes"></div>
+<div id="note"></div>
+<main>
+  <div id="plot"><canvas id="chart"></canvas><canvas id="chart3d"></canvas></div>
+  <aside id="panel" hidden></aside>
+</main>
 <div id="tip"></div>
 <script>/*__D3__*/</script>
 <script>
 const DATA = /*__DATA__*/;
 (function () {
   "use strict";
-  window.__atlas = {drawn3d: 0};
   const METHOD_NAMES = {tsne: "t-SNE", pca: "PCA", umap: "UMAP"};
-  const P = DATA.points.map((p, i) => ({i, label: p[0], predicted: p[1], source: p[2], site: p[3], split: p[4], id: p[5],
-                                        score: p[6], cluster: p[7], rank: p[8] ?? -1, audio: DATA.audio[p[5]],
-                                        x: 0, y: 0, z: 0}));
-  const searching = !!DATA.search;
-  if (searching) document.getElementById("note").textContent =
-    `Search "${DATA.search}": the big ringed point is the seed, the 20 items that sound most like it are ringed `
-    + "and numbered (1 = closest); click any of them to listen (5 s). Other items are faded. Local page: do not upload.";
-  const keys = Object.keys(DATA.layouts);
-  const methodsAvailable = [...new Set(keys.map(k => k.split("-")[0]))];
-  const dimsAvailable = [...new Set(keys.map(k => +k.split("-")[1]))].sort();
-  let [method, dims] = [DATA.default.split("-")[0], +DATA.default.split("-")[1]];
-  let by = "label", query = "", named = [];
-  const tip = document.getElementById("tip");
-  const pct = v => `${(100 * v).toFixed(1)} %`;
-  const clusterName = k => (DATA.cluster_names || {})[k] || "";
-  const clusterColour = d3.scaleOrdinal(d3.schemeTableau10);
-  const colourOf = d => by === "cluster" ? (d.cluster === -2 ? "#dcdbd5" : d.cluster === -1 ? "#8f8e86" : clusterColour(d.cluster))
-                                         : (DATA.colours[d[by]] || "#9e9d97");
-  const ringed = d => d.rank >= 0 || (d.audio && !searching);
-  const radius = d => d.rank === 0 ? 10 : d.rank > 0 ? 6 : d.audio && !searching ? 5 : 2.6;
-  const alphaOf = d => query ? (d.id.toLowerCase().includes(query) || d.site.toLowerCase().includes(query) ? 0.85 : 0.06)
-                             : searching ? (d.rank < 0 ? 0.15 : 0.8)
-                             : by === "cluster" && d.cluster === -2 ? 0.25 : 0.8;   // clusters: false alarms stand out
+  const SCOPE_NAMES = {judged: "Judged items", detections: "Detections"};
+  const TRAIN = new Set(["train", "xc"]);
+  const NAMES = DATA.number_names;
+  // reference categorical slots (fixed order) and the one-hue sequential ramp, light and dark steps
+  const SERIES = {light: ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
+                  dark: ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"]};
+  const RAMP = {light: ["#84b9f3", "#6aabf1", "#519ced", "#338ced", "#257de0", "#2370cd", "#1b64be", "#1757ac", "#0f4a96", "#0e3d7e"],
+                dark: ["#1757ac", "#1b64be", "#2370cd", "#257de0", "#338ced", "#519ced", "#6aabf1", "#84b9f3", "#9dc8f7", "#cce3fd"]};
+  const MODES = [
+    ["What it is", [["label", "Verdict", "cat"], ["predicted", "Predicted class", "cat"], ["cluster", "False-alarm cluster", "cluster"],
+                    ["disagree", "Neighbours disagreeing with the verdict", "num"], ["source", "Source", "cat"],
+                    ["split", "Split", "cat"], ["drive", "Drive", "cat"], ["gen", "Generation", "cat"]]],
+    ["Recording", [["score", "BirdNET score", "num"], ["hour", "Time of day", "num"], ["day", "Day of year", "num"]]],
+    ["Sound", [["peak_hz", "Peak frequency", "num"], ["bandwidth_hz", "Bandwidth", "num"], ["pulse_hz", "Pulse rate", "num"],
+               ["entropy", "Entropy (tonal 0 - noise 1)", "num"], ["contrast_db", "Contrast", "num"], ["level_db", "Level", "num"]]]];
+  const MODE = Object.fromEntries(MODES.flatMap(([, list]) => list.map(([key, name, type]) => [key, {key, name, type}])));
+  const FILTERS = [["source", "Source"], ["split", "Split"], ["label", "Verdict"], ["predicted", "Predicted"]];
 
-  // ---- tooltip and sound, shared by 2D and 3D
-  function showTip(event, d) {
-    tip.style.display = "block"; tip.style.left = `${event.clientX + 12}px`; tip.style.top = `${event.clientY + 12}px`;
-    tip.textContent = (d.rank === 0 ? "SEED\n" : d.rank > 0 ? `#${d.rank} nearest\n` : "")
-      + `${d.id}\nsite ${d.site} (${d.split}) · ${d.source}\nverdict ${d.label || "–"} · predicted ${d.predicted || "–"}`
-      + (d.score ? ` · score ${(+d.score).toFixed(2)}` : "")
-      + (d.cluster >= 0 ? `\nfalse alarm, cluster ${d.cluster}${clusterName(d.cluster) ? ` (${clusterName(d.cluster)})` : ""}`
-         : d.cluster === -1 ? "\nfalse alarm, in no cluster" : "")
-      + (d.audio ? "\nclick to listen" : "");
+  // ---- decoding the packed data (typed arrays in base64)
+  const UINT = {1: Uint8Array, 2: Uint16Array, 4: Uint32Array};
+  function bytes(b64) { const text = atob(b64), out = new Uint8Array(text.length); for (let k = 0; k < text.length; k++) out[k] = text.charCodeAt(k); return out; }
+  const typed = (b64, Type) => (b64 ? new Type(bytes(b64).buffer) : null);
+  const decodeCodes = c => Array.from(typed(c.b64, UINT[c.bytes]), k => c.table[k]);
+  function decodeNumbers(c) {
+    const codes = typed(c.b64, Uint16Array), out = new Float64Array(codes.length);
+    codes.forEach((v, k) => { out[k] = v === 65535 ? NaN : c.min + v * c.step; });
+    return out;
   }
-  const hideTip = () => { tip.style.display = "none"; };
-  const play = d => { if (d && d.audio) new Audio(`data:audio/mpeg;base64,${d.audio}`).play(); };
-  function robustRange(values) {                                      // 0.5-99.5 % of the points, padded
-    const sorted = values.slice().sort((a, b) => a - b);
-    const low = d3.quantileSorted(sorted, 0.005), high = d3.quantileSorted(sorted, 0.995), pad = (high - low) * 0.05 || 1;
-    return [low - pad, high + pad];
+  function loadScope(name) {
+    const S = DATA.scopes[name], codes = {}, numbers = {}, layouts = {};
+    for (const [key, c] of Object.entries(S.codes)) codes[key] = decodeCodes(c);
+    for (const [key, c] of Object.entries(S.numbers)) numbers[key] = decodeNumbers(c);
+    for (const [key, b64] of Object.entries(S.layouts)) layouts[key] = typed(b64, Int16Array);
+    const prefixCodes = typed(S.ids.b64, Uint8Array);
+    const ids = S.ids.rest.map((rest, k) => prefixCodes[k] === 255 ? rest : S.ids.prefixes[prefixCodes[k]] + codes.site[k] + rest);
+    const time = typed(S.time, Uint32Array), media = typed(S.media, Uint8Array), rank = typed(S.rank, Int16Array);
+    const cluster = S.cluster ? typed(S.cluster, Int16Array) : null;
+    const points = ids.map((id, k) => ({i: k, id, label: codes.label[k], predicted: codes.predicted[k], source: codes.source[k],
+      split: codes.split[k], site: codes.site[k], drive: codes.drive[k], gen: codes.gen[k], cluster: cluster ? cluster[k] : -2,
+      rank: rank[k], media: media[k] === 1, time: time[k], x: 0, y: 0, z: 0}));
+    return {name, S, codes, numbers, layouts, points, k: S.k, hasSearch: points.some(d => d.rank >= 0),
+            near: typed(S.near, UINT[S.index_bytes]), nearSim: typed(S.near_sim, Uint8Array),
+            nearJudged: S.near_judged ? typed(S.near_judged, UINT[S.judged_index_bytes]) : null,
+            nearJudgedSim: S.near_judged ? typed(S.near_judged_sim, Uint8Array) : null, kj: S.kj || 0};
   }
-  function namedPositions() {
-    return Object.entries(DATA.cluster_names || {}).filter(([, name]) => name).map(([k, name]) => {
-      const members = P.filter(d => d.cluster === +k);
-      return members.length ? {name, x: d3.median(members, d => d.x), y: d3.median(members, d => d.y),
-                               z: d3.median(members, d => d.z)} : null;
-    }).filter(Boolean);
-  }
+  const scopes = {};
+  for (const name of Object.keys(DATA.scopes)) scopes[name] = loadScope(name);
 
-  // ---- 2D: d3 SVG, zoom and pan
-  const svg = d3.select("#chart");
-  const box = () => svg.node().getBoundingClientRect();
-  const x = d3.scaleLinear(), y = d3.scaleLinear();
-  const g = svg.append("g");
-  const ordered = P.slice().sort((a, b) => (a.rank >= 0) - (b.rank >= 0));          // search results on top
-  const dots = g.selectAll("circle").data(ordered).join("circle")
-    .attr("r", radius).attr("stroke", d => ringed(d) ? "var(--ink)" : "none")
-    .attr("stroke-width", d => d.rank === 0 ? 3 : 1)
-    .style("cursor", d => d.audio ? "pointer" : "default")
-    .on("mousemove", showTip).on("mouseleave", hideTip).on("click", (event, d) => play(d));
-  const rankLabels = g.selectAll("text.rank").data(P.filter(d => d.rank >= 0 && d.rank <= 10)).join("text")
-    .attr("class", "rank").text(d => d.rank === 0 ? "seed" : d.rank).attr("font-size", 11).attr("font-weight", 700)
-    .attr("fill", "var(--ink)").attr("pointer-events", "none");
-  let nameLabels = g.selectAll("text.cname");
-  function place(t) {
-    const width = box().width, height = box().height;
-    const tx = t ? t.rescaleX(x.copy().range([20, width - 20])) : x.copy().range([20, width - 20]);
-    const ty = t ? t.rescaleY(y.copy().range([height - 20, 20])) : y.copy().range([height - 20, 20]);
-    dots.attr("cx", d => tx(d.x)).attr("cy", d => ty(d.y));
-    rankLabels.attr("x", d => tx(d.x) + 8).attr("y", d => ty(d.y) - 7);
-    nameLabels.attr("x", d => tx(d.x)).attr("y", d => ty(d.y) - 14);
-  }
-  const zoom = d3.zoom().scaleExtent([0.15, 40]).on("zoom", e => place(e.transform));
-  svg.call(zoom);
-
-  // ---- 3D: canvas, drag to rotate, scroll to zoom, far points smaller and paler
-  const canvas = document.getElementById("chart3d"), ctx = canvas.getContext("2d");
-  let yaw = 0.6, pitch = 0.35, zoom3 = 1, proj = [], drag = null, view3 = {x: 0, y: 0, z: 0, r: 1};
+  // ---- state
+  let scope = scopes.judged ? "judged" : Object.keys(scopes)[0], cur = scopes[scope], P = cur.points;
+  let method = DATA.default.split("-")[0], dims = +DATA.default.split("-")[1];
+  let colourKey = "label", query = "", picked = null, selected = null, nearRank = new Map();
+  let filters = {}, visible = [], fill = [], alpha = [], drawOrder = [], numRange = null, rampOf = null, named = [];
+  const tip = document.getElementById("tip"), panel = document.getElementById("panel");
+  const dark = window.matchMedia("(prefers-color-scheme: dark)");
   const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  function projector(width, height) {
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-    const scale = Math.min(width, height) * 0.4 * zoom3, distance = 5;
-    return (px, py, pz) => {
-      const x1 = cy * px + sy * pz, z1 = -sy * px + cy * pz;           // turn around the vertical axis
-      const y2 = cp * py - sp * z1, z2 = sp * py + cp * z1;            // then tilt
-      const f = distance / (distance - z2);                            // perspective: near = bigger
-      return [width / 2 + x1 * scale * f, height / 2 - y2 * scale * f, f, z2];
-    };
+  const mode = () => (dark.matches ? "dark" : "light");
+  const pct = v => `${(100 * v).toFixed(1)} %`;
+  const shortSite = s => s.replace(/[\w-]*?SMMICRO_(\d+)_\d+_/i, "$1 ");
+  const safeName = id => id.replace(/[^A-Za-z0-9_.-]/g, "_");
+  const mediaOf = (scopeName, id) => `media/${scopeName}/${safeName(id)}`;
+  const quote = text => (/^[A-Za-z0-9_.:\/=-]+$/.test(text) ? text : `'${text.replace(/'/g, "'\\''")}'`);
+  const el = (tag, props = {}, kids = []) => {
+    const node = document.createElement(tag);
+    for (const [key, value] of Object.entries(props)) {
+      if (key === "text") node.textContent = value; else if (key === "style") node.style.cssText = value;
+      else if (key in node) node[key] = value; else node.setAttribute(key, value);
+    }
+    kids.forEach(kid => kid && node.append(kid));
+    return node;
+  };
+  const clusterName = k => (cur.S.cluster_names || {})[k] || "";
+
+  function fmt(key, v) {
+    if (!Number.isFinite(v)) return "–";
+    if (key === "hour") { const m = Math.round(((v + 12) % 24) * 60) % 1440; return `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`; }
+    if (key === "day") return new Date(Date.UTC(2026, 0, 1) + (Math.round(v) - 1) * 864e5).toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"});
+    if (key === "pulse_hz") return `${v.toFixed(1)} Hz`;
+    if (key.endsWith("_hz")) return v >= 1000 ? `${(v / 1000).toFixed(2)} kHz` : `${v.toFixed(0)} Hz`;
+    if (key.endsWith("_db")) return `${v.toFixed(1)} dB`;
+    if (key === "disagree") return `${Math.round(v * 100)} %`;
+    return v.toFixed(2);
   }
-  function draw3d() {
-    if (dims !== 3) return;
+  function timeText(d) {
+    if (d.time === 0xFFFFFFFF) return "–";
+    const text = new Date(Date.UTC(1900, 0, 1) + d.time * 60000).toISOString();          // TIME_EPOCH
+    return Number.isFinite(cur.numbers.hour[d.i]) ? `${text.slice(0, 10)} ${text.slice(11, 16)}` : text.slice(0, 10);
+  }
+  const valueOf = d => (colourKey === "cluster" ? d.cluster : MODE[colourKey].type === "num" ? cur.numbers[colourKey][d.i] : d[colourKey]);
+  const matches = d => d.id.toLowerCase().includes(query) || d.site.toLowerCase().includes(query);
+  function rankOf(d) {
+    if (selected) return selected.i === d.i ? 0 : (nearRank.get(d.i) ?? -1);
+    return cur.hasSearch ? d.rank : -1;
+  }
+
+  // ---- colours (computed once per change, used by both views)
+  function categoryColour(key, value) {
+    if (key === "label" || key === "predicted") return DATA.colours[value] || css("--missing");
+    if (value === "" || value === undefined) return css("--missing");
+    const position = cur.S.codes[key].table.indexOf(value);
+    return SERIES[mode()][position] || css("--ink-3");
+  }
+  function colourOf(d) {
+    const type = MODE[colourKey].type;
+    if (type === "cluster") return d.cluster === -2 ? css("--missing") : d.cluster === -1 ? css("--ink-3") : (SERIES[mode()][d.cluster] || css("--ink-2"));
+    if (type === "num") {
+      const v = cur.numbers[colourKey][d.i];
+      if (!Number.isFinite(v)) return css("--missing");
+      const [low, high] = numRange, t = high > low ? Math.min(1, Math.max(0, (v - low) / (high - low))) : 0.5;
+      return rampOf(t);
+    }
+    return categoryColour(colourKey, d[colourKey]);
+  }
+  function isMissing(d) {
+    const type = MODE[colourKey].type;
+    return type === "num" ? !Number.isFinite(cur.numbers[colourKey][d.i]) : type === "cluster" ? d.cluster === -2 : d[colourKey] === "";
+  }
+  function alphaOf(d) {
+    if (query) return matches(d) ? 0.9 : 0.05;
+    if (picked !== null) return valueOf(d) === picked ? 0.9 : 0.05;
+    if (selected || cur.hasSearch) return rankOf(d) >= 0 ? 0.95 : 0.14;
+    return isMissing(d) ? 0.22 : 0.75;
+  }
+  function restyle() {
+    if (MODE[colourKey].type === "num") {
+      const values = Array.from(cur.numbers[colourKey]).filter(Number.isFinite).sort((a, b) => a - b);
+      numRange = values.length ? [d3.quantileSorted(values, 0.05), d3.quantileSorted(values, 0.95)] : [0, 1];
+      rampOf = d3.piecewise(d3.interpolateLab, RAMP[mode()]);
+    }
+    fill = P.map(colourOf);
+    alpha = P.map(alphaOf);
+    drawOrder = P.map(d => d.i).filter(i => visible[i])
+      .sort((a, b) => (rankOf(P[a]) >= 0) - (rankOf(P[b]) >= 0) || alpha[a] - alpha[b]);
+    legend();
+    draw();
+  }
+
+  // ---- 2D: canvas, d3 zoom and pan
+  const c2 = document.getElementById("chart"), g2 = c2.getContext("2d");
+  const c3 = document.getElementById("chart3d"), g3 = c3.getContext("2d");
+  const x = d3.scaleLinear(), y = d3.scaleLinear();
+  let t2 = d3.zoomIdentity, screen = [];
+  const zoom2 = d3.zoom().scaleExtent([0.15, 80]).on("zoom", event => { t2 = event.transform; hideTip(); draw(); });
+  d3.select(c2).call(zoom2).on("dblclick.zoom", null);
+  function fit(canvas, ctx) {
     const rect = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
     if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
       canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, rect.width, rect.height);
-    const project = projector(rect.width, rect.height), ink = css("--ink"), bg = css("--bg");
-    const at = (px, py, pz) => project((px - view3.x) / view3.r, (py - view3.y) / view3.r, (pz - view3.z) / view3.r);
-    proj = P.map(d => at(d.x, d.y, d.z));
-    const order = P.map(d => d.i).sort((a, b) => (proj[a][3] - proj[b][3]) || ((P[a].rank >= 0) - (P[b].rank >= 0)));
-    let drawn = 0;
-    for (const i of order) {
-      const d = P[i], [px, py, f, depth] = proj[i];
-      const near = Math.max(0.3, Math.min(1, 0.6 + 0.25 * depth));
-      ctx.globalAlpha = alphaOf(d) * near;
-      ctx.beginPath(); ctx.arc(px, py, radius(d) * f * 0.9, 0, 2 * Math.PI);
-      ctx.fillStyle = colourOf(d); ctx.fill();
-      if (ringed(d)) {
-        ctx.globalAlpha = Math.min(1, near + 0.2); ctx.lineWidth = d.rank === 0 ? 3 : 1; ctx.strokeStyle = ink; ctx.stroke();
-      }
-      drawn += 1;
-    }
-    ctx.globalAlpha = 1; ctx.lineJoin = "round";
-    const label = (text, px, py, size, align) => {
-      ctx.font = `700 ${size}px system-ui, sans-serif`; ctx.textAlign = align;
-      ctx.lineWidth = 4; ctx.strokeStyle = bg; ctx.strokeText(text, px, py); ctx.fillStyle = ink; ctx.fillText(text, px, py);
-    };
-    P.filter(d => d.rank >= 0 && d.rank <= 10).forEach(d => label(d.rank === 0 ? "seed" : String(d.rank),
-                                                                 proj[d.i][0] + 8, proj[d.i][1] - 7, 11, "left"));
-    if (!searching) named.forEach(n => { const [px, py] = at(n.x, n.y, n.z); label(n.name, px, py - 14, 13, "center"); });
-    window.__atlas.drawn3d = drawn;
+    return rect;
   }
+  function dot(ctx, d, px, py, f, ink) {
+    const rank = rankOf(d);
+    ctx.globalAlpha = alpha[d.i]; ctx.fillStyle = fill[d.i];
+    ctx.beginPath(); ctx.arc(px, py, (rank === 0 ? 9 : rank > 0 ? 5.5 : 2.6) * f, 0, 2 * Math.PI); ctx.fill();
+    if (rank >= 0) { ctx.globalAlpha = 1; ctx.lineWidth = rank === 0 ? 3 : 1.5; ctx.strokeStyle = ink; ctx.stroke(); }
+  }
+  function label(ctx, text, px, py, size, align) {
+    ctx.globalAlpha = 1; ctx.font = `700 ${size}px system-ui, sans-serif`; ctx.textAlign = align; ctx.lineJoin = "round";
+    ctx.lineWidth = 4; ctx.strokeStyle = css("--bg"); ctx.strokeText(text, px, py); ctx.fillStyle = css("--ink"); ctx.fillText(text, px, py);
+  }
+  function rankLabels(ctx) {
+    for (const i of drawOrder) {
+      const rank = rankOf(P[i]);
+      if (rank > 0 && rank <= 10 || rank === 0 && !selected) label(ctx, rank === 0 ? "seed" : String(rank), screen[i][0] + 8, screen[i][1] - 7, 11, "left");
+    }
+  }
+  function draw2d() {
+    const rect = fit(c2, g2), ink = css("--ink");
+    const tx = t2.rescaleX(x.copy().range([20, rect.width - 20])), ty = t2.rescaleY(y.copy().range([rect.height - 20, 20]));
+    screen = new Array(P.length).fill(null);
+    let inside = 0;
+    for (const i of drawOrder) {
+      const d = P[i], px = tx(d.x), py = ty(d.y);
+      screen[i] = [px, py, 0];
+      dot(g2, d, px, py, 1, ink);
+      if (px >= 0 && px <= rect.width && py >= 0 && py <= rect.height) inside += 1;
+    }
+    rankLabels(g2);
+    if (!selected && !cur.hasSearch) named.forEach(n => label(g2, n.name, tx(n.x), ty(n.y) - 14, 13, "center"));
+    window.__atlas.drawn2d = drawOrder.length; window.__atlas.inside2d = inside;
+  }
+
+  // ---- 3D: canvas, drag to rotate, scroll to zoom, far points smaller and paler
+  let yaw = 0.6, pitch = 0.35, zoom3 = 1, drag = null, view3 = {x: 0, y: 0, z: 0, r: 1};
+  function projector(width, height) {
+    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const scale = Math.min(width, height) * 0.4 * zoom3, distance = 5;
+    return (px, py, pz) => {
+      const x1 = cy * px + sy * pz, z1 = -sy * px + cy * pz;          // turn around the vertical axis
+      const y2 = cp * py - sp * z1, z2 = sp * py + cp * z1;           // then tilt
+      const f = distance / (distance - z2);                           // perspective: near = bigger
+      return [width / 2 + x1 * scale * f, height / 2 - y2 * scale * f, f, z2];
+    };
+  }
+  function draw3d() {
+    const rect = fit(c3, g3), ink = css("--ink"), project = projector(rect.width, rect.height);
+    const at = (px, py, pz) => project((px - view3.x) / view3.r, (py - view3.y) / view3.r, (pz - view3.z) / view3.r);
+    screen = new Array(P.length).fill(null);
+    for (const i of drawOrder) { const d = P[i]; screen[i] = at(d.x, d.y, d.z); }
+    const order = drawOrder.slice().sort((a, b) => (screen[a][3] - screen[b][3]) || ((rankOf(P[a]) >= 0) - (rankOf(P[b]) >= 0)));
+    for (const i of order) {
+      const [px, py, f, depth] = screen[i], near = Math.max(0.3, Math.min(1, 0.6 + 0.25 * depth)), keep = alpha[i];
+      alpha[i] = keep * near; dot(g3, P[i], px, py, f * 0.9, ink); alpha[i] = keep;
+    }
+    rankLabels(g3);
+    if (!selected && !cur.hasSearch) named.forEach(n => { const [px, py] = at(n.x, n.y, n.z); label(g3, n.name, px, py - 14, 13, "center"); });
+    window.__atlas.drawn3d = order.length;
+  }
+  const draw = () => (dims === 3 ? draw3d() : draw2d());
+
+  // ---- pointer: the nearest visible point within 12 px (a 24 px target), in either view
   function nearest(event) {
-    const rect = canvas.getBoundingClientRect(), mx = event.clientX - rect.left, my = event.clientY - rect.top;
-    let best = null, bestDist = 64;                                     // within 8 px; the nearer point wins
-    proj.forEach(([px, py, , depth], i) => {
-      const dist = (px - mx) ** 2 + (py - my) ** 2;
-      if (dist < bestDist || (best && dist === bestDist && depth > proj[best.i][3])) { best = P[i]; bestDist = dist; }
-    });
+    const canvas = dims === 3 ? c3 : c2, rect = canvas.getBoundingClientRect();
+    const mx = event.clientX - rect.left, my = event.clientY - rect.top;
+    let best = null, bestDist = 144;
+    for (const i of drawOrder) {
+      const s = screen[i];
+      if (!s) continue;
+      const dist = (s[0] - mx) ** 2 + (s[1] - my) ** 2;
+      if (dist < bestDist || (best && dist === bestDist && s[3] > screen[best.i][3])) { best = P[i]; bestDist = dist; }
+    }
     return best;
   }
-  canvas.addEventListener("mousedown", e => { drag = {x: e.clientX, y: e.clientY, moved: 0}; canvas.style.cursor = "grabbing"; });
+  function showTip(event, d) {
+    const rank = rankOf(d), type = MODE[colourKey].type, score = cur.numbers.score[d.i];
+    tip.style.display = "block"; tip.style.left = `${event.clientX + 14}px`; tip.style.top = `${event.clientY + 14}px`;
+    tip.textContent = (rank === 0 ? (selected ? "SELECTED\n" : "SEED\n") : rank > 0 ? `#${rank} nearest\n` : "")
+      + `${d.label || "not judged"} · predicted ${d.predicted || "–"}` + (Number.isFinite(score) ? ` · score ${score.toFixed(2)}` : "")
+      + `\n${d.site ? shortSite(d.site) : "Xeno-canto"} (${d.split}) · ${d.source} · ${timeText(d)}`
+      + (d.cluster >= 0 ? `\nfalse alarm, cluster ${d.cluster}${clusterName(d.cluster) ? ` (${clusterName(d.cluster)})` : ""}` : "")
+      + (type === "num" ? `\n${MODE[colourKey].name}: ${fmt(colourKey, cur.numbers[colourKey][d.i])}` : "")
+      + "\nclick for details" + (d.media ? " and sound" : "");
+  }
+  const hideTip = () => { tip.style.display = "none"; };
+  c2.addEventListener("mousemove", e => { const d = nearest(e); if (d) showTip(e, d); else hideTip(); });
+  c2.addEventListener("mouseleave", hideTip);
+  c2.addEventListener("click", e => select(nearest(e)));
+  c3.addEventListener("mousedown", e => { drag = {x: e.clientX, y: e.clientY, moved: 0}; c3.style.cursor = "grabbing"; });
   window.addEventListener("mouseup", e => {
     if (!drag) return;
     const click = drag.moved < 4;
-    drag = null; canvas.style.cursor = "grab";
-    if (click && e.target === canvas) play(nearest(e));
+    drag = null; c3.style.cursor = "grab";
+    if (click && e.target === c3) select(nearest(e));
   });
-  canvas.addEventListener("mousemove", e => {
+  c3.addEventListener("mousemove", e => {
     if (drag) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       drag.moved += Math.abs(dx) + Math.abs(dy); drag.x = e.clientX; drag.y = e.clientY;
@@ -204,69 +355,258 @@ const DATA = /*__DATA__*/;
     const d = nearest(e);
     if (d) showTip(e, d); else hideTip();
   });
-  canvas.addEventListener("mouseleave", hideTip);
-  canvas.addEventListener("wheel", e => {
-    e.preventDefault(); zoom3 = Math.max(0.15, Math.min(30, zoom3 * Math.exp(-e.deltaY * 0.0015))); draw3d();
-  }, {passive: false});
+  c3.addEventListener("mouseleave", hideTip);
+  c3.addEventListener("wheel", e => { e.preventDefault(); zoom3 = Math.max(0.15, Math.min(40, zoom3 * Math.exp(-e.deltaY * 0.0015))); draw3d(); },
+                      {passive: false});
 
-  // ---- layout, colours, legend
+  // ---- the clicked item: its neighbours on the map, details in the panel
+  let playing = null;
+  function play(src) {
+    if (playing) playing.pause();
+    playing = new Audio(src); playing.play().catch(() => {});
+  }
+  function select(d) {
+    selected = d || null;
+    nearRank = new Map();
+    if (selected) for (let r = 0; r < cur.k; r++) nearRank.set(cur.near[selected.i * cur.k + r], r + 1);
+    hideTip(); renderPanel(); restyle();            // the panel first: it changes the width of the plot
+  }
+  function neighbourRow(scopeName, d, similarity, rank, onClick) {
+    const src = mediaOf(scopeName, d.id);
+    const button = el("button", {className: "play", text: "▶", title: "play 5 s", disabled: !d.media});
+    button.addEventListener("click", event => { event.stopPropagation(); play(`${src}.mp3`); });
+    const what = el("div", {className: "what"}, [
+      el("span", {className: "dot", style: `--c:${DATA.colours[d.label] || css("--missing")}`}),
+      document.createTextNode(`${d.label || "not judged"} · sim ${similarity.toFixed(2)}`), el("br"),
+      document.createTextNode(`pred. ${d.predicted || "–"} · ${d.site ? shortSite(d.site) : "XC"} (${d.split})`)]);
+    const row = el("li", {title: d.id}, [el("span", {text: rank}), button,
+      d.media ? el("img", {className: "spec", src: `${src}.png`, alt: "", loading: "lazy"}) : el("span"), what]);
+    if (onClick) row.addEventListener("click", onClick);
+    return row;
+  }
+  function command(text, hint) {
+    const input = el("input", {value: text, readOnly: true});
+    const button = el("button", {text: "Copy"});
+    button.addEventListener("click", () => {
+      input.select();
+      const done = () => { button.textContent = "Copied"; setTimeout(() => { button.textContent = "Copy"; }, 1200); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => document.execCommand("copy") && done());
+      else if (document.execCommand("copy")) done();
+    });
+    return [el("div", {className: "cmd"}, [input, button]), hint ? el("p", {className: "hint", text: hint}) : null].filter(Boolean);
+  }
+  function renderPanel() {
+    panel.replaceChildren();
+    if (!selected) { panel.hidden = true; return; }
+    panel.hidden = false;
+    const d = selected, n = cur.numbers, close = el("button", {className: "close", text: "×", title: "close"});
+    close.addEventListener("click", () => select(null));
+    panel.append(close, el("h2", {text: `${d.label || "not judged"} · predicted ${d.predicted || "–"}`}), el("p", {className: "id", text: d.id}));
+    const facts = [["site", d.site ? `${shortSite(d.site)} (${d.split})` : `Xeno-canto (${d.split})`], ["source", d.source],
+                   ["drive", d.drive || "–"], ["generation", d.gen || "–"], ["recorded", timeText(d)], ["BirdNET score", fmt("score", n.score[d.i])]];
+    if (d.cluster >= 0) facts.push(["false alarm", `cluster ${d.cluster}${clusterName(d.cluster) ? ` · ${clusterName(d.cluster)}` : ""}`]);
+    if (n.disagree) facts.push(["neighbours disagreeing", fmt("disagree", n.disagree[d.i])]);
+    panel.append(el("dl", {}, facts.flatMap(([key, value]) => [el("dt", {text: key}), el("dd", {text: value})])));
+    panel.append(el("h3", {text: "Sound (median of its 3 s windows, background included)"}));
+    panel.append(el("dl", {}, ["peak_hz", "bandwidth_hz", "pulse_hz", "entropy", "contrast_db", "level_db"]
+      .flatMap(key => [el("dt", {text: NAMES[key]}), el("dd", {text: fmt(key, n[key][d.i])})])));
+    if (d.media) {
+      const src = mediaOf(scope, d.id);
+      panel.append(el("img", {className: "spec", src: `${src}.png`, alt: "spectrogram 0-8 kHz"}),
+                   el("p", {className: "hint", text: "0-8 kHz; the 3 s window from 1 s to 4 s (XC: the whole 3 s clip)"}),
+                   el("audio", {controls: true, preload: "none", src: `${src}.mp3`}));
+    } else {
+      panel.append(el("p", {className: "blind", text: TRAIN.has(d.split)
+        ? "No audio: its media were not built (audio missing?)." : "Heldout site: no audio, no spectrogram (blind sites are never listened to)."}));
+    }
+    panel.append(el("h3", {text: `${cur.k} nearest items (in all 1,024 numbers, not on the map)`}));
+    const list = el("ol");
+    for (let r = 0; r < cur.k; r++) {
+      const j = cur.near[d.i * cur.k + r];
+      list.append(neighbourRow(scope, P[j], cur.nearSim[d.i * cur.k + r] / 255, r + 1, () => select(P[j])));
+    }
+    panel.append(list);
+    if (cur.nearJudged && scopes.judged) {
+      panel.append(el("h3", {text: `${cur.kj} nearest judged items: what this sound is like`}));
+      const judgedList = el("ol");
+      for (let r = 0; r < cur.kj; r++) {
+        const j = cur.nearJudged[d.i * cur.kj + r];
+        judgedList.append(neighbourRow("judged", scopes.judged.points[j], cur.nearJudgedSim[d.i * cur.kj + r] / 255, r + 1, null));
+      }
+      panel.append(judgedList);
+    }
+    panel.append(el("h3", {text: "Commands (run from code/)"}));
+    if (TRAIN.has(d.split)) {
+      panel.append(...command(`python src/survey/sound_atlas.py search --query ${quote(d.id)} --name NAME --scope detections --queue`,
+        "Freeze the train-site detections that sound most like this one as a blind review queue (replace NAME)."));
+    }
+    if (scope === "judged" && d.split === "train") {
+      panel.append(...command(`python src/survey/review.py --item ${quote(d.id)}`,
+        "Re-judge it. Re-checking items because the atlas flags them biases the train-site precision estimates (heldout ones are untouched)."));
+    }
+    if (d.split === "xc") panel.append(el("p", {className: "hint", text: "XC clip: its labels are corrected in annotator.py, then update_clips.py."}));
+    if (d.cluster >= 0) panel.append(...command(`python src/survey/sound_atlas.py listen --cluster ${d.cluster}`, "Hear this cluster and name its sound."));
+    if (!TRAIN.has(d.split)) panel.append(el("p", {className: "hint", text: "Heldout site: may be explored, never queued or re-judged."}));
+  }
+
+  // ---- filters, legend, layouts, scope
+  function buildFilters() {
+    const box = document.getElementById("filters");
+    box.replaceChildren();
+    filters = {site: ""};
+    for (const [key, title] of FILTERS) {
+      const values = cur.S.codes[key].table;
+      filters[key] = new Set(values);
+      if (values.length < 2) continue;
+      const group = el("div", {className: "group"}, [el("b", {text: title})]);
+      for (const value of values) {
+        const box2 = el("input", {type: "checkbox", checked: true});
+        box2.dataset.key = key; box2.dataset.value = value;
+        box2.addEventListener("change", () => { if (box2.checked) filters[key].add(value); else filters[key].delete(value); applyFilters(); });
+        const count = P.filter(d => d[key] === value).length;
+        group.append(el("label", {}, [box2, document.createTextNode(` ${value || (key === "label" ? "not judged" : "none")} (${count})`)]));
+      }
+      box.append(group);
+    }
+    const sites = cur.S.codes.site.table.filter(Boolean);
+    if (sites.length > 1) {
+      const pick = el("select", {}, [el("option", {value: "", text: `all sites (${sites.length})`}),
+        ...sites.map(s => el("option", {value: s, text: `${shortSite(s)} (${P.filter(d => d.site === s).length})`}))]);
+      pick.addEventListener("change", () => { filters.site = pick.value; applyFilters(); });
+      box.append(el("div", {className: "group"}, [el("b", {text: "Site"}), pick]));
+    }
+    box.append(el("span", {id: "shown"}));
+  }
+  function applyFilters() {
+    visible = P.map(d => FILTERS.every(([key]) => filters[key].has(d[key])) && (!filters.site || d.site === filters.site));
+    const shown = visible.filter(Boolean).length;
+    document.getElementById("shown").textContent = `${shown.toLocaleString("en")} of ${P.length.toLocaleString("en")} shown`;
+    hideTip(); restyle();
+  }
+  function legend() {
+    const box = document.getElementById("legend"), info = MODE[colourKey];
+    box.replaceChildren();
+    const count = test => P.reduce((n, d) => n + (visible[d.i] && test(d) ? 1 : 0), 0);
+    if (info.type === "num") {
+      const ramp = RAMP[mode()], unknown = count(d => !Number.isFinite(cur.numbers[colourKey][d.i]));
+      box.append(el("span", {text: `${info.name}: ${fmt(colourKey, numRange[0])}`}),
+                 el("span", {className: "bar", style: `background: linear-gradient(to right, ${ramp.join(", ")})`}),
+                 el("span", {text: `${fmt(colourKey, numRange[1])} (5-95 % of the items; beyond: end colours)`}));
+      if (unknown) box.append(el("span", {className: "key", style: `--c:${css("--missing")}`, text: `unknown (${unknown})`}));
+    } else {
+      const values = info.type === "cluster" ? [...new Set(P.map(d => d.cluster))].sort((a, b) => a - b) : cur.S.codes[colourKey].table;
+      for (const value of values) {
+        const name = info.type === "cluster" ? (value === -2 ? "not a false alarm" : value === -1 ? "false alarm, in no cluster"
+          : `cluster ${value}${clusterName(value) ? ` · ${clusterName(value)}` : ""}`) : (value || (colourKey === "label" ? "not judged" : "none"));
+        const sample = info.type === "cluster" ? colourOf({cluster: value}) : categoryColour(colourKey, value);
+        const key = el("span", {className: `key${picked !== null && picked !== value ? " off" : ""}`, style: `--c:${sample}`,
+                                text: `${name} (${count(d => valueOf(d) === value)})`, title: "click to pick these out; click again to show all"});
+        key.addEventListener("click", () => { picked = picked === value ? null : value; restyle(); });
+        box.append(key);
+      }
+    }
+    if (selected) box.append(el("span", {text: `ringed: the clicked item (big) and its ${cur.k} nearest items (numbered)`}));
+    else if (cur.hasSearch) box.append(el("span", {text: `ringed: search "${DATA.search}": the seed and its 20 nearest items`}));
+  }
+  function namedPositions() {
+    return Object.entries(cur.S.cluster_names || {}).filter(([, name]) => name).map(([k, name]) => {
+      const members = P.filter(d => d.cluster === +k);
+      return members.length ? {name, x: d3.median(members, d => d.x), y: d3.median(members, d => d.y), z: d3.median(members, d => d.z)} : null;
+    }).filter(Boolean);
+  }
   function setLayout() {
-    if (!DATA.layouts[`${method}-${dims}`]) dims = dimsAvailable.find(k => DATA.layouts[`${method}-${k}`]);
-    const key = `${method}-${dims}`, coords = DATA.layouts[key], info = DATA.layout_info[key];
-    P.forEach((d, i) => { d.x = coords[i][0]; d.y = coords[i][1]; d.z = coords[i][2] ?? 0; });
+    const keys = Object.keys(cur.layouts);
+    if (!cur.layouts[`${method}-${dims}`]) {
+      const sameMethod = keys.find(k => k.startsWith(`${method}-`));
+      [method, dims] = (sameMethod || keys[0]).split("-").map((v, k) => (k ? +v : v));
+    }
+    const key = `${method}-${dims}`, coords = cur.layouts[key], info = cur.S.layout_info[key], n = cur.S.dims[key];
+    P.forEach((d, k) => { d.x = coords[k * n] / 32767; d.y = coords[k * n + 1] / 32767; d.z = n > 2 ? coords[k * n + 2] / 32767 : 0; });
     named = namedPositions();
     const total = info.variance.reduce((a, b) => a + b, 0);
     document.getElementById("quality").textContent = `${METHOD_NAMES[method]} ${dims}D: keeps ${pct(info.kept)} of each `
-      + `item's ${DATA.k} nearest neighbours`
+      + `item's ${DATA.neighbours_k} nearest neighbours`
       + (info.variance.length ? `; its ${dims} axes keep ${pct(total)} of the variance (${info.variance.map(pct).join(", ")})`
                               : "; its axes mean nothing, only neighbourhoods do");
-    document.querySelectorAll("#method button").forEach(b => b.classList.toggle("on", b.dataset.v === method));
-    document.querySelectorAll("#dims button").forEach(b => {
-      b.classList.toggle("on", +b.dataset.v === dims); b.disabled = !DATA.layouts[`${method}-${b.dataset.v}`];
-    });
-    svg.style("display", dims === 2 ? "block" : "none");
-    canvas.style.display = dims === 3 ? "block" : "none";
+    document.getElementById("axes").textContent = (info.axes || []).map((found, axis) => `axis ${axis + 1} follows `
+      + (found.length ? found.map(([name, rho, items]) => `${NAMES[name] || name} ρ ${rho > 0 ? "+" : "−"}${Math.abs(rho).toFixed(2)}`
+                                    + ` (${items.toLocaleString("en")} items)`).join(", ") : "nothing measured")).join(" · ")
+      + (info.axes ? " · Spearman ρ, descriptive (items of a site are not independent)" : "");
+    document.querySelectorAll("#method button").forEach(b => { b.classList.toggle("on", b.dataset.v === method); b.disabled = !keys.some(k => k.startsWith(`${b.dataset.v}-`)); });
+    document.querySelectorAll("#dims button").forEach(b => { b.classList.toggle("on", +b.dataset.v === dims); b.disabled = !cur.layouts[`${method}-${b.dataset.v}`]; });
+    c2.style.display = dims === 2 ? "block" : "none";
+    c3.style.display = dims === 3 ? "block" : "none";
     hideTip();
     if (dims === 2) {
-      x.domain(robustRange(P.map(d => d.x))); y.domain(robustRange(P.map(d => d.y)));
-      nameLabels = g.selectAll("text.cname").data(searching ? [] : named).join("text").attr("class", "cname")
-        .attr("text-anchor", "middle").text(d => d.name);
-      svg.call(zoom.transform, d3.zoomIdentity);
+      const robust = values => {
+        const sorted = values.slice().sort((a, b) => a - b), low = d3.quantileSorted(sorted, 0.005), high = d3.quantileSorted(sorted, 0.995);
+        const pad = (high - low) * 0.05 || 1;
+        return [low - pad, high + pad];
+      };
+      x.domain(robust(P.map(d => d.x))); y.domain(robust(P.map(d => d.y)));
+      t2 = d3.zoomIdentity; d3.select(c2).call(zoom2.transform, d3.zoomIdentity);
     } else {
       const centre = {x: d3.median(P, d => d.x), y: d3.median(P, d => d.y), z: d3.median(P, d => d.z)};
       const reach = P.map(d => Math.hypot(d.x - centre.x, d.y - centre.y, d.z - centre.z)).sort((a, b) => a - b);
-      view3 = {...centre, r: d3.quantileSorted(reach, 0.99) || 1};                     // 99 % of the points inside
-      yaw = 0.6; pitch = 0.35; zoom3 = 1; draw3d();
+      view3 = {...centre, r: d3.quantileSorted(reach, 0.99) || 1};
+      yaw = 0.6; pitch = 0.35; zoom3 = 1;
     }
+    draw();
   }
-  function paint() {
-    dots.attr("fill", colourOf).attr("fill-opacity", alphaOf);
-    const values = by === "cluster" ? [...new Set(P.map(d => d.cluster))].sort((a, b) => a - b)
-                                    : [...new Set(P.map(d => d[by]))].sort();
-    document.getElementById("legend").innerHTML = values.map(k => {
-      const sample = by === "cluster" ? {cluster: k} : {[by]: k};
-      const name = by === "cluster" ? (k === -2 ? "not a false alarm (not clustered)" : k === -1 ? "false alarm, in no cluster"
-                                                     : `cluster ${k}${clusterName(k) ? ` · ${clusterName(k)}` : ""}`)
-                                     : (k || "not judged");
-      return `<span style="--c:${colourOf(sample)}">${name} (${P.filter(d => (by === "cluster" ? d.cluster : d[by]) === k).length})</span>`;
-    }).join("") + `<span class="ring">${searching ? "ringed: the seed (big) and its 20 nearest items (numbered)"
-                                                   : "ringed: clips to listen to, 5 per cluster"}, click to hear</span>`;
-    draw3d();
+  function buildColourMenu() {
+    const menu = document.getElementById("colour");
+    menu.replaceChildren();
+    for (const [title, list] of MODES) {
+      const group = el("optgroup", {label: title});
+      for (const [key, name, type] of list) {
+        const available = type === "cluster" ? !!cur.S.cluster : type === "num" ? !!cur.numbers[key] && cur.numbers[key].some(Number.isFinite)
+                                                                 : cur.S.codes[key].table.length > 1;
+        if (available) group.append(el("option", {value: key, text: name}));
+      }
+      if (group.children.length) menu.append(group);
+    }
+    if (![...menu.options].some(o => o.value === colourKey)) colourKey = menu.options[0].value;
+    menu.value = colourKey;
   }
+  function setScope(name) {
+    scope = name; cur = scopes[name]; P = cur.points;
+    selected = null; picked = null; nearRank = new Map(); drawOrder = []; screen = [];
+    document.querySelectorAll("#scope button").forEach(b => b.classList.toggle("on", b.dataset.v === scope));
+    document.getElementById("note").textContent = (scope === "judged"
+      ? "Each point is one judged item (XC clips, survey items; test sets left out)" : "Each point is one detection of the full survey (not judged yet)")
+      + ": close points sound alike (BirdNET embeddings). Click a point for its sound, spectrogram, nearest items and commands. "
+      + "2D: scroll to zoom, drag to pan. 3D: drag to rotate, scroll to zoom. The frame fits 99 % of the points. "
+      + `Table of every item: items_${scope}.csv next to this page. Local page: do not upload.`;
+    buildFilters(); buildColourMenu();
+    renderPanel();
+    visible = P.map(() => true);
+    setLayout(); applyFilters();
+  }
+  const scopeBox = document.getElementById("scope");
+  for (const name of ["judged", "detections"]) {
+    const button = el("button", {text: SCOPE_NAMES[name], disabled: !scopes[name],
+      title: scopes[name] ? "" : "not embedded yet: sound_atlas.py embed --source detections --drive D --root <mount>"});
+    button.dataset.v = name;
+    button.addEventListener("click", () => setScope(name));
+    scopeBox.append(button);
+  }
+  const allKeys = [...new Set(Object.values(scopes).flatMap(s => Object.keys(s.layouts)))];
   const methodBox = document.getElementById("method"), dimsBox = document.getElementById("dims");
-  methodBox.innerHTML = methodsAvailable.map(m => `<button data-v="${m}">${METHOD_NAMES[m] || m}</button>`).join("");
-  dimsBox.innerHTML = dimsAvailable.map(k => `<button data-v="${k}">${k}D</button>`).join("");
-  methodBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { method = b.dataset.v; setLayout(); }));
-  dimsBox.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { dims = +b.dataset.v; setLayout(); }));
-  document.querySelectorAll("#colour button").forEach(b => b.addEventListener("click", () => {
-    document.querySelectorAll("#colour button").forEach(o => o.classList.toggle("on", o === b));
-    by = b.dataset.by; paint();
-  }));
-  document.getElementById("find").addEventListener("input", e => {
-    query = e.target.value.trim().toLowerCase(); paint();
-  });
-  window.addEventListener("resize", () => { if (dims === 2) place(d3.zoomTransform(svg.node())); else draw3d(); });
-  setLayout(); paint();
+  for (const m of [...new Set(allKeys.map(k => k.split("-")[0]))]) {
+    const button = el("button", {text: METHOD_NAMES[m] || m}); button.dataset.v = m;
+    button.addEventListener("click", () => { method = m; setLayout(); }); methodBox.append(button);
+  }
+  for (const k of [...new Set(allKeys.map(k => +k.split("-")[1]))].sort()) {
+    const button = el("button", {text: `${k}D`}); button.dataset.v = k;
+    button.addEventListener("click", () => { dims = k; setLayout(); }); dimsBox.append(button);
+  }
+  document.getElementById("colour").addEventListener("change", e => { colourKey = e.target.value; picked = null; restyle(); });
+  document.getElementById("find").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); restyle(); });
+  window.addEventListener("resize", draw);
+  dark.addEventListener("change", restyle);
+  window.__atlas = {drawn2d: 0, inside2d: 0, drawn3d: 0, scopes: () => Object.keys(scopes), setScope,
+                    select: id => select(P.find(d => d.id === id) || null), points: () => P};
+  setScope(scope);
 })();
 </script>
 </body>

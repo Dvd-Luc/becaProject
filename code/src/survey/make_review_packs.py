@@ -551,6 +551,27 @@ def pack_row(pack_id, reviewer, pack_item, item, context_s):
             "audio": item["audio"], "cut_start": round(cut_start, 3), "cut_len": cut_len, "start_s": round(s0, 3), "end_s": round(s1, 3)}
 
 
+def cut_audio(src, start_s, length_s, rate):
+    """Cut a stretch of an audio file, mix it to mono, resample and peak-normalise it.
+
+    Args:
+        src (str | Path): Audio file.
+        start_s (float): Start in the file (s).
+        length_s (float | None): Length (s); None = to the end.
+        rate (int): Output sample rate.
+
+    Returns:
+        numpy.ndarray: float32 samples at `rate`, peak 0.89.
+    """
+    info = sf.info(str(src))
+    frames = -1 if length_s is None else int(length_s * info.samplerate)
+    audio, src_rate = sf.read(str(src), start=int(start_s * info.samplerate), frames=frames, dtype="float32", always_2d=True)
+    audio = audio.mean(axis=1)
+    divisor = gcd(rate, src_rate)
+    audio = resample_poly(audio, rate // divisor, src_rate // divisor).astype("float32")
+    return audio / max(1e-9, float(np.abs(audio).max())) * 0.89
+
+
 def encode(src, start_s, length_s, rate, mp3):
     """Cut, resample, peak-normalise and save one clip as MP3 (kept: later runs reuse it).
 
@@ -565,13 +586,7 @@ def encode(src, start_s, length_s, rate, mp3):
         bytes: The MP3 file.
     """
     if not mp3.exists():
-        info = sf.info(str(src))
-        frames = -1 if length_s is None else int(length_s * info.samplerate)
-        audio, src_rate = sf.read(str(src), start=int(start_s * info.samplerate), frames=frames, dtype="float32", always_2d=True)
-        audio = audio.mean(axis=1)
-        divisor = gcd(rate, src_rate)
-        audio = resample_poly(audio, rate // divisor, src_rate // divisor).astype("float32")
-        audio = audio / max(1e-9, float(np.abs(audio).max())) * 0.89
+        audio = cut_audio(src, start_s, length_s, rate)
         mp3.parent.mkdir(parents=True, exist_ok=True)
         sf.write(str(mp3), audio, rate, format="MP3", subtype="MPEG_LAYER_III", compression_level=0.5)
     return mp3.read_bytes()

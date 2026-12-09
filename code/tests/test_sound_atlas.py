@@ -1,9 +1,13 @@
-"""sound_atlas.py with a fake embedder: test sets excluded, resume, search, train-only queues, clusters, wiring."""
+"""sound_atlas.py with a fake embedder: test sets excluded, resume, search, train-only queues, clusters, wiring,
+acoustic measures, map media (train / XC only, small), queue clips, map data."""
+import json
 from argparse import Namespace
+from datetime import datetime
 
 import numpy as np
 import pytest
 import sound_atlas
+import soundfile as sf
 import yaml
 from conftest import CODE_DIR, make_sandbox_cfg, make_wav, read_csv, run_script, write_csv
 from sound_atlas import (
@@ -370,3 +374,176 @@ def test_layout_cache(tmp_path, monkeypatch):
     more = np.vstack([vectors, unit_vectors(1, seed=5)])
     sound_atlas.cached_layout(cfg, "judged", items + [{"item_id": "new"}], more, "pca", 2)
     assert calls == [60, 61]
+
+
+# ---------------------------------------------------------------- measures, time, neighbours, axis meanings
+def tone(freq, seconds=3.0, rate=48000, am_hz=None, noise=0.01, seed=0):
+    """A tone (optionally amplitude-modulated) in a little noise.
+
+    Args:
+        freq (float | None): Tone frequency in Hz (None: noise only, at amplitude 0.3).
+        seconds (float): Length.
+        rate (int): Sample rate.
+        am_hz (float | None): Amplitude modulation rate.
+        noise (float): Noise standard deviation.
+        seed (int): Noise seed.
+
+    Returns:
+        numpy.ndarray: Samples.
+    """
+    t = np.arange(int(seconds * rate)) / rate
+    rng = np.random.default_rng(seed)
+    if freq is None:
+        return 0.3 * rng.standard_normal(len(t))
+    signal = 0.3 * np.sin(2 * np.pi * freq * t)
+    if am_hz:
+        signal *= 0.5 * (1 + np.sin(2 * np.pi * am_hz * t))
+    return signal + noise * rng.standard_normal(len(t))
+
+
+def test_window_measures_on_synthetic_sounds():
+    """A 2 kHz tone peaks at 2 kHz and is tonal; white noise is flat and wide; a 10 Hz tremolo pulses at 10 Hz."""
+    measure = sound_atlas.window_measures
+    pure, white, pulsed = measure(tone(2000), 48000), measure(tone(None), 48000), measure(tone(3000, am_hz=10), 48000)
+    assert abs(float(pure["peak_hz"]) - 2000) <= 30 and float(pure["entropy"]) < 0.3
+    assert float(white["entropy"]) > 0.9 and float(white["bandwidth_hz"]) > 8000
+    assert abs(float(pulsed["pulse_hz"]) - 10) <= 0.5
+    assert float(pulsed["contrast_db"]) > float(pure["contrast_db"]) + 10          # a tremolo stands out more
+    assert set(measure(np.zeros(144000), 48000).values()) == {""}                  # silence (padding): no value
+
+
+def test_measure_into_resumes_and_reuses_embedding_reads(tmp_path):
+    """Windows measured while embedding are not read again; a second run measures nothing; new settings re-measure."""
+    rows = [{"window_id": f"w{k}", "audio_path": f"a{k}.wav", "read_s": "3.0"} for k in range(3)]
+    calls = []
+    reader = lambda path, start: calls.append(path) or tone(1000)                       # noqa: E731
+    known = {("a0.wav", 3.0): sound_atlas.window_measures(tone(4000), 48000)}
+    assert sound_atlas.measure_into(tmp_path, rows, reader, known) == (0, 3)
+    assert calls == ["a1.wav", "a2.wav"]
+    assert abs(float(sound_atlas.read_measures(tmp_path)["w0"]["peak_hz"]) - 4000) <= 30
+    assert sound_atlas.measure_into(tmp_path, rows, reader) == (3, 0) and len(calls) == 2
+    (tmp_path / "measures.json").write_text(json.dumps({"version": 0}), encoding="utf-8")
+    assert sound_atlas.measure_into(tmp_path, rows, reader) == (0, 3)
+
+
+def test_item_time_from_ids():
+    """Survey clips add their offset (last number of the id), audit files do not; XC uses the recordist's date."""
+    clip = {"source": "event", "file_id": "2026_Beca_SMMICRO_068_25_Site_20260519_200800_323", "event_start_s": "162.0"}
+    audit = {"source": "audit", "file_id": "BECA_SMMICRO_017_63_Site_MIC017_20260405_192000", "event_start_s": "96.0"}
+    xc = {"source": "xc", "audio_path": "outputs/clips/Song/rec_0000.00s.wav"}
+    assert sound_atlas.item_time(clip, {}) == (datetime(2026, 5, 19, 20, 16, 5), True)       # 20:08:00 + 323 + 162 s
+    assert sound_atlas.item_time(audit, {}) == (datetime(2026, 4, 5, 19, 21, 36), True)
+    assert sound_atlas.item_time(xc, {"rec_0000.00s.wav": ("2025-06-03", "21:03")}) == (datetime(2025, 6, 3, 21, 3), True)
+    assert sound_atlas.item_time(xc, {"rec_0000.00s.wav": ("2025-06-03", "?")}) == (datetime(2025, 6, 3), False)
+    assert sound_atlas.item_time({**audit, "file_id": "no_time"}, {}) == (None, False)
+    codes = sound_atlas.time_codes([datetime(1996, 5, 1), datetime(1900, 1, 1, 0, 2), None, datetime(1850, 1, 1)])
+    assert codes[1:] == [2, 0xFFFFFFFF, 0xFFFFFFFF] and 0 < codes[0] < 0xFFFFFFFF      # old XC recordings fit
+
+
+def test_nearest_items_and_disagreement():
+    """Neighbours come from the item's own group, never the item itself; a mislabelled item disagrees with them all."""
+    vectors = unit_vectors(90)
+    index, similarity = sound_atlas.nearest_items(vectors, 10, chunk=16)
+    assert index.shape == (90, 10) and not (index == np.arange(90)[:, None]).any()
+    assert (index % 3 == (np.arange(90) % 3)[:, None]).all() and (np.diff(similarity, axis=1) <= 1e-6).all()
+    labels = [["Song", "Noise", "Drumming"][k % 3] for k in range(90)]
+    labels[0], labels[1] = "Noise", "Unsure"                                      # item 0 mislabelled, 1 unsure
+    share = sound_atlas.neighbour_disagreement(labels, index)
+    assert share[0] == 1.0 and np.isnan(share[1]) and np.nanmax(np.delete(share, 0)) <= 0.1
+    judged_index, _ = sound_atlas.nearest_items(vectors[:5], 3, others=vectors)   # another set: the item itself first
+    assert (judged_index[:, 0] == np.arange(5)).all()
+
+
+def test_axis_meanings_find_a_planted_variable():
+    """The variable an axis was built from comes first for that axis, with its sign."""
+    rng = np.random.default_rng(2)
+    pitch, other = rng.uniform(500, 4000, 200), rng.standard_normal(200)
+    coords = np.column_stack([-pitch / 4000 + 0.05 * rng.standard_normal(200), rng.standard_normal(200)])
+    meanings = sound_atlas.axis_meanings(coords, {"peak_hz": pitch, "entropy": other, "hour": np.full(200, np.nan)})
+    assert meanings[0][0][0] == "peak_hz" and meanings[0][0][1] < -0.9 and meanings[0][0][2] == 200
+    assert all(name != "hour" for axis in meanings for name, _, _ in axis)       # unknown everywhere: left out
+
+
+# ---------------------------------------------------------------- map media, detections, queue clips, page data
+def test_media_train_and_xc_only_and_small(atlas_sandbox, tmp_path):
+    """Every train-site / XC item gets a ~16 kbps MP3 and a small PNG; heldout items none; a second run writes nothing."""
+    cfg, _ = atlas_sandbox
+    embed_into(tmp_path / "atlas" / "judged", judged_windows(cfg), FakeEmbedder(), FakeEmbedder.settings)
+    items, _ = sound_atlas.item_table(*load_scope(cfg, "judged"))
+    counts = sound_atlas.build_media(cfg, "judged", items)
+    assert counts["written"] == 21 and counts["missing"] == 0                     # 20 train + 1 XC, not hx
+    mp3, png = sound_atlas.media_paths(cfg, "judged", "r0")
+    assert 7000 < mp3.stat().st_size < 13000 and png.stat().st_size < 6000          # 5 s at 16 kbps ~ 10 KB
+    assert sf.info(str(mp3)).duration == pytest.approx(5.0, abs=0.2)
+    assert not sound_atlas.media_paths(cfg, "judged", "hx")[0].exists()
+    assert sound_atlas.build_media(cfg, "judged", items)["written"] == 0
+    cfg["atlas"]["media"] = {**cfg["atlas"].get("media", {}), "mp3_kbps": 32}       # other settings: all rewritten
+    assert sound_atlas.build_media(cfg, "judged", items)["written"] == 21
+    assert mp3.stat().st_size > 15000
+
+
+def drive_sandbox(cfg, tmp_path):
+    """A plugged-in drive D9 with three rail-like events (two train sites, one heldout) in drive_detection.dir.
+
+    Args:
+        cfg (dict): Config (drive_detection.dir is moved into tmp_path).
+        tmp_path (Path): Temporary folder.
+
+    Returns:
+        Path: The drive root.
+    """
+    root, out_dir = tmp_path / "drive", tmp_path / "drive_detection"
+    cfg["drive_detection"]["dir"] = str(out_dir)
+    files, events = [], []
+    for k, split in enumerate(["train", "train", "heldout"]):
+        file_id = f"S{k}_MIC00{k}_20260405_19{k}000"
+        make_wav(root / f"S{k}" / f"rail_{k}.wav", 30, rate=48000, freq=2000)
+        files.append({"file_id": file_id, "rel_path": f"S{k}/rail_{k}.wav"})
+        events.append({"file_id": file_id, "site": f"S{k}", "split": split, "drive": "D9", "start": "", "label": "Song",
+                       "start_s": "9.0", "end_s": "12.0", "event_time": "", "n_windows": "1", "max_conf": "0.7",
+                       "mean_conf": "0.7"})
+    write_csv(out_dir / "files" / "D9_files.csv", ["file_id", "rel_path"], files)
+    write_csv(out_dir / "events.csv", list(events[0]), events)
+    return root
+
+
+def test_detections_embed_writes_media_not_event_clips(atlas_sandbox, tmp_path):
+    """embed --source detections measures every window and writes map media for train-site events only, no event clip;
+    a queue's event clips are cut later, from the plugged-in drive, and only once."""
+    cfg, _ = atlas_sandbox
+    root = drive_sandbox(cfg, tmp_path)
+    reader = lambda path, start: sf.read(path, start=int(start * 48000), frames=144000)[0]   # noqa: E731
+    run_args = Namespace(source="detections", drive="D9", root=str(root), limit=None, force=False, dry_run=False)
+    sound_atlas.run_embed(cfg, run_args, FakeEmbedder, reader)
+    store = tmp_path / "atlas" / "detections" / "D9"
+    assert len(sound_atlas.read_measures(store)) == 3 and not (store / "clips").exists()
+    events = [row["item_id"] for row in read_csv(store / "index.csv")]
+    has_media = [sound_atlas.media_paths(cfg, "detections", event)[0].exists() for event in events]
+    assert has_media == [True, True, False]                                       # the heldout event: none
+    embed_into(tmp_path / "atlas" / "judged", judged_windows(cfg), FakeEmbedder(), FakeEmbedder.settings)
+    run_search(cfg, args(query="r0", name="rails", scope="detections", queue=True), FakeEmbedder)
+    assert sound_atlas.queue_clips(cfg, "rails", None, None, dry_run=True) == (0, {"D9": 2})
+    assert sound_atlas.queue_clips(cfg, "rails", "D9", root) == (2, {})
+    queue = read_csv(tmp_path / "review" / "atlas_rails_queue.csv")
+    assert all(sf.info(row["clip_path"]).duration == pytest.approx(9.0, abs=0.3) for row in queue)   # event +- 3 s
+    assert sound_atlas.queue_clips(cfg, "rails", "D9", root) == (0, {})
+
+
+def test_map_page_data(atlas_sandbox, tmp_path):
+    """map writes one small page (no audio inside), the item table with measures and layouts, and media flags."""
+    cfg, _ = atlas_sandbox
+    cfg["atlas"]["map"] = {"methods": ["pca"], "dims": [2, 3], "default": "pca-2"}
+    folder = tmp_path / "atlas" / "judged"
+    embed_into(folder, judged_windows(cfg), FakeEmbedder(), FakeEmbedder.settings)
+    sound_atlas.measure_into(folder, judged_windows(cfg), lambda path, start: tone(1000 + 100 * len(str(path))))
+    sound_atlas.run_map(cfg, Namespace(scope="all", search=None, force=False, dry_run=False))
+    page = (tmp_path / "atlas" / "map.html").read_text(encoding="utf-8")
+    assert "data:audio" not in page and len(page) < 600_000
+    data = json.loads(page.split("const DATA = ", 1)[1].split(";\n(function", 1)[0])
+    judged = data["scopes"]["judged"]
+    assert list(data["scopes"]) == ["judged"] and judged["n"] == 22 and judged["k"] == 10
+    assert "axes" in judged["layout_info"]["pca-3"] and set(judged["numbers"]) >= {"peak_hz", "disagree", "hour"}
+    table = {row["item_id"]: row for row in read_csv(tmp_path / "atlas" / "items_judged.csv")}
+    assert table["r0"]["peak_hz"] and table["r0"]["pca3d_z"] and table["hx"]["split"] == "heldout"
+    ids = sound_atlas.pack_ids([{"item_id": "audit_S1_x", "site": "S1"}, {"item_id": "xc:Song/a.wav", "site": ""}])
+    assert ids["prefixes"] == ["audit_"] and ids["rest"] == ["_x", "xc:Song/a.wav"]
