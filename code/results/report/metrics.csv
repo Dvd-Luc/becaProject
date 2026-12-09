@@ -38,3 +38,16 @@ date,commit,metric,value
 2026-12-07,9210fdfb+,kept_events_Call,4058
 2026-12-07,9210fdfb+,kept_events_Drumming,4066
 2026-12-07,9210fdfb+,kept_events_Song,2842
+2026-12-09,d94cc810+,current_gen,3
+2026-12-09,d94cc810+,verdicts_full_survey,1712
+2026-12-09,d94cc810+,verdicts_survey,1129
+2026-12-09,d94cc810+,verdicts_team,2454
+2026-12-09,d94cc810+,packs_back,24
+2026-12-09,d94cc810+,items_settled,2331
+2026-12-09,d94cc810+,team_agreement,0.9133
+2026-12-09,d94cc810+,team_kappa,0.8849
+2026-12-09,d94cc810+,precision_kept_all,0.947
+2026-12-09,d94cc810+,precision_kept_heldout,0.937
+2026-12-09,d94cc810+,kept_events_Call,4058
+2026-12-09,d94cc810+,kept_events_Drumming,4066
+2026-12-09,d94cc810+,kept_events_Song,2842
