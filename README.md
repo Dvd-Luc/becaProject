@@ -1004,11 +1004,13 @@ All paths relative to `code/`.
 | `src/survey/make_generation.py` | 9 train | train judgments, XC clips | `generations/gen_K/` |
 | `src/survey/evaluate.py` | 9, 10 compare | test judgments or XC test labels, generations | `results/survey/`, `gen_K/{test,xc}_scores.csv` |
 | `src/tools/make_demo.py` | presentation | review queues + packs (never shows a packed item), XC labels, result CSVs | `results/survey/review_packs/demo/` (gitignored): `DEMO.html`, demo `review.py` queue, `demo_config.yaml` (section `annotator_demo`), answer keys, `figures/<lang>/`; talk notes in `docs/presentation_2026-12.{en,fr}.md` |
+| `src/tools/make_talk_kit.py` | presentation | review queues + packs, sound-atlas clusters, XC labels (training, test sample shown only), sites + positions (département only), file lists, generations, compare CSVs | `../presentation/` (gitignored, config `talk_kit`): `sons/` (WAV + spectrogram per example, `sons.csv` frozen picks), `carte/` (sites per département), `campagne/`, `xeno-canto/`, `figures/` |
 | `src/tools/project_status.py` | all | queues, packs, generations, full-survey folders, result files | console: where each stage stands, stale outputs (`--problems`: only what needs action) |
 | `src/tools/make_report.py` | all | result CSVs, judgments, packs, HISTORY.md, session log (full version) | `results/report/progress_{full,share}.pdf` (+ `.html`, `archive/`; gitignored), `metrics.csv`, `examples.csv`; `--figures DIR`: chart SVGs |
 | `src/tools/check_commit.py` | git | staged changes (or `--all` tracked files), local reviewer table | nothing (refuses the commit); `--install` writes `.git/hooks/pre-commit` |
 | `src/common/config.py` | all | `config/project.yaml` | – |
 | `src/common/io.py`, `labels.py`, `stats.py` | all | – | shared helpers (CSV IO, Audacity labels, Wilson interval, Cohen's kappa) |
+| `src/common/colours.py` | all figures and pages | – | class colours: drumming blue, song orange, call green (the dashboard CSS must match; a test checks) |
 
 ---
 
