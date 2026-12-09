@@ -12,6 +12,7 @@
     python src/survey/audit_events.py report --dry-run              # the numbers and which CSVs would change
     python src/survey/audit_events.py report                        # precision + presence, all drives
     python src/survey/audit_events.py report --split heldout        # heldout sites only (unbiased from gen 3)
+    python src/survey/audit_events.py report --gen 3 --dry-run      # an earlier generation's audit
 
 detect_drive.py gives thousands of events per drive. This script picks a few hundred,
 cuts their audio so review.py can show them, and turns the verdicts into the precision
@@ -1093,11 +1094,20 @@ def main():
     parser.add_argument("--split", choices=["all", "train", "heldout"], default="all",
                         help="report: only the strata of these sites (heldout = unbiased once a "
                              "generation has trained on the audit)")
+    parser.add_argument("--gen", type=int,
+                        help="report: an earlier audited generation (a key of generations.audits; default: "
+                             "drive_detection.gen)")
     parser.add_argument("--dry-run", action="store_true", help="show what would happen, write nothing")
     parser.add_argument("--force", action="store_true",
                         help="sample / presence: rebuild (only before judging); cut: re-cut existing snippets")
     args = parser.parse_args()
     cfg = load(args.config)
+    if args.gen is not None and args.gen != int(cfg["drive_detection"]["gen"]):
+        audits = {int(gen): raw for gen, raw in (cfg["generations"].get("audits") or {}).items()}
+        if args.command != "report" or args.gen not in audits:
+            raise SystemExit(f"--gen {args.gen}: only for report, and only an audited generation "
+                             f"(generations.audits: {sorted(audits)})")
+        cfg["drive_detection"] = {**cfg["drive_detection"], "gen": args.gen, "dir": str(Path(audits[args.gen]).parent)}
     needed = ("audit_bins", "audit_per_stratum", "audit_per_site", "audit_boot",
               "presence_labels", "presence_per_site")
     absent = [key for key in needed if key not in cfg["review"]]

@@ -137,7 +137,8 @@ def audit(cfg):
         cfg (dict): Project config.
 
     Returns:
-        list[dict]: Status rows (a problem when judgments point to items missing from the queue).
+        list[dict]: Status rows (a problem when judgments point to items missing from the queue);
+            one "not sampled yet" row when the current generation has no queue.
     """
     review_dir, gen = Path(cfg["review"]["dir"]), int(cfg["drive_detection"]["gen"])
     rows = []
@@ -155,6 +156,9 @@ def audit(cfg):
             judged = len(set(last) & queue_ids)
             rows.append(row("audit", name, f"{judged}/{len(queue_ids)} judged ({unsure} Unsure)",
                             f"{len(unknown)} judgments not in the queue" if unknown else ""))
+    if not rows:                                          # a newly adopted generation, before its full survey
+        rows.append(row("audit", f"gen {gen}", "not sampled yet (after its full survey: audit_events.py sample "
+                                               "--drive D)", ""))
     return rows
 
 

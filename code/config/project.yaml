@@ -107,9 +107,10 @@ detection:
   max_events_per_clip: null               # optional cap, to test later
 
 drive_detection:                          # detect_drive.py: every recording, read on the drive
-  gen: 3                                  # model = generations.dir/gen_K/model.tflite (gen 2's
-                                          # results: data/survey/full/gen_2, queues audit_<drive>)
-  dir: data/survey/full/gen_3             # files/, raw/, events.csv, file_summary.csv
+  gen: 4                                  # model = generations.dir/gen_K/model.tflite; gen 4 adopted
+                                          # 2026-12-09 (HISTORY.md). Earlier runs: data/survey/full/gen_2
+                                          # (queues audit_<drive>), data/survey/full/gen_3 (audit_gen3_<drive>)
+  dir: data/survey/full/gen_4             # files/, raw/, events.csv, file_summary.csv
   raw_min_conf: 0.1
   min_conf: 0.5
   overlap: 0.0
