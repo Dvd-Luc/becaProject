@@ -7,6 +7,8 @@
     python src/survey/evaluate.py --gens 2 --testset audit      # check: gen 2 rescored = its max_conf
     python src/survey/evaluate.py --gens 2 3 --testset audit
     python src/survey/evaluate.py --gens 2 3 --testset audit --force   # re-freeze its test set (see below)
+    python src/survey/evaluate.py --gens 3 --testset audit3 --dry-run   # gen 3's heldout audit events
+    python src/survey/evaluate.py --gens 3 4 --testset audit3
 
 Every generation scores exactly the same 3 s windows, so the numbers are comparable:
   1. the test windows are cut once (kept)
@@ -59,6 +61,12 @@ Every generation scores exactly the same 3 s windows, so the numbers are compara
   a generation filters gen_2's events, not recall (that is the XC test). Unsure and the
   presence verdicts (chosen by score, not at random) are left out.
 
+--testset audit3: the same for gen 3's full-survey audit (audit_gen3_<drive> queues): its
+  heldout-site events at generations.audit_test_gen3.floors (the survey floors), every one
+  judged blind by two team members (review packs: consensus or arbitration), verdicts as of
+  generations.audit_test_gen3.as_of (defined before gen 4 was trained: gen 4's rule 4).
+  Frozen in <review.dir>/audit_testset_gen3.csv on first use; gen_3 keeps all of it.
+
 Writes:
   survey  <review.dir>/test_windows/<item_id>.wav, generations.dir/gen_K/test_scores.csv,
           results/survey/compare.csv, results/survey/pr_<class>.png
@@ -68,6 +76,8 @@ Writes:
   audit   <review.dir>/audit_testset.csv + audit_testset_settings.json (first use / --force),
           <review.dir>/audit_windows/<item_id>_w<k>.wav, generations.dir/gen_K/audit_scores.csv,
           results/survey/compare_audit.csv
+  audit3  <review.dir>/audit_testset_gen3.csv + audit_testset_gen3_settings.json, the same
+          windows folder, generations.dir/gen_K/audit3_scores.csv, results/survey/compare_audit3.csv
   (gen_K/<cache>_params.csv: BirdNET's analysis parameters of the last scoring run)
 
 Run from code/.
@@ -88,7 +98,7 @@ import numpy as np
 import soundfile as sf
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from review import judged_at
+from review import audit_queue_name, judged_at
 
 from common.config import load
 from common.io import read_dicts, write_dicts
@@ -101,6 +111,10 @@ warnings.filterwarnings("ignore", "All-NaN slice")   # precision is NaN when not
 NOISE, UNSURE = "Noise", "Unsure"
 ANY = "any"
 MIN_MIXED = 10                 # --testset xc: a class pair is reported with at least this many mixed windows
+AUDIT_TESTS = {               # --testset -> (config key, audited gen, frozen file stem, score cache, output suffix)
+    "audit": ("audit_test", 2, "audit_testset", "audit_scores", "_audit"),
+    "audit3": ("audit_test_gen3", 3, "audit_testset_gen3", "audit3_scores", "_audit3"),
+}
 COLORS = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]  # fixed order
 
 
@@ -298,41 +312,45 @@ AUDIT_TEST_HEADER = ["item_id", "drive", "site", "stratum", "predicted", "verdic
                      "max_conf", "clip_path", "start_s", "end_s", "offset_s"]
 
 
-def audit_test_settings(cfg):
-    """Settings defining the heldout audit test set (generations.audit_test).
+def audit_test_settings(cfg, key="audit_test"):
+    """Settings defining a heldout audit test set (generations.audit_test, .audit_test_gen3).
 
     Args:
         cfg (dict): Whole config.
+        key (str): Its section in generations.
 
     Returns:
         dict: floors (class -> score; the survey's class floors when not set) and as_of
             ("" = every verdict).
     """
-    test_cfg = cfg["generations"].get("audit_test") or {}
+    test_cfg = cfg["generations"].get(key) or {}
     floors = test_cfg.get("floors") or {label: class_floor(cfg, label) for label in cfg["classes"]}
     return {"floors": {label: float(value) for label, value in floors.items()}, "as_of": str(test_cfg.get("as_of") or "")}
 
 
-def freeze_audit_test(review_dir, settings):
-    """Draw the heldout audit test set from the gen 2 audit queues (first use or --force).
+def freeze_audit_test(review_dir, settings, gen=2):
+    """Draw a heldout audit test set from one generation's audit queues (first use or --force).
 
     Args:
         review_dir (Path): review.dir.
         settings (dict): audit_test_settings() output.
+        gen (int): Audited generation (2: audit_<drive> queues, 3: audit_gen3_<drive>).
 
     Returns:
         list[dict]: Rows keyed by AUDIT_TEST_HEADER.
     """
     rows = []
-    for queue_path in sorted(review_dir.glob("audit_D*_queue.csv")):
-        drive = queue_path.name[len("audit_"):-len("_queue.csv")]
-        judgments_path = review_dir / f"audit_{drive}_judgments.csv"
+    prefix = audit_queue_name("audit", "", gen)
+    for queue_path in sorted(review_dir.glob(f"{prefix}D*_queue.csv")):
+        drive = queue_path.name[len(prefix):-len("_queue.csv")]
+        name = audit_queue_name("audit", drive, gen)
+        judgments_path = review_dir / f"{name}_judgments.csv"
         if not judgments_path.exists():
             continue
         verdict_of = {row["item_id"]: row["verdict"] for row in read_dicts(judgments_path)
                       if not settings["as_of"] or judged_at(row["time"]) <= settings["as_of"]}
         population = {row["stratum"]: int(row["population"])
-                      for row in read_dicts(review_dir / f"audit_{drive}_strata.csv")}
+                      for row in read_dicts(review_dir / f"{name}_strata.csv")}
         judged = [row for row in read_dicts(queue_path) if verdict_of.get(row["item_id"], UNSURE) != UNSURE]
         n_judged = Counter(row["stratum"] for row in judged)          # weights over all splits
         for row in judged:
@@ -351,8 +369,8 @@ def load_audit(cfg, args):
     """Heldout-site events of the full-survey audit (frozen test set), as 3 s windows on their file's grid.
 
     Args:
-        cfg (dict): Whole config (review, generations.audit_test sections).
-        args (argparse.Namespace): review_dir, dry_run, force.
+        cfg (dict): Whole config (review, generations.audit_test / audit_test_gen3 sections).
+        args (argparse.Namespace): testset ("audit" or "audit3"), review_dir, dry_run, force.
 
     Returns:
         dict: events (list of dicts: item_id, drive, site, predicted, true, weight, floor,
@@ -363,18 +381,19 @@ def load_audit(cfg, args):
             snippet is missing.
     """
     review_dir = Path(args.review_dir or cfg["review"]["dir"])
-    frozen_path, settings_path = review_dir / "audit_testset.csv", review_dir / "audit_testset_settings.json"
-    settings = audit_test_settings(cfg)
+    key, gen, stem, cache, suffix = AUDIT_TESTS[getattr(args, "testset", "audit")]
+    frozen_path, settings_path = review_dir / f"{stem}.csv", review_dir / f"{stem}_settings.json"
+    settings = audit_test_settings(cfg, key)
     if frozen_path.exists() and not args.force:
         frozen = json.loads(settings_path.read_text(encoding="utf-8")) if settings_path.exists() else {}
         if {key: frozen.get(key) for key in settings} != settings:
             raise SystemExit(f"the heldout audit test set in {frozen_path} was frozen with "
                              f"{ {key: frozen.get(key) for key in settings} }; the config now says {settings}. "
-                             "Restore generations.audit_test, or --force to re-freeze it (a new test set: "
+                             f"Restore generations.{key}, or --force to re-freeze it (a new test set: "
                              "every generation must be re-evaluated and HISTORY.md updated).")
         rows = read_dicts(frozen_path)
     else:
-        rows = freeze_audit_test(review_dir, settings)
+        rows = freeze_audit_test(review_dir, settings, gen)
         if not rows:
             raise SystemExit(f"no judged heldout audit event in {review_dir} (audit_events.py, review.py --queue audit)")
         if args.dry_run:
@@ -416,8 +435,8 @@ def load_audit(cfg, args):
               for label in sorted({e['predicted'] for e in events})))
     if n_cut:
         print(f"cut {n_cut} windows into {windows_dir}")
-    return {"events": events, "floors": settings["floors"], "wavs": wavs, "cache": "audit_scores", "legacy": None,
-            "suffix": "_audit"}
+    return {"events": events, "floors": settings["floors"], "wavs": wavs, "cache": cache, "legacy": None,
+            "suffix": suffix}
 
 
 def run_audit(cfg, args, test, models, gens_dir, out_dir):
@@ -793,7 +812,7 @@ def main():
                                      formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("--config", default="config/project.yaml")
     parser.add_argument("--gens", type=int, nargs="+", required=True)
-    parser.add_argument("--testset", choices=["survey", "xc", "audit"], default="survey")
+    parser.add_argument("--testset", choices=["survey", "xc", *AUDIT_TESTS], default="survey")
     parser.add_argument("--review-dir", help="default: review.dir (survey test set)")
     parser.add_argument("--gen-dir", help="default: generations.dir")
     parser.add_argument("--out", default="results/survey")
@@ -802,7 +821,7 @@ def main():
     parser.add_argument("--dry-run", action="store_true",
                         help="describe the test set and the models, cut / score / write nothing")
     parser.add_argument("--force", action="store_true",
-                        help="--testset audit: re-freeze the heldout audit test set from the current settings")
+                        help="--testset audit / audit3: re-freeze that heldout audit test set from the current settings")
     args = parser.parse_args()
     cfg = load(args.config)
     gen_cfg = cfg["generations"]
@@ -811,7 +830,7 @@ def main():
     thresholds = sorted(set(gen_cfg.get("eval_thresholds", [0.35, 0.5, 0.7])
                             + [cfg["detection"]["min_conf"]]))
 
-    test = {"xc": load_xc, "audit": load_audit, "survey": load_survey}[args.testset](cfg, args)
+    test = {"xc": load_xc, "survey": load_survey, **dict.fromkeys(AUDIT_TESTS, load_audit)}[args.testset](cfg, args)
     models = {gen: gens_dir / f"gen_{gen}" / "model.tflite" for gen in args.gens}
     for gen, model_path in models.items():
         if not model_path.exists():
@@ -827,7 +846,7 @@ def main():
         print("models:", {gen: str(path) for gen, path in models.items()})
         print("dry run: nothing cut, scored or written")
         return
-    if args.testset == "audit":
+    if args.testset in AUDIT_TESTS:
         run_audit(cfg, args, test, models, gens_dir, out_dir)
         return
     labels = [line.strip() for line in models[args.gens[0]].with_name("model_Labels.txt")

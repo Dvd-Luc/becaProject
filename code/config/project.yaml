@@ -207,6 +207,11 @@ generations:
                                           # gen 3's evaluation, NOT the survey's current ones
     as_of: "2026-11-25T17:53:57"          # verdicts given up to then (gen 3's compare_audit.csv);
                                           # later ones (pack consensus) never re-judge this test set
+  audit_test_gen3:                        # evaluate.py --testset audit3: the heldout events of gen 3's audit
+                                          # (gen 4's rule 4, defined 2026-12-09 before gen 4 was trained),
+                                          # frozen on first use in <review.dir>/audit_testset_gen3.csv
+    floors: {Drumming: 0.5, Song: 0.7, Call: 0.9}   # the survey floors gen 3's events are kept at
+    as_of: "2026-12-09T16:52:54"          # verdicts up to then: team consensus + arbitration, all judged
 
 # ---------- sound atlas ----------
 atlas:                                    # sound_atlas.py: BirdNET embeddings, search by example, clusters, map

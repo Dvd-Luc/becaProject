@@ -56,6 +56,12 @@ def test_audit_test_set_freeze_rules(tmp_path):
                ["d", "Call", "2026-12-01T09:00:00"]])
     frozen = freeze_audit_test(tmp_path, {"floors": {"Song": 0.5, "Call": 0.9}, "as_of": "2026-11-25T17:53:57"})
     assert [(r["item_id"], r["verdict"], r["weight"], r["floor"]) for r in frozen] == [("a", "Song", 10.0, 0.5)]
+    for name in ("queue", "strata", "judgments"):                     # gen 3's audit: its own queues only
+        (tmp_path / f"audit_gen3_D9_{name}.csv").write_bytes((tmp_path / f"audit_D9_{name}.csv").read_bytes())
+    (tmp_path / "audit_D9_queue.csv").unlink()
+    gen3 = freeze_audit_test(tmp_path, {"floors": {"Song": 0.7, "Call": 0.9}, "as_of": "2026-12-09T16:52:54"}, gen=3)
+    assert [(r["item_id"], r["drive"], r["verdict"]) for r in gen3] == [("d", "D9", "Call")]   # a: Noise, < 0.7
+    assert freeze_audit_test(tmp_path, {"floors": {"Song": 0.5}, "as_of": ""}) == []        # gen 2 queue gone
 
 
 def mixture_test_set():
