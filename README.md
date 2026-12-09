@@ -598,6 +598,7 @@ python src/survey/review.py --queue audit --drive D1            # judge (blind),
 python src/survey/audit_events.py presence --drive D1           # after the audit: sites still to confirm
 python src/survey/review.py --queue presence --drive D1         # judge them (blind), snippets already cut
 python src/survey/audit_events.py report                        # precision + presence, every drive so far
+python src/survey/audit_events.py report --gen 3                # an earlier generation's audit (generations.audits)
 ```
 
 - **sample**: each event goes in a stratum and a random sample is drawn per stratum,

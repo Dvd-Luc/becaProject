@@ -13,6 +13,7 @@ changes (the `/wrap-up` routine does this).
 | **gen_1** | XC clips + 728 survey windows from 496 train-queue verdicts on v0's detections (597 Noise, 59 Call, 40 Song, 32 Drumming); same hyperparameters as v0, seed 1 | `generations/gen_1/model.tflite` | `generations/gen_1/detections/` (198 train-site clips only) |
 | **gen_2** | gen_1's data + 250 verdicts on gen_1's own train-site events at ≥ 0.35 (queue `train_gen1`: 52 events not already judged + 198 background; 221 Noise, 19 Call, 4 Drumming, 6 Unsure) → 989 survey windows; totals Call 727, Drumming 510, Song 789, Noise 1002 (33 %); same hyperparameters, seed 1 | `generations/gen_2/model.tflite` | – |
 | **gen_3** | gen_2's data + the full-survey audit and presence verdicts on gen_2's events, **train sites only** (690 audit + 68 presence; 175 heldout verdicts left out) → 2 233 survey windows (Drumming 281, Song 386, Call 521, Noise 1 045; field Drumming ×7 and Song ×10 vs gen_2); totals Call 1 154, Drumming 754, Song 1 135, Noise 1 229; same hyperparameters, seed 1 | `generations/gen_3/model.tflite` | full survey to be re-run with it |
+| **gen_4** (adopted 2026-12-09) | gen_3's data + the team's consensus and arbitration on gen 3's audit (train sites only; 560 heldout verdicts left out), XC clips v2: 3 144 judged items → 4 635 survey windows (Call 1 574, Drumming 618, Song 849, Noise 1 594, water rails among the Noise); totals Call 2 207, Drumming 1 132, Song 1 639, Noise 1 758; same hyperparameters, seed 1 | `generations/gen_4/model.tflite` | full survey to be re-run with it on the cluster → `data/survey/full/gen_4/` |
 
 ## Datasets
 
@@ -227,7 +228,7 @@ among them) and two thirds of the false Drumming, for 10 true events lost (5 Dru
 Song); Song's true-kept share is just over the 0.90 bar and its interval dips below it.
 Survey test Song AP fell 0.32 → 0.01, but it rests on 2 positive windows (not
 interpretable, as before). Song 0.5–0.7 at heldout sites (reported, no rule): not computed
-yet (outside the frozen set). **Adoption (full-survey re-run on the cluster): your decision.**
+yet (outside the frozen set). **Gen 4 adopted** (2026-12-09, your decision): `drive_detection.gen: 4`, `dir: data/survey/full/gen_4`; the full survey is re-run with it on the cluster, then audited (`audit_gen4_<drive>` queues). The thresholds stay (Drumming 0.5, Song 0.7, Call 0.9) until gen 4's own audit. Gen 3's audit report can still be rebuilt: `audit_events.py report --gen 3`.
 
 **Song–Drumming overlap, gen_3, survey thresholds** (dashboard panel "Song & Drumming together",
 computed in the page; kept events at Drumming 0.5, Song 0.7, Call 0.9; all sites):
