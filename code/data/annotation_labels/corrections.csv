@@ -1,3 +1,7 @@
 file,line,start,end,old,new,arbiter,time,reviewer,reviewer_verdict
 Enkelbeckasinmarkspel.txt,6,28.194798,28.903054,Song,Drumming,consensus:R01+R02,2026-12-03T12:54:18,R01+R02,Drumming/Drumming
 Enkelbeckasin-spel-Timaden2010-04-20.txt,7,21.752961,31.441895,Other,Noise,manual:R03 (Other retired),2026-12-04T16:09:00,,
+Enkelbeckasin34-spelande-Stong-Myvatn-2011-05-31-kl.07.30-01.43.txt,13,56.514014,58.865422,Drumming,Noise,consensus:R04+R05,2026-12-08T15:56:05,R04+R05,Noise/Noise
+Enkelbeckasinmarkspel.txt,3,15.531191,22.018811,Song,Drumming,consensus:R01+R05,2026-12-08T15:10:25,R01+R05,Drumming/Drumming
+Enkelbeckasin-spel-Timaden2010-04-20.txt,10,26.27163,28.82135,Drumming,Drumming,consensus:R01+R05,2026-12-08T13:07:12,R01+R05,Drumming/Drumming
+XC143442-Fugl.txt,0,0.281353,2.03556,Song,Unsure,consensus:R01+R05,2026-12-08T12:18:42,R01+R05,Unsure/Unsure
