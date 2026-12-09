@@ -33,7 +33,7 @@ changes (the `/wrap-up` routine does this).
 | Audit sample D4 | random sample of D4's full-survey events, 30 per class × `max_conf` bin (0.5 / 0.7 / 0.9 / 1.0), judged blind; train and heldout sites | 270 events | **precision of the full-survey events**; only train-site verdicts may ever train | `data/survey/review/audit_D4_*` |
 | Audit samples D1, D2, D3 | random sample per class × site × `max_conf` bin (3 per stratum for D1, 5 for D2 and D3), judged blind; presence candidates cut at the same time | D1 253 + 4 presence, D2 191, D3 143 (presence queues of D2, D3 empty) | as D4 | `data/survey/review/{audit,presence}_D{1,2,3}_*` |
 | Heldout audit events | the audit events of heldout sites that gen_2 keeps at the test floors (Drumming 0.5, Song 0.5, Call 0.9), cut into their 3 s windows; **frozen 2026-12-04** as at gen 3's evaluation (verdicts up to 2026-11-25T17:53:57), so the later Song floor (0.7) and the team's consensus do not change it | 150 events, 17 sites (Call 50 true / 2 false, Drumming 32 / 20, Song 32 / 14) | **test only**: how a generation filters gen_2's events (`evaluate.py --testset audit`) | `data/survey/review/audit_testset.csv` (+ `_settings.json`) |
-| Heldout audit events, gen 3 | the audit events of gen 3's full survey at heldout sites, at the survey floors (Drumming 0.5, Song 0.7, Call 0.9), every one judged blind by two team members (consensus or arbitration); **defined 2026-12-09, before gen 4 was trained**: verdicts as of 2026-12-09T16:52:54 (`audit_gen3_<drive>` queues, heldout rows) | 21 sites; Drumming 55 true / 24 false, Song 66 / 25, Call 121 / 4 (1 Unsure, left out); reported only: Song 0.5–0.7, 21 / 67 | **test only**: gen 4's rule 4 (how a generation filters gen 3's events) | `data/survey/review/audit_gen3_*` (frozen file written by `evaluate.py` on first use) |
+| Heldout audit events, gen 3 | the audit events of gen 3's full survey at heldout sites, at the survey floors (Drumming 0.5, Song 0.7, Call 0.9), every one judged blind by two team members (consensus or arbitration); **defined 2026-12-09, before gen 4 was trained**: verdicts as of 2026-12-09T16:52:54 (`audit_gen3_<drive>` queues, heldout rows) | 295 events at 20 sites; Drumming 55 true / 24 false, Song 66 / 25, Call 121 / 4 (1 Unsure, left out); reported only: Song 0.5–0.7, 21 / 67 | **test only**: gen 4's rule 4 (how a generation filters gen 3's events) | `data/survey/review/audit_gen3_*` (frozen file written by `evaluate.py` on first use) |
 
 Snipe song and drumming are rare at the survey sites: drumming was confirmed at 2 of
 66 train sites and song at 4. Field recall for these classes therefore cannot be
@@ -206,6 +206,28 @@ a full-survey re-run only if, against gen 3:
    false Drumming (24) events removed.
 Reported, no rule: Song 0.5–0.7 at heldout sites (21 true / 67 false: does gen 4 lift true
 songs over 0.7?), the XC mixture metrics.
+
+**Gen 4 trained** (2026-12-09T16:55, `generations/gen_4/info.csv`; 6 736 clips, ~4 min) and
+**evaluated** against gen 3 (`results/survey/gen4/compare{_xc,,_audit,_audit3}.csv`, 1 000
+bootstrap draws; rules fixed before training):
+
+| Rule | gen_3 | gen_4 | |
+|---|---|---|---|
+| 1. XC AP Call / Drumming / Song | 0.985 / 0.945 / 0.950 | 0.977 / 0.938 / 0.949 (diffs −0.008 [−0.025, +0.008], −0.007 [−0.014, +0.003], −0.001 [−0.018, +0.021]) | met |
+| 2. Survey test, false alarms / h ≥ 0.5, any class | 0.20 [0.05, 0.40] | 0.15 [0.00, 0.30] (diff −0.05 [−0.20, +0.10]) | met |
+| 3. Gen 2 heldout audit, true events kept Call / Drumming / Song | 0.978 / 1.000 / 0.990 | 0.999 / 1.000 / 0.977 | met (≥ 0.90) |
+| 4. Gen 3 heldout audit, true events kept Call / Drumming / Song | 1 / 1 / 1 (reference) | 1.000 / 0.929 / **0.909** [0.851, 0.981] (lost 0 / 5 of 55 / 5 of 66) | met (≥ 0.90) |
+| 4. Gen 3 heldout audit, false removed Drumming / Song | 0 / 0 | **16 / 24**, **22 / 25** | met (≥ half) |
+| Gen 3 heldout audit, precision of kept Drumming / Song / all | 0.900 / 0.868 / 0.917 | 0.964 / **0.987** / 0.958 [0.924, 0.990] | – |
+| Gen 2 heldout audit, false Drumming / Song removed | 18 / 20, 2 / 14 | 14 / 20, 4 / 14 | – |
+| XC mixtures (Drumming+Song, t 0.5): Song in mix / Drumming in mix | 0.63 / 0.27 | 0.54 / 0.29 | – (CIs overlap) |
+
+All four rules are met. At the new sites gen 4 removes most false Song events (water rails
+among them) and two thirds of the false Drumming, for 10 true events lost (5 Drumming, 5
+Song); Song's true-kept share is just over the 0.90 bar and its interval dips below it.
+Survey test Song AP fell 0.32 → 0.01, but it rests on 2 positive windows (not
+interpretable, as before). Song 0.5–0.7 at heldout sites (reported, no rule): not computed
+yet (outside the frozen set). **Adoption (full-survey re-run on the cluster): your decision.**
 
 **Song–Drumming overlap, gen_3, survey thresholds** (dashboard panel "Song & Drumming together",
 computed in the page; kept events at Drumming 0.5, Song 0.7, Call 0.9; all sites):

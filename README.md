@@ -418,6 +418,7 @@ python src/survey/make_generation.py --gen 3                # cut, build, train
 python src/survey/evaluate.py --gens 2 3 --testset xc       # recall on unseen recordists
 python src/survey/evaluate.py --gens 2 3                    # field false alarms (survey test set)
 python src/survey/evaluate.py --gens 2 3 --testset audit    # heldout audit events
+python src/survey/evaluate.py --gens 3 4 --testset audit3 --out results/survey/gen4   # gen 3's heldout audit
 python src/survey/make_generation.py --gen 4 --dry-run      # + gen 3's audit (review-pack answers)
 python src/survey/make_generation.py --gen 3 --dry-run --as-of 2026-11-25T17:35:53   # gen 3's set as built
 ```
@@ -438,6 +439,12 @@ its floor. Per class it reports:
 - the share of true events kept (weighted by audit strata)
 - the share of false events removed
 - the precision of the kept events
+
+`--testset audit3` does the same with the heldout events of **gen 3's** audit
+(`audit_gen3_<drive>` queues, every one judged by two team members), at the survey floors
+(Drumming 0.5, Song 0.7, Call 0.9), verdicts as of 2026-12-09T16:52:54
+(`generations.audit_test_gen3`, defined before gen 4 was trained: its rule 4). Frozen in
+`review/audit_testset_gen3.csv`; gen 3 keeps all of it.
 
 The bootstrap resamples heldout sites. Gen 2 is the reference: it keeps 100 % by
 construction, and its rescored scores equal the survey's (checked). This measures how a
