@@ -127,6 +127,25 @@ def kind_of(row, verdict):
     return next((kind for kind, pair in KINDS.items() if pair == (row["predicted"], verdict)), None)
 
 
+def packed_sets(cfg, queues):
+    """What a reviewer can meet in a pack: packed items, items linked to one, their recordings.
+
+    Args:
+        cfg (dict): The whole project config.
+        queues (dict): make_review_packs.review_queues() output.
+
+    Returns:
+        tuple[set[str], set[str]]: "<queue>:<item_id>" keys packed or linked to a packed
+            item, and the clip_id of every recording holding one of them.
+    """
+    rows_of, linked = frozen_items(read_packs(Path(cfg["review_packs"]["dir"])))
+    packed = set(rows_of) | linked
+    packed_files = {queues[key.split(":", 1)[0]]["rows"][key.split(":", 1)[1]]["clip_id"]
+                    for key in packed if key.split(":", 1)[0] in queues
+                    and key.split(":", 1)[1] in queues[key.split(":", 1)[0]]["rows"]}
+    return packed, packed_files
+
+
 def safe_candidates(cfg, queues):
     """Gen 2 audit events that no reviewer can meet in a pack, grouped by demo kind.
 
@@ -138,11 +157,7 @@ def safe_candidates(cfg, queues):
         tuple[dict[str, list[dict]], int]: kind -> candidate rows (with queue, verdict),
             sorted by item_id; and the number of recordings holding a packed item.
     """
-    rows_of, linked = frozen_items(read_packs(Path(cfg["review_packs"]["dir"])))
-    packed = set(rows_of) | linked
-    packed_files = {queues[key.split(":", 1)[0]]["rows"][key.split(":", 1)[1]]["clip_id"]
-                    for key in packed if key.split(":", 1)[0] in queues
-                    and key.split(":", 1)[1] in queues[key.split(":", 1)[0]]["rows"]}
+    packed, packed_files = packed_sets(cfg, queues)
     gen2_names = [name for name in queues if name.startswith(audit_queue_name("audit", "D", 2))]
     candidates = {kind: [] for kind in KINDS}
     for name in sorted(gen2_names):

@@ -246,6 +246,21 @@ clips_update:
                                           # cut's value, inferred from v1 (overlaps up to 1.49 s, none above)
   noise_margin: 0.5                       # a Noise window must stay this far from every box, s
 
+# ---------- talk kit (make_talk_kit.py): sounds, map, campaign and XC facts, figures ----------
+talk_kit:
+  out: ../presentation                    # repo root, gitignored: audio, pictures, site names
+  seed: 31                                # draws among the field candidates after the first
+  candidates: 3                           # field examples per kind (pick one by ear)
+  context_s: 2.0                          # audio kept on each side of the sound, s
+  max_s: 8.0                              # at most this much of the sound itself, s
+  max_hz: 8000                            # top of the spectrograms, Hz
+  min_conf: 0.9                           # field snipe examples: best score at least this (if any)
+  confusers: {cheval: Cheval, rale: "Rale d'eau"}   # file prefix -> sound-atlas cluster name
+  atlas_dir: results/survey/atlas         # clusters.csv, cluster_items.csv (sound_atlas.py)
+  eval_dir: results/survey/review_packs/demo/eval   # gens 0-3 comparisons (make_demo.py docstring)
+  threshold_eval_dir: ../presentation/evaluation   # evaluate.py --out at thresholds 0.5 / 0.7 / 0.9 (make_talk_kit.py --help)
+  figure_langs: [fr, en]                 # figures: fr in figures/, others in figures/<lang>/
+
 # ---------- progress report ----------
 report:                                   # make_report.py: progress report (PDF), rebuilt by /wrap-up
   dir: results/report                     # PDFs and pages gitignored; metrics.csv, examples.csv committed
