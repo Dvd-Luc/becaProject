@@ -423,6 +423,11 @@ python src/survey/make_generation.py --gen 4 --dry-run      # + gen 3's audit (r
 python src/survey/make_generation.py --gen 3 --dry-run --as-of 2026-11-25T17:35:53   # gen 3's set as built
 ```
 
+`evaluate.py --no-cut` (survey and XC test sets) scores from the `gen_K/*_scores.csv` caches only:
+no window cut, no `model.tflite` needed, so other thresholds or bootstrap settings can be run on a
+machine without the survey clips or the models (the XC test still needs the XC audio, for the
+recordings' durations); it stops if a window is not cached.
+
 `--as-of <ISO time>` keeps only the verdicts given at or before that time (the `time` column, also
 `pack:...@<time>`), so a past generation's training set is rebuilt exactly (its `info.csv` holds `built`).
 
