@@ -51,3 +51,14 @@ date,commit,metric,value
 2026-12-09,b36e1b1d,kept_events_Call,4058
 2026-12-09,b36e1b1d,kept_events_Drumming,4066
 2026-12-09,b36e1b1d,kept_events_Song,2842
+2026-12-15,3d22a855,current_gen,4
+2026-12-15,3d22a855,verdicts_full_survey,1712
+2026-12-15,3d22a855,verdicts_survey,1129
+2026-12-15,3d22a855,verdicts_team,2656
+2026-12-15,3d22a855,packs_back,24
+2026-12-15,3d22a855,items_settled,2331
+2026-12-15,3d22a855,team_agreement,0.9133
+2026-12-15,3d22a855,team_kappa,0.8849
+2026-12-15,3d22a855,kept_events_Call,5466
+2026-12-15,3d22a855,kept_events_Drumming,4489
+2026-12-15,3d22a855,kept_events_Song,2665
