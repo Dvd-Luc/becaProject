@@ -99,3 +99,16 @@ def test_mixture_rows_shares(monkeypatch):
                      "Drumming_alone@0.5": 0.5, "Song_alone@0.5": 1.0,
                      "Song_on_Drumming_alone@0.5": 0.5, "Drumming_on_Song_alone@0.5": 0.0}
     assert {row["pair"] for row in rows} == {"Drumming+Song"}          # Call+Drumming: 1 mixed window < 2
+
+
+def test_score_cached_only(tmp_path):
+    """--no-cut: scores come from the cache alone; a window missing from it stops the run."""
+    from evaluate import score
+    write_csv(tmp_path / "xc_scores.csv", ["window_id", "label", "score"],
+              [["w1", "Call", "0.8"], ["w2", "", ""]])
+    wavs = {"w1": tmp_path / "w1.wav", "w2": tmp_path / "w2.wav"}       # never read
+    scores = score(tmp_path / "model.tflite", wavs, tmp_path, "xc_scores", None, None, cached_only=True)
+    assert scores == {"w1": {"Call": 0.8}, "w2": {}}
+    with pytest.raises(SystemExit, match="1 windows not in"):
+        score(tmp_path / "model.tflite", {**wavs, "w3": tmp_path / "w3.wav"}, tmp_path, "xc_scores", None,
+              None, cached_only=True)

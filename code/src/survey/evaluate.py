@@ -9,6 +9,12 @@
     python src/survey/evaluate.py --gens 2 3 --testset audit --force   # re-freeze its test set (see below)
     python src/survey/evaluate.py --gens 3 --testset audit3 --dry-run   # gen 3's heldout audit events
     python src/survey/evaluate.py --gens 3 4 --testset audit3
+    python src/survey/evaluate.py --gens 0 1 2 3 4 --no-cut    # from the score caches: no clip, no model
+
+--no-cut (survey and xc test sets): use only the scores cached in gen_K/<cache>.csv: no window is
+  cut and no model.tflite is needed (other thresholds or bootstrap settings on a machine without
+  the survey clips or the models). The xc test set still reads its recordings' durations, so the
+  XC audio is needed. Stops if a window is missing from a generation's cache.
 
 Every generation scores exactly the same 3 s windows, so the numbers are comparable:
   1. the test windows are cut once (kept)
@@ -175,7 +181,7 @@ def load_survey(cfg, args):
 
     windows_dir = review_dir / "test_windows"
     wavs = {item["item_id"]: windows_dir / f"{item['item_id']}.wav" for item in items}
-    if not args.dry_run:
+    if not args.dry_run and not getattr(args, "no_cut", False):
         windows_dir.mkdir(parents=True, exist_ok=True)
         n_cut = sum(cut_window(item["clip_path"], float(item["start_s"]), wavs[item["item_id"]])
                     for item in items)
@@ -230,7 +236,8 @@ def load_xc(cfg, args):
         raise SystemExit(f"no annotated recording of the XC test sample yet in {labels_dir}")
 
     windows_dir = test_dir / "windows"
-    if not args.dry_run:
+    cut = not args.dry_run and not getattr(args, "no_cut", False)
+    if cut:
         windows_dir.mkdir(parents=True, exist_ok=True)
     ids, wavs, positives, ambiguous, recordists = [], {}, [], [], []
     confirmed = defaultdict(Counter)       # stratum -> label -> recordings having it
@@ -258,7 +265,7 @@ def load_xc(cfg, args):
             positives.append(positive)
             ambiguous.append(partial - positive)
             recordists.append(row[group_col].strip())
-            if not args.dry_run:
+            if cut:
                 n_cut += cut_window(audio_path, win_start, wavs[window_id], subtype="PCM_16")
     if missing:
         print(f"warning: {len(missing)} annotated recordings not found in {audio_dir}, "
@@ -558,7 +565,7 @@ def parse_result(path):
     return dict(window_scores)
 
 
-def score(model, wavs, gen_dir, cache_name, legacy_name, threads):
+def score(model, wavs, gen_dir, cache_name, legacy_name, threads, cached_only=False):
     """Scores of one model on the test windows, cached in gen_dir/<cache_name>.csv.
 
     Windows missing from the cache are taken from the old per-window result folder
@@ -572,12 +579,14 @@ def score(model, wavs, gen_dir, cache_name, legacy_name, threads):
         cache_name (str): Cache CSV stem (columns window_id, label, score).
         legacy_name (str | None): Old per-window result folder name, if any.
         threads (int | None): BirdNET CPU threads (None: BirdNET's default).
+        cached_only (bool): Never run BirdNET (--no-cut): every window must be cached.
 
     Returns:
         dict[str, dict[str, float]]: window id -> {label: score}; labels below 0.01 absent.
 
     Raises:
-        SystemExit: If BirdNET produced no result for a window.
+        SystemExit: If BirdNET produced no result for a window, or (cached_only) a window
+            is not in the cache.
     """
     cache_path = gen_dir / f"{cache_name}.csv"
     cached = {}
@@ -597,6 +606,9 @@ def score(model, wavs, gen_dir, cache_name, legacy_name, threads):
         if params.exists() and not (gen_dir / f"{cache_name}_params.csv").exists():
             shutil.copy2(params, gen_dir / f"{cache_name}_params.csv")
     todo = [window_id for window_id in wavs if window_id not in cached]
+    if todo and cached_only:
+        raise SystemExit(f"--no-cut: {len(todo)} windows not in {cache_path}, e.g. {todo[:3]}: "
+                         "run without --no-cut (needs the audio and the model)")
     if todo:
         tmp_dir = gen_dir / f"{cache_name}_tmp"
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -822,7 +834,11 @@ def main():
                         help="describe the test set and the models, cut / score / write nothing")
     parser.add_argument("--force", action="store_true",
                         help="--testset audit / audit3: re-freeze that heldout audit test set from the current settings")
+    parser.add_argument("--no-cut", action="store_true",
+                        help="survey / xc: scores from the gen_K caches only; no window cut, no model needed")
     args = parser.parse_args()
+    if args.no_cut and args.testset in AUDIT_TESTS:
+        raise SystemExit("--no-cut: only for --testset survey or xc")
     cfg = load(args.config)
     gen_cfg = cfg["generations"]
     gens_dir = Path(args.gen_dir or gen_cfg["dir"])
@@ -833,7 +849,7 @@ def main():
     test = {"xc": load_xc, "survey": load_survey, **dict.fromkeys(AUDIT_TESTS, load_audit)}[args.testset](cfg, args)
     models = {gen: gens_dir / f"gen_{gen}" / "model.tflite" for gen in args.gens}
     for gen, model_path in models.items():
-        if not model_path.exists():
+        if not model_path.exists() and not args.no_cut:
             raise SystemExit(f"{model_path} not found (make_generation.py --gen {gen}; gen_0 is linked "
                              f"by any make_generation.py run)")
     if args.dry_run:
@@ -852,7 +868,7 @@ def main():
     labels = [line.strip() for line in models[args.gens[0]].with_name("model_Labels.txt")
               .read_text(encoding="utf-8").splitlines() if line.strip()]
     scores = {gen: score(model_path, test["wavs"], model_path.parent, test["cache"], test["legacy"],
-                         args.threads)
+                         args.threads, cached_only=args.no_cut)
               for gen, model_path in models.items()}
 
     ids, positives, ambiguous = test["ids"], test["positives"], test["ambiguous"]
