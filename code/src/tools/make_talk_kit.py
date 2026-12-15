@@ -1374,7 +1374,7 @@ def figure_generations_flow(training_rows, judged, n_test_events, xc_facts, path
     plt.close(fig)
 
 
-def scored_on(gens_dir, gen, judged, xc_kinds, frozen_kinds):
+def scored_on(gens_dir, gen, judged, xc_kinds, frozen_kinds, frozen3_kinds=None):
     """What one generation was scored on, in drawing order (gen_K/*_scores.csv caches written by evaluate.py).
 
     Args:
@@ -1384,6 +1384,8 @@ def scored_on(gens_dir, gen, judged, xc_kinds, frozen_kinds):
             survey test windows).
         xc_kinds (Counter): XC test windows by kind (xc_window_kinds).
         frozen_kinds (Counter): Verdicts of the test-site events frozen from the first audited generation.
+        frozen3_kinds (Counter | None): Verdicts of gen 3's frozen test-site events (audit_testset_gen3.csv,
+            evaluate.py --testset audit3), drawn for the generations scored on them (audit3_scores.csv).
 
     Returns:
         list[tuple]: (source, counts, light): source None for Xeno-canto, else the generation whose
@@ -1399,6 +1401,8 @@ def scored_on(gens_dir, gen, judged, xc_kinds, frozen_kinds):
         parts.append((first, judged[first]["heldout"], False))
     if (gen_dir / "audit_scores.csv").exists() and gen != AUDIT_PLAIN_GEN:
         parts.append((AUDIT_PLAIN_GEN, frozen_kinds, False))
+    if frozen3_kinds and (gen_dir / "audit3_scores.csv").exists() and gen != 3:
+        parts.append((3, frozen3_kinds, False))
     if gen != first and judged.get(gen, {}).get("heldout"):
         parts.append((gen, judged[gen]["heldout"], False))
     return parts
@@ -1614,8 +1618,10 @@ def run_figures(cfg, kit_cfg, out_dir, dry_run, force):
     xc_facts = xc_test_facts(cfg)
     print(f"figures: XC test: {xc_facts['recordings']} recordings, {xc_facts['recordists']} recordists, "
           f"{xc_facts['windows']} windows; {len(frozen)} test-site events frozen as a test set")
+    frozen3_path = Path(cfg["review"]["dir"]) / "audit_testset_gen3.csv"
+    frozen3 = Counter(row["verdict"] for row in read_dicts(frozen3_path)) if frozen3_path.exists() else Counter()
     tested = {gen: scored_on(cfg["generations"]["dir"], gen, judged, xc_facts["kinds"],
-                             Counter(row["verdict"] for row in frozen)) for gen in gens}
+                             Counter(row["verdict"] for row in frozen), frozen3) for gen in gens}
     for gen in gens:
         print(f"figures: gen {gen} tested on " + " + ".join(
             f"{'XC' if source is None else f'gen {source} test-site'} {sum(counts.values())}"
