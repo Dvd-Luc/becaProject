@@ -1,0 +1,12 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+12.0,15.0,Drumming,Drumming,0.1590,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+39.0,42.0,Drumming,Drumming,0.1231,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+42.0,45.0,Drumming,Drumming,0.1185,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+459.0,462.0,Drumming,Drumming,0.1148,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+1068.0,1071.0,Drumming,Drumming,0.1401,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+1272.0,1275.0,Drumming,Drumming,0.1016,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+2520.0,2523.0,Drumming,Drumming,0.1349,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+2748.0,2751.0,Drumming,Drumming,0.1084,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+2814.0,2817.0,Drumming,Drumming,0.1261,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+2901.0,2904.0,Call,Call,0.1017,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav
+3009.0,3012.0,Drumming,Drumming,0.1882,/tmp/detect_drive_hxhdwce8/2026_Beca_SMMICRO_059_25_Bannans_MIC059_20260404_200802.wav

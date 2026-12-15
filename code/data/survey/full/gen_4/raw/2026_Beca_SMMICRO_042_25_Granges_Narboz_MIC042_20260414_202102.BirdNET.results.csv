@@ -1,0 +1,5 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+1386.0,1389.0,Call,Call,0.5702,/tmp/detect_drive_8in7x0_g/2026_Beca_SMMICRO_042_25_Granges_Narboz_MIC042_20260414_202102.wav
+1389.0,1392.0,Call,Call,0.8571,/tmp/detect_drive_8in7x0_g/2026_Beca_SMMICRO_042_25_Granges_Narboz_MIC042_20260414_202102.wav
+3354.0,3357.0,Drumming,Drumming,0.1758,/tmp/detect_drive_8in7x0_g/2026_Beca_SMMICRO_042_25_Granges_Narboz_MIC042_20260414_202102.wav
+3579.0,3582.0,Drumming,Drumming,0.1461,/tmp/detect_drive_8in7x0_g/2026_Beca_SMMICRO_042_25_Granges_Narboz_MIC042_20260414_202102.wav

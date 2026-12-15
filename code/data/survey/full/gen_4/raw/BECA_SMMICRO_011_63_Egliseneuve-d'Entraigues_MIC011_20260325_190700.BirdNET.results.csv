@@ -1,0 +1,20 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+33.0,36.0,Drumming,Drumming,0.1126,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+165.0,168.0,Drumming,Drumming,0.1003,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+594.0,597.0,Call,Call,0.1420,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+687.0,690.0,Drumming,Drumming,0.1035,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+1092.0,1095.0,Drumming,Drumming,0.1013,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+1113.0,1116.0,Call,Call,0.1083,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+1119.0,1122.0,Call,Call,0.1496,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+1143.0,1146.0,Drumming,Drumming,0.1139,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+1146.0,1149.0,Call,Call,0.1027,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+1932.0,1935.0,Song,Song,0.3493,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+1938.0,1941.0,Song,Song,0.3222,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+2430.0,2433.0,Drumming,Drumming,0.7795,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+2436.0,2439.0,Drumming,Drumming,0.7258,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+2439.0,2442.0,Drumming,Drumming,0.2960,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+2529.0,2532.0,Drumming,Drumming,0.1045,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+2751.0,2754.0,Song,Song,0.4331,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+2754.0,2757.0,Song,Song,0.7259,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+3498.0,3501.0,Drumming,Drumming,0.1378,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav
+3504.0,3507.0,Drumming,Drumming,0.1022,/tmp/detect_drive_o2xwav0v/BECA_SMMICRO_011_63_Egliseneuve-d'Entraigues_MIC011_20260325_190700.wav

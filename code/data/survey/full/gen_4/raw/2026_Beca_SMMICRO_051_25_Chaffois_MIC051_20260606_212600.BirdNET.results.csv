@@ -1,0 +1,15 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+87.0,90.0,Drumming,Drumming,0.1154,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+111.0,114.0,Drumming,Drumming,0.1265,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+135.0,138.0,Call,Call,0.1336,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+162.0,165.0,Call,Call,0.1149,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+246.0,249.0,Song,Song,0.1012,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+255.0,258.0,Drumming,Drumming,0.1084,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+258.0,261.0,Drumming,Drumming,0.1260,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+351.0,354.0,Call,Call,0.1957,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+363.0,366.0,Drumming,Drumming,0.1410,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+744.0,747.0,Song,Song,0.1065,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+762.0,765.0,Song,Song,0.1090,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+999.0,1002.0,Drumming,Drumming,0.1516,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+1080.0,1083.0,Call,Call,0.1169,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav
+1281.0,1284.0,Song,Song,0.1016,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260606_212600.wav

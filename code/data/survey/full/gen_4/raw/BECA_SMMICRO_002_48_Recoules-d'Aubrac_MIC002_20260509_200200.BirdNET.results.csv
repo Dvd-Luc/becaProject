@@ -1,0 +1,12 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+15.0,18.0,Drumming,Drumming,0.2057,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+18.0,21.0,Call,Call,0.2543,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+21.0,24.0,Call,Call,0.6853,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+36.0,39.0,Call,Call,0.8218,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+39.0,42.0,Call,Call,0.5343,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+144.0,147.0,Call,Call,0.2159,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+312.0,315.0,Call,Call,0.1175,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+423.0,426.0,Drumming,Drumming,0.2476,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+447.0,450.0,Call,Call,0.1628,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+3570.0,3573.0,Drumming,Drumming,0.1068,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav
+3591.0,3594.0,Drumming,Drumming,0.1003,/tmp/detect_drive_w908j3n0/BECA_SMMICRO_002_48_Recoules-d'Aubrac_MIC002_20260509_200200.wav

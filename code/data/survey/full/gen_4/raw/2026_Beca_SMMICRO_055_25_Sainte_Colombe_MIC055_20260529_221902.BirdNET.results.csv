@@ -1,0 +1,5 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+237.0,240.0,Song,Song,0.1061,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260529_221902.wav
+1089.0,1092.0,Drumming,Drumming,0.1015,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260529_221902.wav
+1566.0,1569.0,Song,Song,0.1189,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260529_221902.wav
+3261.0,3264.0,Drumming,Drumming,0.1005,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260529_221902.wav

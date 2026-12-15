@@ -1,0 +1,14 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+96.0,99.0,Drumming,Drumming,0.1076,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+408.0,411.0,Song,Song,0.2274,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+639.0,642.0,Drumming,Drumming,0.1037,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+1281.0,1284.0,Song,Song,0.1372,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+1290.0,1293.0,Song,Song,0.1916,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2646.0,2649.0,Drumming,Drumming,0.1413,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2679.0,2682.0,Drumming,Drumming,0.1019,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2712.0,2715.0,Call,Call,0.9910,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2715.0,2718.0,Call,Call,0.9890,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2718.0,2721.0,Call,Call,0.9903,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2721.0,2724.0,Call,Call,0.9948,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2724.0,2727.0,Call,Call,0.9738,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav
+2727.0,2730.0,Call,Call,0.9546,/tmp/detect_drive_3frwo0jg/2026_Beca_SMMICRO_081_25_Labergement-Sainte-Marie_MIC081_20260419_202802.wav

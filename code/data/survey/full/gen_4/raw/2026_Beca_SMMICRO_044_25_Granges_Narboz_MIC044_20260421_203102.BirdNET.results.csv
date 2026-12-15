@@ -1,0 +1,12 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+297.0,300.0,Drumming,Drumming,0.8411,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+300.0,303.0,Drumming,Drumming,0.2429,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+315.0,318.0,Song,Song,0.5127,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+318.0,321.0,Song,Song,0.3423,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+729.0,732.0,Drumming,Drumming,0.1067,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+870.0,873.0,Drumming,Drumming,0.1338,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+879.0,882.0,Call,Call,0.6132,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+882.0,885.0,Call,Call,0.1351,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+888.0,891.0,Call,Call,0.2283,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+1053.0,1056.0,Call,Call,0.1170,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav
+2787.0,2790.0,Call,Call,0.1411,/tmp/detect_drive_dmdf1kxq/2026_Beca_SMMICRO_044_25_Granges_Narboz_MIC044_20260421_203102.wav

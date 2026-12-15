@@ -1,0 +1,6 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+2526.0,2529.0,Drumming,Drumming,0.1011,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260607_212602.wav
+2529.0,2532.0,Drumming,Drumming,0.1051,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260607_212602.wav
+2532.0,2535.0,Drumming,Drumming,0.1649,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260607_212602.wav
+3249.0,3252.0,Call,Call,0.3149,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260607_212602.wav
+3252.0,3255.0,Call,Call,0.1692,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260607_212602.wav

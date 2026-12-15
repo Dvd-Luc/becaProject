@@ -1,0 +1,12 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+144.0,147.0,Drumming,Drumming,0.1125,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+690.0,693.0,Drumming,Drumming,0.1025,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+744.0,747.0,Drumming,Drumming,0.1052,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+846.0,849.0,Drumming,Drumming,0.1208,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+1017.0,1020.0,Drumming,Drumming,0.1155,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+1026.0,1029.0,Call,Call,0.1274,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+1074.0,1077.0,Drumming,Drumming,0.1149,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+1737.0,1740.0,Drumming,Drumming,0.1540,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+2067.0,2070.0,Drumming,Drumming,0.1726,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+3030.0,3033.0,Call,Call,0.1812,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav
+3033.0,3036.0,Call,Call,0.1096,/tmp/detect_drive_1klfs0tw/BECA_Les Chastelets_RNNSG-RJ_20260330_201302.wav

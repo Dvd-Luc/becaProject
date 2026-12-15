@@ -1,0 +1,9 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+0.0,3.0,Drumming,Drumming,0.1291,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav
+6.0,9.0,Drumming,Drumming,0.1287,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav
+18.0,21.0,Drumming,Drumming,0.1927,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav
+24.0,27.0,Drumming,Drumming,0.1426,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav
+111.0,114.0,Call,Call,0.1405,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav
+624.0,627.0,Call,Call,0.1441,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav
+984.0,987.0,Call,Call,0.1234,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav
+3516.0,3519.0,Song,Song,0.1247,/tmp/detect_drive_cp4idf60/2026_Beca_SMMICRO_055_25_Sainte_Colombe_MIC055_20260611_212900.wav

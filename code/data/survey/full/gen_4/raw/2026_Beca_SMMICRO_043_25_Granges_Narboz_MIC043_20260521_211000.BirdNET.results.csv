@@ -1,0 +1,10 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+123.0,126.0,Song,Song,0.2209,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+210.0,213.0,Call,Call,0.1613,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+450.0,453.0,Drumming,Drumming,0.1048,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+885.0,888.0,Drumming,Drumming,0.1225,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+903.0,906.0,Drumming,Drumming,0.1101,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+1410.0,1413.0,Drumming,Drumming,0.1037,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+2085.0,2088.0,Call,Call,0.1238,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+2223.0,2226.0,Drumming,Drumming,0.1231,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav
+2613.0,2616.0,Song,Song,0.1130,/tmp/detect_drive_ehoftant/2026_Beca_SMMICRO_043_25_Granges_Narboz_MIC043_20260521_211000.wav

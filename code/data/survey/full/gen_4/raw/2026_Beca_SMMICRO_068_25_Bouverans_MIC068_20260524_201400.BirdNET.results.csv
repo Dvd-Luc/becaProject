@@ -1,0 +1,4 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+30.0,33.0,Drumming,Drumming,0.1246,/tmp/detect_drive_t_7p_1bg/2026_Beca_SMMICRO_068_25_Bouverans_MIC068_20260524_201400.wav
+1401.0,1404.0,Drumming,Drumming,0.1121,/tmp/detect_drive_t_7p_1bg/2026_Beca_SMMICRO_068_25_Bouverans_MIC068_20260524_201400.wav
+1479.0,1482.0,Call,Call,0.1548,/tmp/detect_drive_t_7p_1bg/2026_Beca_SMMICRO_068_25_Bouverans_MIC068_20260524_201400.wav

@@ -1,0 +1,5 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+450.0,453.0,Call,Call,0.2056,/tmp/detect_drive_n7y6w64d/BECA_SMMICRO_028_15_Marcenat_MIC028_20260328_191100.wav
+450.0,453.0,Drumming,Drumming,0.1012,/tmp/detect_drive_n7y6w64d/BECA_SMMICRO_028_15_Marcenat_MIC028_20260328_191100.wav
+2034.0,2037.0,Drumming,Drumming,0.1080,/tmp/detect_drive_n7y6w64d/BECA_SMMICRO_028_15_Marcenat_MIC028_20260328_191100.wav
+2253.0,2256.0,Call,Call,0.3790,/tmp/detect_drive_n7y6w64d/BECA_SMMICRO_028_15_Marcenat_MIC028_20260328_191100.wav

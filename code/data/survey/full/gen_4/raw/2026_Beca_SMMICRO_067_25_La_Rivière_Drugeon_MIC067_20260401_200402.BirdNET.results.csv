@@ -1,0 +1,27 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+678.0,681.0,Call,Call,0.9943,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+681.0,684.0,Call,Call,0.5830,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+684.0,687.0,Call,Call,0.6663,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+696.0,699.0,Call,Call,0.1345,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+696.0,699.0,Drumming,Drumming,0.1062,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+699.0,702.0,Call,Call,0.3380,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+702.0,705.0,Call,Call,0.1089,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+711.0,714.0,Call,Call,0.1004,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+717.0,720.0,Call,Call,0.9492,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+723.0,726.0,Call,Call,0.6357,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+726.0,729.0,Call,Call,0.8175,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+729.0,732.0,Call,Call,0.1350,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+762.0,765.0,Drumming,Drumming,0.1532,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+828.0,831.0,Drumming,Drumming,0.1280,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+2592.0,2595.0,Drumming,Drumming,0.1114,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+2772.0,2775.0,Drumming,Drumming,0.1153,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+2922.0,2925.0,Drumming,Drumming,0.1285,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+2934.0,2937.0,Call,Call,0.1729,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+2997.0,3000.0,Drumming,Drumming,0.1392,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+3063.0,3066.0,Drumming,Drumming,0.2079,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+3072.0,3075.0,Drumming,Drumming,0.1853,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+3315.0,3318.0,Drumming,Drumming,0.1065,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+3435.0,3438.0,Drumming,Drumming,0.1726,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+3435.0,3438.0,Call,Call,0.1176,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+3504.0,3507.0,Drumming,Drumming,0.1007,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav
+3522.0,3525.0,Drumming,Drumming,0.1279,/tmp/detect_drive_2c3u_j8t/2026_Beca_SMMICRO_067_25_La_Rivière_Drugeon_MIC067_20260401_200402.wav

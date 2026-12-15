@@ -1,0 +1,12 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+21.0,24.0,Song,Song,0.1372,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+345.0,348.0,Drumming,Drumming,0.1015,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+951.0,954.0,Call,Call,0.1365,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+1125.0,1128.0,Song,Song,0.1393,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+1131.0,1134.0,Call,Call,0.1246,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+1248.0,1251.0,Call,Call,0.1234,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+1464.0,1467.0,Drumming,Drumming,0.1093,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+1584.0,1587.0,Drumming,Drumming,0.1120,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+1680.0,1683.0,Drumming,Drumming,0.1066,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+3228.0,3231.0,Drumming,Drumming,0.1004,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav
+3291.0,3294.0,Song,Song,0.2327,/tmp/detect_drive_4n6anfqx/BECA_SMMICRO_015_15_Murat_MIC015_20260411_202802.wav

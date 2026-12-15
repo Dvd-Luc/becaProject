@@ -1,0 +1,14 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+255.0,258.0,Drumming,Drumming,0.1491,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+258.0,261.0,Drumming,Drumming,0.1157,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+375.0,378.0,Drumming,Drumming,0.1109,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+417.0,420.0,Call,Call,0.1152,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+444.0,447.0,Drumming,Drumming,0.1205,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+738.0,741.0,Call,Call,0.3353,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+972.0,975.0,Song,Song,0.2014,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+978.0,981.0,Drumming,Drumming,0.1198,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+1938.0,1941.0,Call,Call,0.1845,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+2439.0,2442.0,Drumming,Drumming,0.1250,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+2604.0,2607.0,Drumming,Drumming,0.1103,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+3069.0,3072.0,Drumming,Drumming,0.1159,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav
+3069.0,3072.0,Song,Song,0.1066,/tmp/detect_drive_wlu_e53g/2026_Beca_SMMICRO_077_25_Malpas_MIC077_20260625_213300.wav

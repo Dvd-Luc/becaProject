@@ -1,0 +1,5 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+741.0,744.0,Song,Song,0.1250,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260521_211000.wav
+801.0,804.0,Call,Call,0.1209,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260521_211000.wav
+2508.0,2511.0,Drumming,Drumming,0.1024,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260521_211000.wav
+2688.0,2691.0,Drumming,Drumming,0.1545,/tmp/detect_drive_gtvh_p_w/2026_Beca_SMMICRO_051_25_Chaffois_MIC051_20260521_211000.wav

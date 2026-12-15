@@ -1,0 +1,23 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+30.0,33.0,Drumming,Drumming,0.1195,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+66.0,69.0,Drumming,Drumming,0.1581,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+159.0,162.0,Song,Song,0.1143,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+216.0,219.0,Drumming,Drumming,0.1666,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+324.0,327.0,Drumming,Drumming,0.1205,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+333.0,336.0,Call,Call,0.1485,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+336.0,339.0,Drumming,Drumming,0.1300,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+339.0,342.0,Drumming,Drumming,0.1506,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+348.0,351.0,Drumming,Drumming,0.1993,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+378.0,381.0,Call,Call,0.1031,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+723.0,726.0,Call,Call,0.1146,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+765.0,768.0,Drumming,Drumming,0.1078,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+771.0,774.0,Call,Call,0.1161,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+909.0,912.0,Drumming,Drumming,0.1042,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+1026.0,1029.0,Call,Call,0.1102,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+1089.0,1092.0,Call,Call,0.1138,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+2454.0,2457.0,Drumming,Drumming,0.1567,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+2457.0,2460.0,Drumming,Drumming,0.2320,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+2460.0,2463.0,Drumming,Drumming,0.2158,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+2463.0,2466.0,Drumming,Drumming,0.2443,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+2466.0,2469.0,Song,Song,0.2179,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav
+2469.0,2472.0,Song,Song,0.2081,/tmp/detect_drive_f613l094/2026_Beca_SMMICRO_048_25_Houtaud_MIC048_20260503_194700.wav

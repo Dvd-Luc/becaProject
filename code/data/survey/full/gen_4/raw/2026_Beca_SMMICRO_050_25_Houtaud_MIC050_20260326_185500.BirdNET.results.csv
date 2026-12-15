@@ -1,0 +1,5 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+1497.0,1500.0,Drumming,Drumming,0.1363,/tmp/detect_drive_zsppzuwb/2026_Beca_SMMICRO_050_25_Houtaud_MIC050_20260326_185500.wav
+1662.0,1665.0,Drumming,Drumming,0.1041,/tmp/detect_drive_zsppzuwb/2026_Beca_SMMICRO_050_25_Houtaud_MIC050_20260326_185500.wav
+2118.0,2121.0,Call,Call,0.3514,/tmp/detect_drive_zsppzuwb/2026_Beca_SMMICRO_050_25_Houtaud_MIC050_20260326_185500.wav
+2121.0,2124.0,Drumming,Drumming,0.1056,/tmp/detect_drive_zsppzuwb/2026_Beca_SMMICRO_050_25_Houtaud_MIC050_20260326_185500.wav

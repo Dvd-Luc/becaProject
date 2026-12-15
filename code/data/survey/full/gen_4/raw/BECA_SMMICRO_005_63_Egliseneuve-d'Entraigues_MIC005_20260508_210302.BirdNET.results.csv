@@ -1,0 +1,4 @@
+Start (s),End (s),Scientific name,Common name,Confidence,File
+123.0,126.0,Drumming,Drumming,0.1160,/tmp/detect_drive_rpe0ne41/BECA_SMMICRO_005_63_Egliseneuve-d'Entraigues_MIC005_20260508_210302.wav
+864.0,867.0,Drumming,Drumming,0.1116,/tmp/detect_drive_rpe0ne41/BECA_SMMICRO_005_63_Egliseneuve-d'Entraigues_MIC005_20260508_210302.wav
+3147.0,3150.0,Drumming,Drumming,0.1015,/tmp/detect_drive_rpe0ne41/BECA_SMMICRO_005_63_Egliseneuve-d'Entraigues_MIC005_20260508_210302.wav
