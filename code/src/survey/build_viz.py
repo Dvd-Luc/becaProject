@@ -99,7 +99,7 @@ from IGN's Géoplateforme only when chosen in the page: IGN then sees which tile
 viewed, never the positions. "Off" (default) needs no network.
 
 Writes:
-    <viz.out>                 e.g. results/survey/viz/full_gen3.html (gitignored)
+    <viz.out>                 e.g. results/survey/viz/full_gen4.html (gitignored)
     <viz.out>_no_overlap.html the same without the Song & Drumming panel (--no-overlap)
     <viz.out dir>/audio_gen<K>/<item_id>.mp3   audio example cache (gitignored)
 
