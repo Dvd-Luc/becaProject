@@ -1,6 +1,7 @@
 """make_review_packs.py: pack series, reviewer codes, answer state, refills, disagreements, label line numbers."""
 from collections import Counter
 
+import pytest
 from make_review_packs import (
     NOT_SENT,
     answer_state,
@@ -12,6 +13,8 @@ from make_review_packs import (
     refill_keys,
     reviewer_code,
     reviewer_name,
+    round_letters,
+    settled_by_two,
     slug,
     unique_names,
 )
@@ -130,3 +133,22 @@ def test_label_lines_count_from_zero(tmp_path):
     path = tmp_path / "rec.txt"
     path.write_text("0\t1\tSong\n\\\t100\t200\n2\t3\tCall\n", encoding="utf-8")
     assert label_lines(path) == [(0, 0.0, 1.0, "Song"), (2, 2.0, 3.0, "Call")]
+
+
+def test_round_letters():
+    """Each generation has its own series letters; a missing or shared letter stops the run."""
+    cfg = {"review_packs": {"copies": 2, "rounds": {3: "A", 4: "C"}}}
+    assert (round_letters(cfg, 3), round_letters(cfg, 4)) == ("AB", "CD")
+    with pytest.raises(SystemExit):
+        round_letters(cfg, 5)
+    cfg["review_packs"]["rounds"][5] = "D"
+    with pytest.raises(SystemExit):
+        round_letters(cfg, 5)
+
+
+def test_settled_by_two():
+    """Pack, dispute and arbitration verdicts count as two people's, also through copies; one person's do not."""
+    assert settled_by_two("pack:R01+R02@2026-12-05T21:00:00")
+    assert settled_by_two("copied:audit_gen3_D1@arbitrated:R01@2026-12-05T21:00:00")
+    assert settled_by_two("copied:audit_gen3_D1@copied:audit_D1@pack:R01+R02@2026-12-05T21:00:00")
+    assert not settled_by_two("2026-12-05T21:00:00") and not settled_by_two("copied:audit_D1@2026-12-05T21:00:00")

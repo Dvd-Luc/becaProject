@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from conftest import CODE_DIR, need, read_csv
-from make_review_packs import conflicts_of, read_packs
+from make_review_packs import conflicts_of, read_packs, round_letters
 
 from common.config import load
 
@@ -88,15 +88,17 @@ def test_xc_training_clips_avoid_xc_test_recordists(monkeypatch):
 
 
 def test_packs_two_series_two_conflicts():
-    """Each packed item sits in `copies` packs (one per series); each A/B pack shares items with exactly 2."""
+    """Each packed item sits in `copies` packs (one per series); each pack of a round shares items with exactly 2."""
     packs = read_packs(CODE_DIR / CFG["review_packs"]["dir"])
-    series = {pack_id: rows for pack_id, rows in packs.items() if pack_id[0] in "AB"}
-    if not series:
+    if not packs:
         pytest.skip("no review packs here")
     copies = int(CFG["review_packs"].get("copies", 2))
-    holders = Counter(f"{row['queue']}:{row['item_id']}" for rows in series.values() for row in rows)
-    assert set(holders.values()) == {copies}
-    assert all(len(others) == 2 for others in conflicts_of(series).values())
+    for gen in CFG["review_packs"]["rounds"]:
+        letters = round_letters(CFG, int(gen))
+        series = {pack_id: rows for pack_id, rows in packs.items() if pack_id[0] in letters}
+        holders = Counter(f"{row['queue']}:{row['item_id']}" for rows in series.values() for row in rows)
+        assert set(holders.values()) <= {copies}, letters
+        assert all(len(others) == 2 for others in conflicts_of(series).values()), letters
 
 
 def test_frozen_pack_rows_hold_no_names():

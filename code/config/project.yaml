@@ -155,6 +155,8 @@ review_packs:                             # make_review_packs.py / import_verdic
   copies: 2                               # series of packs (A, B): each item in that many packs,
                                           # judged by different people; agreed = their answer
                                           # wins, else you arbitrate
+  rounds: {3: A, 4: C}                    # first series letter of each audited generation's packs (gen 3:
+                                          # A + B, gen 4: C + D); refills take the next free letters
   boot: 1000                              # bootstrap draws of the kappa interval (import_verdicts.py)
   show_references: false                  # no reference examples in the pages (reviewers are
                                           # specialists, Dec 2026)

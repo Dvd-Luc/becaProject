@@ -2,6 +2,7 @@
 third opinions and the second look at what they contest."""
 import json
 import re
+from pathlib import Path
 
 import pytest
 import yaml
@@ -352,3 +353,39 @@ def test_second_decision_rewrites_xc_label_as_it_is_now(packs_sandbox, tmp_path)
                                           [["arb01_r03", "ARB01-001", "Song", NAMES[2], "2026-12-17T09:00:00"]]))
     assert (packs_sandbox["labels"] / "XCrec.txt").read_text(encoding="utf-8").splitlines()[2] == "2.5\t3,5\tSong"
     assert read_csv(packs_sandbox["labels"] / "corrections.csv")[-1]["reviewer_verdict"] == "Drumming/Drumming/Song"
+
+
+def test_second_round_of_packs(packs_sandbox, tmp_path):
+    """Gen 4's round: new series C / D beside A / B, without the events two people judged already; its answers
+    import like the first round's; the earlier packs and their sheet are untouched."""
+    import_files(packs_sandbox, *packs_sandbox["exports"])
+    wav = make_wav(tmp_path / "clip.wav", 20, freq=1500)
+    rows = [{**queue_row(item, "f4"), "clip_path": str(wav)} for item in ("new", "by_two", "by_one")]
+    write_csv(packs_sandbox["review"] / "audit_gen4_D9_queue.csv", QUEUE, rows)
+    header = list(read_csv(packs_sandbox["review"] / "audit_gen3_D9_judgments.csv")[0])
+    times = {"by_two": "copied:audit_gen3_D9@pack:R01+R02@2026-12-05T21:00:00", "by_one": "copied:audit_gen3_D9@2026-11-25T10:00:00"}
+    write_csv(packs_sandbox["review"] / "audit_gen4_D9_judgments.csv", header,
+              [{col: {**queue_row(item, "f4"), "verdict": "Song", "time": time}.get(col, "") for col in header}
+               for item, time in times.items()])
+    cfg = yaml.safe_load(packs_sandbox["cfg"].read_text(encoding="utf-8"))
+    cfg["drive_detection"]["gen"] = 4
+    packs_sandbox["cfg"].write_text(yaml.safe_dump(cfg, allow_unicode=True, sort_keys=False), encoding="utf-8")
+    first = (packs_sandbox["packs"] / "A01.csv").read_text(encoding="utf-8")
+
+    maker = ("src/survey/make_review_packs.py", "--config", packs_sandbox["cfg"])
+    assert run_script(*maker, "--refill", check=False).returncode != 0                  # nothing cut yet for gen 4
+    run_script(*maker)
+    packs = {path.stem: read_csv(path) for path in packs_sandbox["packs"].glob("[A-Z][0-9][0-9].csv")}
+    assert sorted(packs) == ["A01", "B01", "C01", "D01"]
+    assert all({row["item_id"] for row in packs[name]} == {"new", "by_one"} for name in ("C01", "D01"))
+    assert (packs_sandbox["packs"] / "A01.csv").read_text(encoding="utf-8") == first
+    out_dir = Path(cfg["review_packs"]["out"])
+    assert sorted(path.name for path in out_dir.glob("*.*")) == ["C01.html", "D01.html", "suivi_lots_gen4.xlsx"]
+
+    exports = [write_csv(tmp_path / "received" / f"verdicts_{name}.csv", EXPORT,
+                         [[name, row["pack_item"], "Call", who, "2026-12-20T10:00:00"] for row in packs[name]])
+               for name, who in (("C01", NAMES[0]), ("D01", THIRD_NAME))]
+    import_files(packs_sandbox, *exports)
+    last = last_verdicts(packs_sandbox["review"] / "audit_gen4_D9_judgments.csv")
+    assert {item: verdict for item, (verdict, _) in last.items()} == {"new": "Call", "by_one": "Call", "by_two": "Song"}
+    assert run_script(*maker, "--force", check=False).returncode != 0                   # answers are back: frozen

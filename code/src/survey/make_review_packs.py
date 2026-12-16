@@ -16,6 +16,12 @@ phone. Upload the pages and the sign-up sheet; each reviewer writes their name o
 pack in the sheet, judges it, clicks "Export my verdicts" and sends the small CSV back;
 import_verdicts.py brings it back. Nobody is assigned: any number of reviewers works.
 
+One round of packs per audited generation (drive_detection.gen), all in review_packs.dir:
+review_packs.rounds gives the first series letter of each (gen 3: A, B; gen 4: C, D). A later
+round holds the audit events not settled by two people yet: an event whose copied verdict came
+from a pack is left out, one copied from your own verdict goes in. The recheck and xc items
+below belong to the first round only. Each round has its own sign-up sheet.
+
 What goes in the packs, shuffled together so a reviewer can't tell them apart:
   audit    every event of the current generation's audit queues (drive_detection.gen:
            audit_gen<K>_<drive>_queue.csv), judged by you or not. A verdict copied from
@@ -76,7 +82,7 @@ Writes:
                                             for a new arbiter). Committed files hold codes only;
                                             pages and the sign-up sheet show the names
     <review_packs.out>/<pack_id>.html       the page to share (audio inside, gitignored)
-    <review_packs.out>/suivi_lots.xlsx      sign-up sheet: pack, clips, minutes, packs not to
+    <review_packs.out>/suivi_lots.xlsx      sign-up sheet (later rounds: suivi_lots_gen<K>.xlsx): pack, clips, minutes, packs not to
                                             take too, taken by, done, alert (names typed in
                                             an earlier version are kept)
     <review_packs.out>/audio/<key>.mp3      encoded clips, reused by later runs
@@ -116,7 +122,8 @@ DISAGREE_NAME = "arbiter_disagreements.csv"   # import_verdicts.py: arbitrated i
 DISAGREE_HEADER = ["queue", "item_id", "source", "split", "answer_a", "reviewer_a", "answer_b", "reviewer_b", "arbiter",
                    "decision", "answer_c", "reviewer_c", "case", "second_look", "second_decision", "second_time"]
 NOT_PACKS = (LOG_NAME, AGREEMENT_NAME, REVIEWERS_NAME, DISAGREE_NAME)    # CSVs of review_packs.dir that are no pack
-SHEET_NAME = "suivi_lots.xlsx"     # sign-up sheet for the reviewers, in review_packs.out
+SHEET_NAME = "suivi_lots.xlsx"     # sign-up sheet for the reviewers, in review_packs.out (first round)
+SETTLED_BY = ("pack", "disputed", "arbitrated")   # origins of a verdict that two people's answers made
 ANSWER_STATUSES = ("waiting", "agreed", "disputed")   # log statuses of a pack answer (vs "arbitrated", "extra")
 SIDE_STATUSES = ("extra", "same reviewer")            # logged only: they never change the state of an item
 WATER_RAIL = "WaterRail"
@@ -451,12 +458,51 @@ def survey_item(source, name, item_id, row, previous, whole):
             "whole": whole, "snippet_s": float(row.get("snippet_s") or 0)}
 
 
-def audit_items(cfg, queues):
+def round_letters(cfg, gen):
+    """Series letters of a generation's round of packs.
+
+    Args:
+        cfg (dict): The whole project config (review_packs.rounds, copies).
+        gen (int): Audited generation.
+
+    Returns:
+        str: One letter per series, e.g. "CD".
+
+    Raises:
+        SystemExit: If the generation has no letter, or rounds share one.
+    """
+    copies = int(cfg["review_packs"].get("copies", 2))
+    rounds = {int(k): "".join(chr(ord(first) + i) for i in range(copies))
+              for k, first in (cfg["review_packs"].get("rounds") or {}).items()}
+    if gen not in rounds:
+        raise SystemExit(f"review_packs.rounds gives no series letter for gen {gen}: add one that no pack uses")
+    used = "".join(rounds.values())
+    if len(set(used)) < len(used):
+        raise SystemExit(f"review_packs.rounds: two rounds share a letter ({rounds}, {copies} series each)")
+    return rounds[gen]
+
+
+def settled_by_two(time_text):
+    """True if a verdict was made by two people's answers (a pack), directly or through copies.
+
+    Args:
+        time_text (str): Time column of a judgment row ("copied:<queue>@pack:R01+R02@<time>").
+
+    Returns:
+        bool: False for a verdict given by one person.
+    """
+    while time_text.startswith(COPIED):
+        time_text = time_text.split("@", 1)[-1]
+    return time_text.split(":", 1)[0] in SETTLED_BY
+
+
+def audit_items(cfg, queues, skip_settled=False):
     """Every event of the current generation's audit queues, judged or not.
 
     Args:
         cfg (dict): The whole project config.
         queues (dict): review_queues() output.
+        skip_settled (bool): Leave out the events two people judged already (later rounds).
 
     Returns:
         dict[str, dict]: key ("<queue>:<item_id>") -> item.
@@ -466,6 +512,8 @@ def audit_items(cfg, queues):
         if audit_name(cfg, name):
             for item_id, row in queue["rows"].items():
                 last = queue["last"].get(item_id)
+                if skip_settled and last and settled_by_two(last["time"]):
+                    continue
                 items[f"{name}:{item_id}"] = survey_item("audit", name, item_id, row, last["verdict"] if last else "", True)
     return items
 
@@ -742,7 +790,7 @@ def write_sheet(path, packs_info):
     Names already typed in an earlier version of the file (Pris par, Terminé) are kept.
 
     Args:
-        path (Path): <review_packs.out>/suivi_lots.xlsx.
+        path (Path): The round's sheet in review_packs.out.
         packs_info (list[dict]): pack, n, minutes, avoid (pack ids), not_for (names), per pack.
     """
     from openpyxl import Workbook, load_workbook
@@ -808,7 +856,7 @@ def write_sheet(path, packs_info):
         "4. Ouvrez le fichier HTML du lot (double-clic, sans connexion), jugez, puis « Exporter mes verdicts ».",
         "5. Envoyez le fichier CSV exporté et mettez « Terminé » à Oui (ligne verte).",
         "",
-        "Les lots de complément (C01, ...) sont à faire par quelqu'un d'autre que les personnes indiquées.",
+        "Les lots de complément sont à faire par quelqu'un d'autre que les personnes indiquées.",
     ]
     for line in lines:
         guide.append([line])
@@ -1049,32 +1097,44 @@ def main():
     recheck = list(packs_cfg.get("recheck") or [])
     packs, log = read_packs(packs_dir), read_log(packs_dir)
     reviewers = read_reviewers(packs_dir)                     # the log holds codes; pages and sheet show names
-    if args.force and packs:
-        if log:
-            raise SystemExit(f"--force: {len({row['pack_id'] for row in log})} packs already have answers back; "
+    gen = cfg["drive_detection"]["gen"]
+    letters = round_letters(cfg, gen)                         # this generation's series; earlier rounds are never touched
+    mine = {pack_id for pack_id in packs if pack_id[0] in letters}
+    if args.force and mine:
+        answered = {row["pack_id"] for row in log} & mine
+        if answered:
+            raise SystemExit(f"--force: {len(answered)} packs already have answers back; "
                              "the packs can't be cut again any more (use --refill for what is missing)")
-        print(f"--force: the {len(packs)} frozen packs are dropped and cut again")
-        packs = {}
+        print(f"--force: the {len(mine)} frozen packs of gen {gen} are dropped and cut again")
+        packs = {pack_id: rows for pack_id, rows in packs.items() if pack_id not in mine}
+    dropped, earlier = mine if args.force else set(), bool(packs)
 
     new_rows, not_for = {}, {}
-    if not packs:                                          # the first cut: the item set is decided here, once
-        items = audit_items(cfg, queues)
+    if not mine or args.force:                             # the round's first cut: the item set is decided here, once
+        if args.refill:
+            raise SystemExit(f"--refill: the packs of gen {gen} are not cut yet (run without --refill first)")
+        items = audit_items(cfg, queues, skip_settled=earlier)
         if not items:
-            raise SystemExit(f"no event in the audit queues of gen {cfg['drive_detection']['gen']}")
+            raise SystemExit(f"no event to judge in the audit queues of gen {gen}")
+        n_settled = len(audit_items(cfg, queues)) - len(items)
+        if n_settled:
+            print(f"{n_settled} audit events of gen {gen} left out: two people judged the same sound in an earlier round")
+        recheck = [] if earlier else recheck               # old labels were checked again once, in the first round
         sources, lost = link_copies(queues, items)
         survey = recheck_items(cfg, queues, recheck, set(items) | sources) if recheck else {}
         xc, xc_missing = xc_items(cfg, recheck) if recheck and packs_cfg.get("recheck_xc") else ({}, [])
         n_judged = sum(1 for item in items.values() if item["previous"])
         items.update(survey)
         items.update(xc)
-        print(f"items: {sum(1 for i in items.values() if i['source'] == 'audit')} audit events of gen {cfg['drive_detection']['gen']} "
-              f"({n_judged} judged by you, {len(sources)} linked to the gen 2 event their verdict was copied from"
+        print(f"items: {sum(1 for i in items.values() if i['source'] == 'audit')} audit events of gen {gen} "
+              f"({n_judged} judged by you, {len(sources)} linked to the earlier event their verdict was copied from"
               + (f", {lost} copied verdicts without a source found" if lost else "") + f"), "
               f"{len(survey)} other survey items labelled {'/'.join(recheck) or '-'}, {len(xc)} XC annotations: {len(items)} in all, "
               f"{len(items) * copies} judgments with {copies} per item")
         if xc_missing:
             print(f"warning: {len(xc_missing)} label files with {'/'.join(recheck)} have no XC audio, skipped: {', '.join(xc_missing[:5])}")
-        for pack_id, keys in build_series(list(items), copies, per_pack, f"{cfg['review']['seed']}-series").items():
+        seed = f"{cfg['review']['seed']}-series" + (f"-gen{gen}" if earlier else "")
+        for pack_id, keys in build_series(list(items), copies, per_pack, seed, first_letter=letters[0]).items():
             new_rows[pack_id] = [pack_row(pack_id, "", f"{pack_id}-{k:03d}", items[key], context_s) for k, key in enumerate(keys, start=1)]
         packed = set(items) | sources
     else:
@@ -1085,7 +1145,7 @@ def main():
         if args.refill:
             need, names = refill_keys(rows_of, packs, log, copies)
             names = {key: {reviewer_name(reviewers, code) for code in codes} for key, codes in names.items()}
-            letter = chr(max(ord(pack_id[0]) for pack_id in packs) + 1)
+            letter = chr(max(map(ord, [pack_id[0] for pack_id in packs] + list(letters))) + 1)
             for pack_id, keys in build_series(list(need), 1, per_pack, f"{cfg['review']['seed']}-refill-{letter}", first_letter=letter).items():
                 new_rows[pack_id] = [{**rows_of[key], "pack_id": pack_id, "pack_item": f"{pack_id}-{k:03d}"} for k, key in enumerate(keys, start=1)]
                 not_for[pack_id] = unique_names(name for key in keys for name in names.get(key, ()))
@@ -1125,25 +1185,23 @@ def main():
         print("nothing written (--dry-run)")
         return
 
-    if args.force:
-        for path in packs_dir.glob("*.csv"):
-            if path.name not in NOT_PACKS:
-                path.unlink()
-        for path in out_dir.glob("*.html"):
-            if not path.name.startswith("arb"):
-                path.unlink()
+    for pack_id in dropped:
+        (packs_dir / f"{pack_id}.csv").unlink(missing_ok=True)
+        (out_dir / f"{pack_id}.html").unlink(missing_ok=True)
     for pack_id, rows in new_rows.items():
         packs_dir.mkdir(parents=True, exist_ok=True)
         write_dicts(packs_dir / f"{pack_id}.csv", PACK_HEADER, rows)
     _, names, _ = answer_state(log, all_packs)
     names = {key: {reviewer_name(reviewers, code) for code in codes} for key, codes in names.items()}   # pages, sheet: local
-    last_series = chr(ord("A") + copies - 1)
+    round_keys = {f"{row['queue']}:{row['item_id']}" for pack_id, rows in all_packs.items() if pack_id[0] in letters for row in rows}
+    round_packs = {pack_id: rows for pack_id, rows in all_packs.items()      # the two series and their refills
+                   if f"{rows[0]['queue']}:{rows[0]['item_id']}" in round_keys}
     refill_names = {pack_id: unique_names(name for row in rows for name in names.get(f"{row['queue']}:{row['item_id']}", ()))
-                    for pack_id, rows in all_packs.items() if pack_id[0] > last_series}
+                    for pack_id, rows in round_packs.items() if pack_id[0] not in letters}
     refill_names.update(not_for)
     template = TEMPLATE.read_text(encoding="utf-8")
     written = 0
-    for pack_id, rows in sorted(all_packs.items()):
+    for pack_id, rows in sorted(round_packs.items()):
         if (out_dir / f"{pack_id}.html").exists() and pack_id not in new_rows:
             continue
         is_refill = pack_id in refill_names
@@ -1152,11 +1210,12 @@ def main():
         page = write_page(template, out_dir, pack_id, data)
         written += 1
         print(f"wrote {page} ({len(rows)} items, {page.stat().st_size / 1e6:.1f} MB)")
-    sheet = out_dir / SHEET_NAME
+    first_round = all(pack_id in round_packs or pack_id[0] > max(letters) for pack_id in all_packs)
+    sheet = out_dir / (SHEET_NAME if first_round else f"suivi_lots_gen{gen}.xlsx")
     if new_rows or not sheet.exists():
         write_sheet(sheet, [{"pack": pack_id, "n": len(rows), "minutes": round(seconds_of(rows) / 60),
                              "avoid": [] if pack_id in refill_names else conflicts[pack_id],
-                             "not_for": refill_names.get(pack_id, [])} for pack_id, rows in sorted(all_packs.items())])
+                             "not_for": refill_names.get(pack_id, [])} for pack_id, rows in sorted(round_packs.items())])
         print(f"wrote {sheet} (sign-up sheet: upload it with the pages)")
     print(f"{len(new_rows)} new packs frozen in {packs_dir}, {written} pages written in {out_dir}")
 
