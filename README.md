@@ -113,7 +113,7 @@ docs/book/                       project book (EN + FR chapters, figures; PDFs i
 | `generations` | `make_generation.py`, `evaluate.py`, `detect.py --gen` | training seed, XC clips of a new generation (`base_clips`), evaluation thresholds |
 | `xc_test` | `annotation_tools.py sample-test`, `evaluate.py --testset xc`, `make_generation.py` | XC test sample: seed, strata, caps |
 | `annotator_xc_test` | `annotator.py --section annotator_xc_test` | annotating the XC test sample (own labels folder) |
-| `review_packs` | `make_review_packs.py`, `import_verdicts.py` | team review packs: frozen pack folder, pages folder, items per pack (200), MP3 rate, series = judgments per item (2), kappa bootstrap draws, classes to re-check, reference examples |
+| `review_packs` | `make_review_packs.py`, `import_verdicts.py` | team review packs: frozen pack folder, pages folder, items per pack (200), MP3 rate, series = judgments per item (2), kappa bootstrap draws, classes to re-check, first series letter of each generation's round, reference examples |
 | `viz` | `build_viz.py` | microphone GeoPackages, schedule offset, output page |
 | `drive_detection` | `detect_drive.py` | generation, output folder, thresholds, threads, batch size |
 | `mixtures` | `mixture_pass.py` | Drumming + Song stage: seed, pass folder, results folder, XC test v2 gate, bootstrap draws |
@@ -715,6 +715,11 @@ files (rename the new one, e.g. `verdicts_A01_2.csv`): the later answer of an it
   of the other series (A03 with B02 and B03). One person can do a whole series without hearing an
   item twice. Packs are frozen in `data/survey/review/packs/<pack_id>.csv` (with your previous
   verdict, never shown); `--force` cuts them again, only while no answer came back.
+- **One round per audited generation**, in the same folder. `review_packs.rounds` gives each its first
+  series letter (gen 3: A + B, gen 4: C + D), so the same commands cut, refill and import every round.
+  A later round holds the audit events two people have not settled yet (an event whose copied verdict came
+  from a pack is left out, one copied from your own verdict goes in) and no `recheck` / `xc` item. Gen 4:
+  530 of 813 events, 6 packs of ~177. Its sheet is `suivi_lots_gen4.xlsx`.
 - **Sign-up sheet** `results/survey/review_packs/suivi_lots.xlsx` (Calc, Excel, Google Sheets): one
   row per pack with clips, minutes, « Ne pas faire aussi » (the two packs sharing its items),
   « Pris par », « Terminé » (Oui/Non) and an « Alerte » formula that turns the row red when the same
