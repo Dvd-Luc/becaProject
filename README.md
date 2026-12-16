@@ -635,7 +635,19 @@ python src/survey/audit_events.py report --gen 3                # an earlier gen
   (`--root $SCRATCH/beca/audio/<drive>`). Before the presence queue exists, it also cuts
   the presence candidates: the best `presence_per_site` events per class × site outside
   the audit queue. The presence queue only ever takes events among them, so one cut right
-  after `sample` covers both queues and the drive is needed once.
+  after `sample` covers both queues and the drive is needed once. On the cluster, no drive is needed at all:
+
+  ```bash
+  # laptop: commit and push the sample (audit_gen<K>_<drive>_{queue,strata,judgments}.csv)
+  # cluster, login node:
+  ls $SCRATCH/beca/audio                                     # the audio is purged after 3 months
+  cd $HOME/becaProject && mv code/data/survey/full/gen_4 ~/gen_4_cluster_backup   # else git pull refuses to replace them
+  git pull && cd code
+  srun -p std -c 4 --time=1:0:0 --pty bash                   # then activate the environment
+  for d in D1 D2 D3 D4; do python src/survey/audit_events.py cut --drive $d --root $SCRATCH/beca/audio/$d --dry-run; done
+  # same line without --dry-run, then on the laptop (in code/):
+  rsync -av <user>@login.mesu.sorbonne-universite.fr:becaProject/code/data/survey/full/gen_4/audit/ data/survey/full/gen_4/audit/
+  ```
 - **review**: the queue is **blind**, so neither the predicted class nor the score is shown. You
   say what each event really is (class, Noise or Unsure).
 - **report** (`--split heldout|train` for one split; this needs site strata): an event
@@ -670,6 +682,11 @@ python src/survey/make_review_packs.py --refill --dry-run # at the end: items st
 python src/survey/make_review_packs.py --refill
 python src/survey/make_review_packs.py --arbitration --arbiter "NAME"            # the disagreements, for you
 python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_arb01_name.csv   # your final answers
+# packs done again by a third person (same file names: a subfolder, or they would replace the first exports)
+mkdir -p data/survey/review/packs/received/third_opinion
+cp --update=none /mnt/c/Users/<you>/Downloads/verdicts_*.csv data/survey/review/packs/received/third_opinion/
+python src/survey/import_verdicts.py data/survey/review/packs/received/third_opinion/verdicts_*.csv   # logged, no label changed
+python src/survey/make_review_packs.py --arbitration --second-look --arbiter R01   # what they contest, back to the arbiter
 ```
 
 Keep every export as received in `data/survey/review/packs/received/`: not in `packs/` itself, where
@@ -732,8 +749,13 @@ files (rename the new one, e.g. `verdicts_A01_2.csv`): the later answer of an it
     answer per class, and the agreement between reviewers (share agreeing with a Wilson 95 % CI,
     Cohen's kappa with a seeded item bootstrap) overall and for pairs sharing ≥ 20 items, all
     pairs in `data/survey/review/packs/agreement.csv`;
-  - re-importing a file adds nothing; a pack item answered differently after its import keeps its
-    first answer.
+  - re-importing a file adds nothing; a pack item answered differently by the same person after its
+    import keeps its first answer;
+  - **third opinion**: an answer to an item that has its answers already, by someone who did not judge
+    it yet, is logged as `extra` and changes no verdict and no label. It measures the labels: agreement
+    with each earlier listener and with the final labels (pairs `… (third)` of `agreement.csv`; the
+    `all` row stays the two answers of the design), and the arbitrated items it contests
+    (`packs/arbiter_disagreements.csv`: the three answers, the decision, the second look).
 - **Refill** (`--refill`, when no more answers are coming): items still lacking answers from two
   different people while all their packs are back (skipped clips, same name twice) go in new packs
   C01, … (next letter each round), whose page and sheet row say who must not take them (the names
@@ -746,6 +768,11 @@ files (rename the new one, e.g. `verdicts_A01_2.csv`): the later answer of an it
   new generation. If XC labels changed, `outputs/clips` must follow before training; the options the
   clips were first cut with are not recorded, so fix only the clips of the corrected labels
   (`metadata.csv` gives each clip's source call) rather than re-cutting everything.
+- **Second look** (`--arbitration --second-look --arbiter NAME or CODE`): one page with the arbitrated
+  items a third listener contests, train sites and XC only (test-site ones stay in
+  `arbiter_disagreements.csv`, never sent). It shows the three answers with their names, and not what
+  was decided the first time. Import it like any arbitration: the last decision wins, and it reaches
+  the linked gen 2 event and every copy of the verdict in a later generation's audit.
 - **Test sets are not re-judged** (survey `test` queue, XC test labels): correcting a blind test set
   after its results are known breaks the test-set rule; that is a separate, explicit decision.
 - Needs `openpyxl` in the venv (`pip install openpyxl`, laptop only) for the sign-up sheet.
@@ -754,8 +781,8 @@ files (rename the new one, e.g. `verdicts_A01_2.csv`): the later answer of an it
 
 ```bash
 python src/survey/build_viz.py --dry-run   # matched positions, counts, status (prints no position)
-python src/survey/build_viz.py             # writes results/survey/viz/full_gen3.html (~10 MB)
-python src/survey/build_viz.py --no-overlap   # the same without the Song & Drumming panel: full_gen3_no_overlap.html
+python src/survey/build_viz.py             # writes results/survey/viz/full_gen4.html (~10 MB)
+python src/survey/build_viz.py --no-overlap   # the same without the Song & Drumming panel: full_gen4_no_overlap.html
 ```
 
 Run `audit_events.py report --split train` and `--split heldout` first, so the page can show precision.
@@ -1034,7 +1061,7 @@ All paths relative to `code/`.
 | `src/survey/detect_drive.py` | 11 full survey | a survey drive, `sites.csv`, a generation | `data/survey/full/gen_K/` (`files/`, `raw/`, `events.csv`, `file_summary.csv`) |
 | `src/survey/audit_events.py` | 12 audit | full-survey `events.csv` + `files/`, a drive, audit judgments | `data/survey/review/audit_<drive>_{queue,strata}.csv`, `data/survey/full/gen_K/audit/snippets/`, `results/survey/audit_full_gen<K>*.csv` |
 | `src/survey/make_review_packs.py` | 12 audit (team, 2 per item), label re-check | review queues + judgments, snippets, XC labels + audio | `data/survey/review/packs/<pack_id>.csv`, `results/survey/review_packs/<pack_id>.html` + `suivi_lots.xlsx` (gitignored) |
-| `src/survey/import_verdicts.py` | 12 audit (team, 2 per item), label re-check | exported pack verdicts, frozen packs, review queues | `data/survey/review/*_judgments.csv` (appended), `packs/verdicts_log.csv`, `packs/agreement.csv`, XC label files + `corrections.csv` |
+| `src/survey/import_verdicts.py` | 12 audit (team, 2 per item), label re-check | exported pack verdicts, frozen packs, review queues | `data/survey/review/*_judgments.csv` (appended), `packs/verdicts_log.csv`, `packs/agreement.csv`, `packs/arbiter_disagreements.csv`, XC label files + `corrections.csv` |
 | `src/survey/sound_atlas.py` | 14 atlas | judged queues + snippets, XC clips; full-survey events + the drive | `data/survey/atlas/` (gitignored: embeddings, measures, map page + media, item tables), `results/survey/atlas/` (search, clusters, cluster names), `review.dir/atlas_<name>_queue.csv` + its event clips |
 | `src/training/mixture_pass.py` | 15 mixtures | training label files, XC metadata, `list_done.csv` | `data/mixture_pass/` (`list.csv`, `list_settings.json`, `before/`, `changes.csv`), `results/mixtures/label_pass.csv` |
 | `src/survey/build_viz.py` | 13 visualise | full-survey tables, audit/presence results, microphone GeoPackages | `results/survey/viz/full_gen<K>.html` (local only) |
