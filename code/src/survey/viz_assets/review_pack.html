@@ -111,7 +111,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
   "use strict";
   // ---------------------------------------------------------------- text
   const VERDICTS = ["Drumming", "Song", "Call", "Noise", "WaterRail", "Unsure"];   // exported values (import_verdicts.py)
-  const ARBITRATION = PACK.mode === "arbitration";                       // not blind: shows the two reviewers' answers
+  const ARBITRATION = PACK.mode === "arbitration";                       // not blind: shows the reviewers' answers
   const I18N = {
     fr: {title: "Bécassine des marais : écoute à l'aveugle", meta: (id, n, built) => `Lot ${id} · ${n} extraits · préparé le ${built}`,
          name: "Votre nom (toujours le même, dans tous les lots) :", helpTitle: "Comment faire",
@@ -123,10 +123,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
          given: (v) => v ? `votre verdict : ${v}` : "pas encore de verdict", wait: "préparation du spectrogramme…",
          labels: {Drumming: "Chevrotement", Song: "Chant", Call: "Cri", Noise: "Autre son", WaterRail: "Râle d'eau", Unsure: "Incertain"},
          arbTitle: "Bécassine des marais : arbitrage des désaccords",
-         arbLine: (whoA, a, whoB, b) => `${whoA} : ${a} · ${whoB} : ${b}. Votre décision finale ?`,
+         arbLine: (given) => given.map(([who, a]) => `${who} : ${a}`).join(" · ") + ". Votre décision finale ?",
          arbHelp: `<ul><li>Chaque extrait a reçu deux réponses différentes lors de l'écoute à l'aveugle de l'équipe. Les deux réponses
            sont affichées au-dessus des boutons.</li><li>Écoutez le cadre et choisissez la réponse finale (« Incertain » le retire de
            l'entraînement et de la précision).</li><li>Exportez puis importez le fichier avec import_verdicts.py.</li></ul>`,
+         lookTitle: "Bécassine des marais : second regard sur des désaccords",
+         lookHelp: `<ul><li>Ces extraits ont déjà été arbitrés. Depuis, une troisième personne les a écoutés à l'aveugle et les
+           avis restent partagés. Les trois réponses sont affichées au-dessus des boutons.</li><li>Réécoutez le cadre et choisissez la
+           réponse finale, la même ou une autre (« Incertain » retire l'extrait de l'entraînement).</li><li>Indiquez votre nom,
+           exportez vos verdicts et renvoyez le fichier.</li></ul>`,
          refs: {Drumming: "Exemple : chevrotement", Song: "Exemple : chant", Call: "Exemple : cri", Noise: "Exemple : autre son (cheval) pris pour du chevrotement",
                 WaterRail: "Exemple : râle d'eau"},
          export: "Exporter mes verdicts (CSV)", exported: (n, file) => `${n} verdicts exportés dans ${file} : envoyez ce fichier.`,
@@ -157,10 +162,15 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
          given: (v) => v ? `your verdict: ${v}` : "no verdict yet", wait: "preparing the spectrogram…",
          labels: {Drumming: "Drumming", Song: "Song", Call: "Call", Noise: "Other sound", WaterRail: "Water rail", Unsure: "Unsure"},
          arbTitle: "Common Snipe: arbitration of disagreements",
-         arbLine: (whoA, a, whoB, b) => `${whoA}: ${a} · ${whoB}: ${b}. Your final answer?`,
+         arbLine: (given) => given.map(([who, a]) => `${who}: ${a}`).join(" · ") + ". Your final answer?",
          arbHelp: `<ul><li>Each clip got two different answers in the team's blind listening. Both answers are shown above the buttons.</li>
            <li>Play the box and pick the final answer ("Unsure" takes it out of training and precision).</li>
            <li>Export, then import the file with import_verdicts.py.</li></ul>`,
+         lookTitle: "Common Snipe: a second look at disagreements",
+         lookHelp: `<ul><li>These clips were arbitrated before. Since then a third person judged them blind, and opinions still
+           differ. The three answers are shown above the buttons.</li><li>Play the box again and pick the final answer, the
+           same or another one ("Unsure" takes the clip out of training).</li><li>Enter your name, export your verdicts and send the
+           file back.</li></ul>`,
          refs: {Drumming: "Example: drumming", Song: "Example: song", Call: "Example: call", Noise: "Example: other sound (horse) taken for drumming",
                 WaterRail: "Example: water rail"},
          export: "Export my verdicts (CSV)", exported: (n, file) => `${n} verdicts exported to ${file}: send this file.`,
@@ -280,7 +290,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     const it = items[pos]; saved.pos = pos; save();
     document.getElementById("item-no").textContent = tr("item", it.n, pos + 1, items.length);
     const arb = document.getElementById("arb"); arb.hidden = !ARBITRATION;
-    if (ARBITRATION) arb.textContent = tr("arbLine", it.whoA, label(it.a), it.whoB, label(it.b));
+    if (ARBITRATION) arb.textContent = tr("arbLine", it.given.map(([who, a]) => [who, label(a)]));
     const v = saved.verdicts[it.n];
     document.getElementById("given").textContent = tr("given", v ? label(v[0]) : "");
     document.querySelectorAll("#verdicts button").forEach(b => b.setAttribute("aria-pressed", String(!!v && b.dataset.v === v[0])));
@@ -348,8 +358,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); ou
     const avoid = document.getElementById("avoid"), avoidIds = PACK.avoid || [], notFor = PACK.notFor || [];
     avoid.hidden = ARBITRATION || (!avoidIds.length && !notFor.length);
     avoid.textContent = notFor.length ? tr("notFor", notFor.join(", ")) : avoidIds.length ? tr("avoid", avoidIds.join(", ")) : "";
-    if (ARBITRATION) { document.title = tr("arbTitle"); document.querySelector("h1").textContent = tr("arbTitle");
-                       document.querySelector("[data-h]").innerHTML = tr("arbHelp"); }
+    if (ARBITRATION) { const kind = items.some(it => it.given.length > 2) ? "look" : "arb";   // look: third listener, second decision
+                       document.title = tr(kind + "Title"); document.querySelector("h1").textContent = tr(kind + "Title");
+                       document.querySelector("[data-h]").innerHTML = tr(kind + "Help"); }
     document.getElementById("storage").textContent = storable ? tr("stored") : tr("noStore");
     document.getElementById("storage").classList.toggle("warn", !storable);
     ["play", "all", "open", "export"].forEach(id => { document.getElementById(id).textContent = tr(id); });

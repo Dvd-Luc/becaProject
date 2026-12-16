@@ -5,12 +5,18 @@
     python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_*.csv             # import them
     python src/survey/make_review_packs.py --arbitration --arbiter "NAME"        # the disagreements, for you
     python src/survey/import_verdicts.py data/survey/review/packs/received/verdicts_arb01_name.csv   # your decisions
+    python src/survey/import_verdicts.py data/survey/review/packs/received/third_opinion/verdicts_A*.csv --dry-run   # packs done again
+    python src/survey/make_review_packs.py --arbitration --second-look --arbiter R01   # what they contest, for the arbiter
     python src/survey/audit_events.py report                                    # then as usual
 
 Each file is the CSV exported from a pack page (make_review_packs.py): pack_id, pack_item,
 verdict, reviewer, time. Keep them as received in data/survey/review/packs/received/ (never in the packs
 folder itself, where every CSV is read as a frozen pack). Every line is checked against its frozen pack and goes to the
-import log. Each item sits in review_packs.copies (2) packs, for two different people:
+import log. A pack done again by someone else exports the same file name: keep it in a subfolder of
+received/ (e.g. received/third_opinion/), or it would replace the first one. To rebuild a log
+from scratch, import the first exports, then the arbitration, then the third opinions: the first
+two people who judged an item make its label.
+Each item sits in review_packs.copies (2) packs, for two different people:
 
 first answer   logged ("waiting"), nothing stored.
 same name      an answer signed with the name (case and accents ignored) of the item's first
@@ -28,7 +34,14 @@ second answer  compared with the first, "Water rail" counting as "Other sound" (
                "disputed:<A>+<B>@<time>"), so audit_events.py report, build_viz.py and
                make_generation.py leave it out until you settle it; XC: logged only.
 arbitration    (pages from make_review_packs.py --arbitration): your final answer, appended
-               (time "arbitrated:<code>@<time>") or written in the XC label file.
+               (time "arbitrated:<code>@<time>") to the item, its linked event and any event
+               its verdict was copied to (review.link_groups), or written in the XC label file.
+third opinion  an answer to an item that has its answers already, by someone who did not judge it
+               yet (an answer is known by pack item AND reviewer): logged ("extra"), it changes no
+               judgment and no label. It measures the labels: agreement with each earlier
+               listener and with the final labels, and the arbitrated items where it differs from
+               the arbiter (arbiter_disagreements.csv), which --arbitration --second-look sends
+               back to the arbiter (never the test-site ones). The last arbitration wins.
 
 Reviewers are stored as codes (R01, R02 ..., <review_packs.dir>/reviewers.csv, gitignored):
 every file written here holds codes only; names are shown on screen only. A log written
@@ -36,7 +49,8 @@ with names is converted on the next import.
 
 "Water rail" answers are kept as such in the import log; in judgments and labels they are
 stored as Noise (never a new class). An answer imported before is skipped; a pack item
-answered differently after its import keeps its first answer (warning).
+answered differently by the same person after its import keeps its first answer (warning). A
+name seen for the first time is announced: check that it is not a known reviewer spelled otherwise.
 
 Printed after each import: counts per status, items with their answers, packs not back,
 items to refill, your earlier verdict -> the team's
@@ -48,7 +62,10 @@ kappa (item bootstrap, review_packs.boot draws seeded by review.seed, 2.5-97.5 %
 Writes:
     <review_packs.dir>/verdicts_log.csv     every imported answer (raw verdict, stored, status, reviewer code)
     <review_packs.dir>/reviewers.csv        code, name (local only, gitignored)
-    <review_packs.dir>/agreement.csv        pair, n, agree, agreement (+ CI), kappa (+ CI)
+    <review_packs.dir>/agreement.csv        pair, n, agree, agreement (+ CI), kappa (+ CI); "all" = the two
+                                            answers of the design, pairs "... (third)" = third opinions
+    <review_packs.dir>/arbiter_disagreements.csv   arbitrated items a third listener contests: the three
+                                            answers, the decision, the second look and its decision
     <review.dir>/<queue>_judgments.csv      verdicts appended
     <xc.labels_dir>/<stem>.txt              label text changed (consensus or arbitration)
     <xc.labels_dir>/corrections.csv         file, line, start, end, old, new, arbiter, time,
@@ -68,8 +85,14 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from make_review_packs import (
     AGREEMENT_NAME,
     ANSWER_STATUSES,
+    DISAGREE_HEADER,
+    DISAGREE_NAME,
     LOG_HEADER,
     LOG_NAME,
+    NOT_SENT,
+    SIDE_STATUSES,
+    WATER_RAIL,
+    disagreements,
     label_lines,
     read_log,
     read_packs,
@@ -79,40 +102,30 @@ from make_review_packs import (
     reviewer_code,
     reviewer_name,
     slug,
+    stored_of,
     write_reviewers,
 )
-from review import append_judgment
+from review import append_judgment, link_groups
 
 from common.config import load
 from common.io import read_dicts, write_dicts
 from common.stats import kappa, wilson
 
 EXPORT_HEADER = ["pack_id", "pack_item", "verdict", "reviewer", "time"]
-WATER_RAIL = "WaterRail"
+THIRD = " (third)"                                        # agreement.csv: pairs with a third opinion
+FINAL = "final"                                           # agreement.csv: the final label, in such a pair
 CORRECTION_HEADER = ["file", "line", "start", "end", "old", "new", "arbiter", "time", "reviewer", "reviewer_verdict"]
 AGREEMENT_HEADER = ["pair", "n", "agree", "agreement", "agreement_lo", "agreement_hi", "kappa", "kappa_lo", "kappa_hi"]
 
 
-def stored_of(verdict):
-    """The verdict as stored in judgments and labels.
-
-    Args:
-        verdict (str): Raw answer of a pack page.
-
-    Returns:
-        str: Noise for a water rail, else the answer.
-    """
-    return "Noise" if verdict == WATER_RAIL else verdict
-
-
 def read_exports(paths):
-    """The lines of the exported verdict files, the latest per pack item.
+    """The lines of the exported verdict files, the latest per pack item and person.
 
     Args:
         paths (list[str]): Exported CSV files.
 
     Returns:
-        tuple[dict, list[str]]: (pack_id, pack_item) -> line (plus "file"), and warnings.
+        tuple[dict, list[str]]: (pack_id, pack_item, slug of the name) -> line (plus "file"), and warnings.
 
     Raises:
         SystemExit: If a file is missing or has other columns.
@@ -125,7 +138,7 @@ def read_exports(paths):
         if rows and set(EXPORT_HEADER) - set(rows[0]):
             raise SystemExit(f"{path}: columns {list(rows[0])}, expected {EXPORT_HEADER} (a pack page export?)")
         for row in rows:
-            key = (row["pack_id"].strip(), row["pack_item"].strip())
+            key = (row["pack_id"].strip(), row["pack_item"].strip(), slug(row["reviewer"]))
             if key in lines and lines[key]["time"] >= row["time"]:
                 continue
             if key in lines:
@@ -205,6 +218,20 @@ def relabel(cfg, item_id, new_label, arbiter, time, reviewer, reviewer_verdict, 
     return old
 
 
+def label_now(cfg, item_id):
+    """The text of an XC annotation as it is in its label file today.
+
+    Args:
+        cfg (dict): The whole project config (xc.labels_dir).
+        item_id (str): "xc:<stem>:<line>".
+
+    Returns:
+        str | None: The label text (None if that line is no label any more: relabel() then stops).
+    """
+    _, stem, line = item_id.split(":", 2)
+    return next((text for k, _, _, text in label_lines(Path(cfg["xc"]["labels_dir"]) / f"{stem}.txt") if k == int(line)), None)
+
+
 def agreement_rows(pairs, n_boot, seed):
     """Agreement between reviewers, per pair of reviewers and overall.
 
@@ -236,6 +263,29 @@ def agreement_rows(pairs, n_boot, seed):
     return rows
 
 
+def third_pairs(log, answers, final):
+    """Third opinions paired with each earlier answer and with the final label of their item.
+
+    Args:
+        log (list[dict]): Import log rows.
+        answers (dict[str, list[dict]]): Item key -> its counted answers.
+        final (dict[str, tuple[str, str]]): Item key -> (earlier verdict, final stored answer).
+
+    Returns:
+        list[tuple[str, str, str, str]]: agreement_rows() pairs, the third listener last.
+    """
+    pairs = []
+    for entry in log:
+        key = f"{entry['queue']}:{entry['item_id']}"
+        if entry["status"] != "extra":
+            continue
+        third = (entry["reviewer"], stored_of(entry["verdict"]))
+        pairs += [(answer["reviewer"], stored_of(answer["verdict"]), *third) for answer in answers.get(key, [])[:2]]
+        if key in final:
+            pairs.append((FINAL, final[key][1], *third))
+    return pairs
+
+
 def main():
     """CLI entry point: check the exported verdicts and import them."""
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
@@ -253,20 +303,31 @@ def main():
     queues = review_queues(cfg)
     log = read_log(packs_dir)
     reviewers = read_reviewers(packs_dir)                          # names never leave this table (gitignored)
+    known = {row["code"] for row in reviewers.values()}
     for row in log:
         row["reviewer"] = reviewer_code(reviewers, row["reviewer"])    # a log written before codes: converted
-    given = {(row["pack_id"], row["pack_item"]): row["verdict"] for row in log}     # pack items imported before
-    status_of, answers = {}, {}
+
+
+    def answer_id(pack_id, pack_item, reviewer):
+        """What makes an answer the same one: its pack item and who gave it (arbitration pages: one arbiter)."""
+        return pack_id, pack_item, "" if (pack_id, pack_item) in arb_rows else reviewer
+
+    given = {answer_id(row["pack_id"], row["pack_item"], row["reviewer"]): row["verdict"] for row in log}     # imported before
+    status_of, answers, heard = {}, {}, {}                         # heard: who judged each item, counted or not
     for row in log:
         key = f"{row['queue']}:{row['item_id']}"
-        status_of[key] = row["status"]
+        if row["status"] not in SIDE_STATUSES:
+            status_of[key] = row["status"]
         if row["status"] in ANSWER_STATUSES:
             answers.setdefault(key, []).append(row)
+        if row["status"] != "arbitrated":
+            heard.setdefault(key, set()).add(row["reviewer"])
+    groups = link_groups(Path(cfg["review"]["dir"]))[0] if arb_rows else {}     # copies of a verdict in later generations
 
     lines, warnings = read_exports(args.files)
     appends, relabels, new_log, counts, other_names = [], [], [], Counter(), Counter()
     imported = datetime.now().isoformat(timespec="seconds")
-    for (pack_id, pack_item), line in sorted(lines.items()):
+    for (pack_id, pack_item, _), line in sorted(lines.items(), key=lambda entry: (*entry[0][:2], entry[1]["time"])):
         row = arb_rows.get((pack_id, pack_item)) or pack_rows.get((pack_id, pack_item))
         verdict, time = line["verdict"].strip(), line["time"].strip()
         if row is None:
@@ -277,15 +338,16 @@ def main():
             warnings.append(f"{line['file']}: {pack_item} verdict {verdict!r} not one of {sorted(allowed)}: skipped")
             counts["bad verdict"] += 1
             continue
-        if (pack_id, pack_item) in given:
-            if given[(pack_id, pack_item)] != verdict:
-                warnings.append(f"{line['file']}: {pack_id} {pack_item} answered {verdict} after {given[(pack_id, pack_item)]} "
+        expected = reviewer_code(reviewers, row["reviewer"])         # arbitration packs: the arbiter's code
+        reviewer = reviewer_code(reviewers, line["reviewer"]) or expected
+        answer = answer_id(pack_id, pack_item, reviewer)
+        if answer in given:
+            if given[answer] != verdict:
+                warnings.append(f"{line['file']}: {pack_id} {pack_item} answered {verdict} after {given[answer]} "
                                 "was imported: the first answer kept")
             counts["imported before"] += 1
             continue
-        given[(pack_id, pack_item)] = verdict
-        expected = reviewer_code(reviewers, row["reviewer"])         # arbitration packs: the arbiter's code
-        reviewer = reviewer_code(reviewers, line["reviewer"]) or expected
+        given[answer] = verdict
         if expected and reviewer != expected:
             other_names[(pack_id, expected, reviewer)] += 1
         stored = stored_of(verdict)
@@ -295,23 +357,25 @@ def main():
                  "stored": "", "status": "", "reviewer": reviewer, "time": time}
         if (pack_id, pack_item) in arb_rows:                       # your final answer on a disagreement
             entry["status"] = "arbitrated"
-            both = (f"{reviewer_code(reviewers, row['reviewer_a'])}+{reviewer_code(reviewers, row['reviewer_b'])}",
-                f"{row['answer_a']}/{row['answer_b']}")
+            shown = [k for k in "abc" if row.get(f"answer_{k}")]     # c: the third listener of a second look
+            both = ("+".join(reviewer_code(reviewers, row[f"reviewer_{k}"]) for k in shown),
+                    "/".join(row[f"answer_{k}"] for k in shown))
             if source == "xc":
-                if stored != row["previous"]:
+                if stored != label_now(cfg, row["item_id"]):       # an earlier decision may have changed it already
                     relabels.append((row["item_id"], stored, reviewer, time, *both))
                 entry["stored"] = stored
             else:
-                for name, item_id in targets(row):
+                copies_of = [member for target in targets(row) for member in groups.get(target, ())]
+                for name, item_id in dict.fromkeys(targets(row) + copies_of):
                     appends.append((name, judgment_row(queues[name]["rows"][item_id], stored, f"arbitrated:{reviewer}@{time}")))
                 entry["stored"] = stored
             counts[f"arbitrated -> {verdict}"] += 1
-        elif status_of.get(key) == "arbitrated" or len(answers.get(key, [])) >= copies:
-            entry["status"] = "extra"                              # the item has its answers already: logged only
-            counts["extra answer (logged only)"] += 1
-        elif slug(reviewer) in {slug(answer["reviewer"]) for answer in answers.get(key, [])}:
+        elif reviewer in heard.get(key, ()):
             entry["status"] = "same reviewer"                      # judged twice by one person: not counted
             counts["same reviewer twice (not counted)"] += 1
+        elif status_of.get(key) == "arbitrated" or len(answers.get(key, [])) >= copies:
+            entry["status"] = "extra"                              # the item has its answers already: logged only
+            counts["third opinion (logged only)"] += 1
         else:
             mine = answers.setdefault(key, [])
             mine.append(entry)
@@ -340,11 +404,16 @@ def main():
                         for name, item_id in targets(row):
                             appends.append((name, judgment_row(queues[name]["rows"][item_id], "Unsure", f"disputed:{who}@{last_time}")))
                         entry["stored"] = "Unsure"
-        status_of[key] = entry["status"] if entry["status"] not in ("extra", "same reviewer") else status_of.get(key, "")
+        status_of[key] = entry["status"] if entry["status"] not in SIDE_STATUSES else status_of.get(key, "")
+        if entry["status"] != "arbitrated":
+            heard.setdefault(key, set()).add(reviewer)
         new_log.append(entry)
 
     for text in warnings:
         print(f"warning: {text}")
+    for row in reviewers.values():
+        if row["code"] not in known:
+            print(f"note: new reviewer {row['code']} ({row['name']}): check it is not another spelling of a known one")
     for (pack_id, expected, signed), n in sorted(other_names.items()):
         print(f"note: pack {pack_id} was for {reviewer_name(reviewers, expected)}, {n} verdicts signed "
               f"{reviewer_name(reviewers, signed)}")
@@ -387,6 +456,24 @@ def main():
             names = " + ".join(reviewer_name(reviewers, code) for code in row["pair"].split("+")) if row["pair"] != "all" else ""
             print(f"  {row['pair']}{f' ({names})' if names else ''}: {row['agree']}/{row['n']} = {row['agreement']:.0%} [{row['agreement_lo']:.0%}-{row['agreement_hi']:.0%}], "
                   f"kappa {row['kappa']:.2f} [{row['kappa_lo']:.2f}-{row['kappa_hi']:.2f}]")
+    thirds = third_pairs(full_log, answers, final)
+    if thirds:
+        third_rows = agreement_rows(thirds, int(packs_cfg.get("boot", 1000)), int(cfg["review"]["seed"]))[:-1]
+        print("third opinions (packs done again; no label changed), agreement with each earlier listener and with the final labels:")
+        for row in third_rows:
+            one, third = row["pair"].split("+")
+            print(f"  {third} ({reviewer_name(reviewers, third)}) vs {'final labels' if one == FINAL else one}: {row['agree']}/{row['n']} = "
+                  f"{row['agreement']:.0%} [{row['agreement_lo']:.0%}-{row['agreement_hi']:.0%}], "
+                  f"kappa {row['kappa']:.2f} [{row['kappa_lo']:.2f}-{row['kappa_hi']:.2f}]")
+        agreement = agreement[:-1] + [{**row, "pair": row["pair"] + THIRD} for row in third_rows] + agreement[-1:]
+    contested = disagreements(full_log, read_packs(packs_dir / "arbitration"), queues)
+    if contested:
+        per_split = ", ".join(f"{split} {n}" for split, n in sorted(Counter(row["split"] for row in contested).items()))
+        n_wait = sum(not row["second_look"] for row in contested)
+        print(f"a third listener contests {len(contested)} arbitrated items ({per_split}): {DISAGREE_NAME}; "
+              f"{sum(row['second_look'] == NOT_SENT for row in contested)} on test sites, never judged again; {n_wait} to send"
+              + (" (make_review_packs.py --arbitration --second-look --arbiter NAME)" if n_wait else "")
+              + f"; {sum(bool(row['second_decision']) for row in contested)} decided again")
     frozen = read_packs(packs_dir)
     pack_keys = {f"{row['queue']}:{row['item_id']}" for rows in frozen.values() for row in rows}
     need, _ = refill_keys(dict.fromkeys(pack_keys), frozen, full_log, copies)
@@ -413,6 +500,8 @@ def main():
         write_dicts(packs_dir / LOG_NAME, LOG_HEADER, full_log)
     if agreement:
         write_dicts(packs_dir / AGREEMENT_NAME, AGREEMENT_HEADER, agreement)
+    if contested:
+        write_dicts(packs_dir / DISAGREE_NAME, DISAGREE_HEADER, contested)
     print(f"log: {packs_dir / LOG_NAME} (+{len(new_log)}); next: audit_events.py report, then build_viz.py"
           + ("; XC labels changed: run update_clips.py --force before the next generation" if relabels else ""))
 

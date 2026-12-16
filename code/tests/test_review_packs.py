@@ -1,11 +1,14 @@
-"""make_review_packs.py: pack series, reviewer codes, answer state, refills, label line numbers."""
+"""make_review_packs.py: pack series, reviewer codes, answer state, refills, disagreements, label line numbers."""
 from collections import Counter
 
 from make_review_packs import (
+    NOT_SENT,
     answer_state,
     build_series,
     conflicts_of,
+    disagreements,
     label_lines,
+    pending_disputes,
     refill_keys,
     reviewer_code,
     reviewer_name,
@@ -81,6 +84,45 @@ def test_refill_only_items_with_all_packs_back():
     assert counted == {"q:1": 1, "q:2": 1} and back == {"A01", "B01"} and names["q:1"] == {"R01"}
     need, _ = refill_keys(dict.fromkeys(["q:1", "q:2", "q:3"]), packs, log, copies=2)
     assert need == {"q:1": 1, "q:3": 2}             # q:2 waits for B02, still out
+
+
+def answers_log(key, *rows):
+    """Import-log rows of one item.
+
+    Args:
+        key (str): "queue:item_id".
+        *rows (tuple[str, str, str]): (status, reviewer, verdict).
+
+    Returns:
+        list[dict]: Log rows.
+    """
+    return [{**log_row("A01", key, status, who), "verdict": verdict, "source": "audit", "time": "t"} for status, who, verdict in rows]
+
+
+def test_dispute_still_pending_after_a_third_opinion():
+    """An extra or same-reviewer row never hides a dispute that waits for arbitration."""
+    log = answers_log("q:1", ("waiting", "R01", "Song"), ("disputed", "R02", "Noise"), ("extra", "R07", "Song"),
+                      ("same reviewer", "R01", "Song"))
+    assert [key for key, _ in pending_disputes(log, {})] == ["q:1"]
+
+
+def test_disagreements_with_the_arbiter():
+    """Only arbitrated items the third listener judges otherwise; water rail = other sound; heldout never sent."""
+    dispute = [("waiting", "R01", "Song"), ("disputed", "R02", "Noise")]
+    log = (answers_log("q:train", *dispute, ("arbitrated", "R01", "Song"), ("extra", "R07", "WaterRail"))
+           + answers_log("q:heldout", *dispute, ("arbitrated", "R01", "Song"), ("extra", "R07", "Call"))
+           + answers_log("q:same", *dispute, ("arbitrated", "R01", "Noise"), ("extra", "R07", "WaterRail"))
+           + answers_log("q:agreed", ("waiting", "R01", "Song"), ("agreed", "R02", "Song"), ("extra", "R07", "Call"))
+           + answers_log("xc:XCrec:2", *dispute, ("arbitrated", "R01", "Song"), ("extra", "R07", "Noise"),
+                         ("arbitrated", "R01", "Noise")))
+    queues = {"q": {"rows": {split: {"split": "heldout" if split == "heldout" else "train"}
+                             for split in ("train", "heldout", "same", "agreed")}}}
+    sent = {"arb02_r01": [{"queue": "xc", "item_id": "XCrec:2", "pack_item": "ARB02-001", "answer_c": "Noise"}]}
+    rows = {row["item_id"]: row for row in disagreements(log, sent, queues)}
+    assert {item: (row["split"], row["second_look"], row["case"]) for item, row in rows.items()} == {
+        "train": ("train", "", "2 of 3 against the arbiter"), "heldout": ("heldout", NOT_SENT, "three different answers"),
+        "XCrec:2": ("xc", "ARB02-001", "2 of 3 against the arbiter")}
+    assert (rows["XCrec:2"]["decision"], rows["XCrec:2"]["second_decision"]) == ("Song", "Noise")
 
 
 def test_label_lines_count_from_zero(tmp_path):

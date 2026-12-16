@@ -7,6 +7,8 @@
     python src/survey/make_review_packs.py --refill
     python src/survey/make_review_packs.py --arbitration --arbiter "NAME" --dry-run   # the disagreements
     python src/survey/make_review_packs.py --arbitration --arbiter "NAME"
+    python src/survey/make_review_packs.py --arbitration --second-look --arbiter R01 --dry-run   # decisions a
+    python src/survey/make_review_packs.py --arbitration --second-look --arbiter R01             # third listener contests
 
 Team members judge audio with nothing to install: each pack is ONE HTML file (audio
 inside) that opens by double-click in any recent browser, offline, on a computer or a
@@ -51,15 +53,25 @@ re-checked (it could be wrong). review_packs.show_references: false leaves them 
 (pages for specialists).
 
 --arbitration: the items whose two answers differ (import log status "disputed", not
-arbitrated yet) go in one page for --arbiter, NOT blind: it shows both reviewers' answers
-(not your earlier verdict). Its export goes back through import_verdicts.py.
+arbitrated yet) go in one page for --arbiter (a name, or a code of reviewers.csv), NOT blind:
+it shows both reviewers' answers (not your earlier verdict). Its export goes back through
+import_verdicts.py.
+
+--arbitration --second-look: a page with the arbitrated items on which someone who judged them
+later (a pack done again by a third person: log status "extra") disagrees with the arbiter. It
+shows the three answers with their names, and says neither what was decided the first time nor
+which answer it was. Train-site and Xeno-canto items only: verdicts of test sites are never
+judged again. Every disagreement, sent or not, is in arbiter_disagreements.csv
+(import_verdicts.py). An item goes in one second-look page only.
 
 Writes:
     <review_packs.dir>/<pack_id>.csv        pack_id, reviewer (empty), pack_item, source,
                                             item_id, queue, previous, linked, audio,
                                             cut_start, cut_len, start_s, end_s (frozen)
-    <review_packs.dir>/arbitration/<id>.csv the same + answer_a, reviewer_a, answer_b, reviewer_b
+    <review_packs.dir>/arbitration/<id>.csv the same + answer_a, reviewer_a, answer_b, reviewer_b,
+                                            answer_c, reviewer_c (third listener, --second-look only)
                                             (reviewer codes; arbitration pack id arbNN_<code>)
+    <review_packs.dir>/arbiter_disagreements.csv   second_look = the item's number in the page (--second-look)
     <review_packs.dir>/reviewers.csv        code, name: R01, R02 ... (gitignored; with --arbitration
                                             for a new arbiter). Committed files hold codes only;
                                             pages and the sign-up sheet show the names
@@ -76,6 +88,7 @@ import base64
 import hashlib
 import json
 import random
+import re
 import sys
 import unicodedata
 from collections import Counter
@@ -94,14 +107,20 @@ from common.io import read_dicts, write_dicts
 
 PACK_HEADER = ["pack_id", "reviewer", "pack_item", "source", "item_id", "queue", "previous", "linked",
                "audio", "cut_start", "cut_len", "start_s", "end_s"]
-ARB_HEADER = PACK_HEADER + ["answer_a", "reviewer_a", "answer_b", "reviewer_b"]
+ARB_HEADER = PACK_HEADER + ["answer_a", "reviewer_a", "answer_b", "reviewer_b", "answer_c", "reviewer_c"]
 LOG_NAME = "verdicts_log.csv"     # import_verdicts.py: every imported answer
 AGREEMENT_NAME = "agreement.csv"  # import_verdicts.py: agreement between reviewers
 REVIEWERS_NAME = "reviewers.csv"  # reviewer code <-> name, local only (gitignored): every other file holds codes
 REVIEWER_HEADER = ["code", "name"]
-NOT_PACKS = (LOG_NAME, AGREEMENT_NAME, REVIEWERS_NAME)    # CSVs of review_packs.dir that are no pack
+DISAGREE_NAME = "arbiter_disagreements.csv"   # import_verdicts.py: arbitrated items a third listener contests
+DISAGREE_HEADER = ["queue", "item_id", "source", "split", "answer_a", "reviewer_a", "answer_b", "reviewer_b", "arbiter",
+                   "decision", "answer_c", "reviewer_c", "case", "second_look", "second_decision", "second_time"]
+NOT_PACKS = (LOG_NAME, AGREEMENT_NAME, REVIEWERS_NAME, DISAGREE_NAME)    # CSVs of review_packs.dir that are no pack
 SHEET_NAME = "suivi_lots.xlsx"     # sign-up sheet for the reviewers, in review_packs.out
 ANSWER_STATUSES = ("waiting", "agreed", "disputed")   # log statuses of a pack answer (vs "arbitrated", "extra")
+SIDE_STATUSES = ("extra", "same reviewer")            # logged only: they never change the state of an item
+WATER_RAIL = "WaterRail"
+NOT_SENT = "test site, not sent"                      # second_look of a heldout item: never judged again
 LOG_HEADER = ["imported", "pack_id", "pack_item", "source", "item_id", "queue", "linked", "previous", "verdict",
               "stored", "status", "reviewer", "time"]
 TEMPLATE = Path(__file__).resolve().parent / "viz_assets" / "review_pack.html"
@@ -182,6 +201,18 @@ def read_log(packs_dir):
     """
     path = packs_dir / LOG_NAME
     return read_dicts(path) if path.exists() else []
+
+
+def stored_of(verdict):
+    """The verdict as stored in judgments and labels.
+
+    Args:
+        verdict (str): Raw answer of a pack page.
+
+    Returns:
+        str: Noise for a water rail, else the answer.
+    """
+    return "Noise" if verdict == WATER_RAIL else verdict
 
 
 def slug(name):
@@ -661,12 +692,12 @@ def page_data(pack_id, reviewer, rows, refs, rate, audio_dir, mode="review", avo
         refs (list[tuple[str, dict]]): Reference examples (kind, queue row).
         rate (int): MP3 sample rate.
         audio_dir (Path): MP3 cache.
-        mode (str): "review" (blind) or "arbitration" (shows the two reviewers' answers).
+        mode (str): "review" (blind) or "arbitration" (shows the reviewers' answers).
         avoid (Sequence[str]): Packs sharing items with this one (shown as a warning).
         not_for (Sequence[str]): Names who must not take this (refill) pack.
 
     Returns:
-        dict: id, reviewer, rate, built, mode, avoid, notFor, items [{n, s0, s1, audio (+ a, whoA, b, whoB)}], refs.
+        dict: id, reviewer, rate, built, mode, avoid, notFor, items [{n, s0, s1, audio (+ given [[name, answer], ...])}], refs.
     """
     def b64(data):
         return base64.b64encode(data).decode("ascii")
@@ -675,7 +706,7 @@ def page_data(pack_id, reviewer, rows, refs, rate, audio_dir, mode="review", avo
     for row in rows:
         item = {"n": row["pack_item"], "s0": float(row["start_s"]), "s1": float(row["end_s"]), "audio": b64(clip_of(row, rate, audio_dir))}
         if mode == "arbitration":
-            item.update({"a": row["answer_a"], "whoA": row["reviewer_a"], "b": row["answer_b"], "whoB": row["reviewer_b"]})
+            item["given"] = [[row[f"reviewer_{k}"], row[f"answer_{k}"]] for k in "abc" if row.get(f"answer_{k}")]
         page_items.append(item)
     page_refs = []
     for kind, row in refs:
@@ -800,11 +831,149 @@ def pending_disputes(log, arb_packs):
     status, answers = {}, {}
     for row in log:
         key = f"{row['queue']}:{row['item_id']}"
-        status[key] = row["status"]
+        if row["status"] not in SIDE_STATUSES:
+            status[key] = row["status"]
         if row["status"] in ANSWER_STATUSES:
             answers.setdefault(key, []).append(row)
     in_arb = {f"{row['queue']}:{row['item_id']}" for rows in arb_packs.values() for row in rows}
     return [(key, answers[key][-2:]) for key, st in status.items() if st == "disputed" and key not in in_arb]
+
+
+def disagreements(log, arb_packs, queues):
+    """Arbitrated items on which a later listener disagrees with the arbiter's first decision.
+
+    Answers are compared as stored (water rail = other sound).
+
+    Args:
+        log (list[dict]): Import log rows.
+        arb_packs (dict): Frozen arbitration packs.
+        queues (dict): review_queues() output (for the train / heldout split of an item).
+
+    Returns:
+        list[dict]: One row per item and later listener, keyed by DISAGREE_HEADER, in log order.
+            second_look is the item's number in a second-look page, NOT_SENT for a heldout
+            site, or "" while it waits; second_decision is filled once that page is imported.
+    """
+    answers, decisions, extras = {}, {}, []
+    for row in log:
+        key = f"{row['queue']}:{row['item_id']}"
+        if row["status"] in ANSWER_STATUSES:
+            answers.setdefault(key, []).append(row)
+        elif row["status"] == "arbitrated":
+            decisions.setdefault(key, []).append(row)
+        elif row["status"] == "extra":
+            extras.append((key, row))
+    pages = {f"{row['queue']}:{row['item_id']}": row["pack_item"]
+             for rows in arb_packs.values() for row in rows if row.get("answer_c")}
+    out = []
+    for key, extra in extras:
+        if key not in decisions or len(answers.get(key, [])) < 2:
+            continue
+        first, second = answers[key][:2]
+        decision = decisions[key][0]
+        third = stored_of(extra["verdict"])
+        if third == stored_of(decision["verdict"]):
+            continue
+        split = "xc" if extra["queue"] == "xc" else queues[extra["queue"]]["rows"][extra["item_id"]]["split"]
+        later = decisions[key][1] if len(decisions[key]) > 1 else {"verdict": "", "time": ""}
+        out.append({"queue": extra["queue"], "item_id": extra["item_id"], "source": extra["source"], "split": split,
+                    "answer_a": first["verdict"], "reviewer_a": first["reviewer"], "answer_b": second["verdict"],
+                    "reviewer_b": second["reviewer"], "arbiter": decision["reviewer"], "decision": decision["verdict"],
+                    "answer_c": extra["verdict"], "reviewer_c": extra["reviewer"],
+                    "case": "2 of 3 against the arbiter" if third in (stored_of(first["verdict"]), stored_of(second["verdict"]))
+                    else "three different answers",
+                    "second_look": NOT_SENT if split not in ("train", "xc") else pages.get(key, ""),
+                    "second_decision": later["verdict"], "second_time": later["time"]})
+    return out
+
+
+def arbiter_of(reviewers, given):
+    """The arbiter's code and name, from a name or a code.
+
+    Args:
+        reviewers (dict): read_reviewers() table, updated in place for a new name.
+        given (str): --arbiter.
+
+    Returns:
+        tuple[str, str]: (code, name).
+
+    Raises:
+        SystemExit: If it looks like a code that is not in the table.
+    """
+    if re.fullmatch(r"R\d+", given.strip()) and given.strip() not in {row["code"] for row in reviewers.values()}:
+        raise SystemExit(f"--arbiter {given}: no such code in {REVIEWERS_NAME} ({len(reviewers)} reviewers)")
+    n_known = len(reviewers)
+    code = reviewer_code(reviewers, given)
+    if len(reviewers) > n_known:
+        print(f"note: new name, code {code}: check it is not another spelling of a known reviewer")
+    return code, reviewer_name(reviewers, code)
+
+
+def write_arbitration(reviewers, arbiter, items, frozen, arb_packs, packs_dir, out_dir, rate):
+    """Freeze one arbitration pack and write its page.
+
+    Args:
+        reviewers (dict): read_reviewers() table.
+        arbiter (tuple[str, str]): arbiter_of() output.
+        items (list[tuple[str, dict]]): (item key, its answers: answer_a, reviewer_a (code), ...).
+        frozen (dict[str, dict]): Item key -> frozen pack row.
+        arb_packs (dict): Frozen arbitration packs (for the next number).
+        packs_dir (Path): review_packs.dir.
+        out_dir (Path): review_packs.out.
+        rate (int): MP3 sample rate.
+    """
+    code, name = arbiter                                              # files hold codes, the page names
+    arb_dir = packs_dir / "arbitration"
+    number = max((int(pack_id[3:].split("_", 1)[0]) for pack_id in arb_packs), default=0) + 1
+    pack_id = f"arb{number:02d}_{code.lower()}"
+    rows = [{**{h: frozen[key][h] for h in PACK_HEADER}, "answer_c": "", "reviewer_c": "", **given, "pack_id": pack_id,
+             "reviewer": code, "pack_item": f"ARB{number:02d}-{k:03d}"} for k, (key, given) in enumerate(items, start=1)]
+    write_reviewers(packs_dir, reviewers)
+    arb_dir.mkdir(parents=True, exist_ok=True)
+    write_dicts(arb_dir / f"{pack_id}.csv", ARB_HEADER, rows)
+    shown = [{**row, **{who: reviewer_name(reviewers, row[who]) for who in ("reviewer_a", "reviewer_b", "reviewer_c")}}
+             for row in rows]
+    data = page_data(pack_id, name, shown, [], rate, out_dir / "audio", mode="arbitration")
+    page = write_page(TEMPLATE.read_text(encoding="utf-8"), out_dir, pack_id, data)
+    print(f"wrote {page} ({len(rows)} items, {page.stat().st_size / 1e6:.1f} MB) for {name}; frozen in {arb_dir}")
+
+
+def run_second_look(cfg, args, packs_dir, out_dir, rate):
+    """Freeze and write one page with the arbiter's decisions that a later listener contests.
+
+    Args:
+        cfg (dict): The whole project config.
+        args (argparse.Namespace): CLI options (arbiter, dry_run).
+        packs_dir (Path): review_packs.dir.
+        out_dir (Path): review_packs.out.
+        rate (int): MP3 sample rate.
+
+    Raises:
+        SystemExit: If no arbiter is given.
+    """
+    if not args.arbiter:
+        raise SystemExit("--second-look needs --arbiter NAME or CODE (who decides again)")
+    log, queues, arb_packs = read_log(packs_dir), review_queues(cfg), read_packs(packs_dir / "arbitration")
+    rows = disagreements(log, arb_packs, queues)
+    waiting = {}
+    for row in rows:
+        if not row["second_look"]:
+            waiting.setdefault(f"{row['queue']}:{row['item_id']}", row)
+    print(f"decisions contested by a later listener: {len(rows)} ("
+          + ", ".join(f"{split} {n}" for split, n in sorted(Counter(row["split"] for row in rows).items())) + f"); "
+          f"{sum(row['second_look'] == NOT_SENT for row in rows)} on test sites (never judged again), "
+          f"{len(waiting)} for a second look ("
+          + ", ".join(f"{case} {n}" for case, n in sorted(Counter(row["case"] for row in waiting.values()).items())) + ")")
+    if not waiting or args.dry_run:
+        print("nothing written" + (" (--dry-run)" if args.dry_run else ""))
+        return
+    reviewers = read_reviewers(packs_dir)
+    columns = ("answer_a", "reviewer_a", "answer_b", "reviewer_b", "answer_c", "reviewer_c")
+    items = [(key, {column: row[column] for column in columns}) for key, row in waiting.items()]
+    frozen, _ = frozen_items(read_packs(packs_dir))
+    write_arbitration(reviewers, arbiter_of(reviewers, args.arbiter), items, frozen, arb_packs, packs_dir, out_dir, rate)
+    write_dicts(packs_dir / DISAGREE_NAME, DISAGREE_HEADER,                   # now with the page number of each item
+                disagreements(log, read_packs(packs_dir / "arbitration"), queues))
 
 
 def run_arbitration(cfg, args, packs_dir, out_dir, rate):
@@ -819,8 +988,7 @@ def run_arbitration(cfg, args, packs_dir, out_dir, rate):
     """
     if not args.arbiter:
         raise SystemExit("--arbitration needs --arbiter NAME (who settles the disputes)")
-    arb_dir = packs_dir / "arbitration"
-    arb_packs = read_packs(arb_dir)
+    arb_packs = read_packs(packs_dir / "arbitration")
     disputes = pending_disputes(read_log(packs_dir), arb_packs)
     frozen = {f"{row['queue']}:{row['item_id']}": row for rows in read_packs(packs_dir).values() for row in rows}
     pairs = Counter(" / ".join(sorted(row["verdict"] for row in answers)) for _, answers in disputes)
@@ -829,24 +997,11 @@ def run_arbitration(cfg, args, packs_dir, out_dir, rate):
     if not disputes or args.dry_run:
         print("nothing written" + (" (--dry-run)" if args.dry_run else ""))
         return
-    number = max((int(pack_id[3:].split("_", 1)[0]) for pack_id in arb_packs), default=0) + 1
     reviewers = read_reviewers(packs_dir)
-    arbiter = reviewer_code(reviewers, args.arbiter)                  # files hold codes, the page names
-    pack_id = f"arb{number:02d}_{arbiter.lower()}"
-    rows = []
-    for k, (key, (first, second)) in enumerate(disputes, start=1):
-        rows.append({**{h: frozen[key][h] for h in PACK_HEADER}, "pack_id": pack_id, "reviewer": arbiter,
-                     "pack_item": f"ARB{number:02d}-{k:03d}", "answer_a": first["verdict"],
-                     "reviewer_a": reviewer_code(reviewers, first["reviewer"]), "answer_b": second["verdict"],
-                     "reviewer_b": reviewer_code(reviewers, second["reviewer"])})
-    write_reviewers(packs_dir, reviewers)
-    arb_dir.mkdir(parents=True, exist_ok=True)
-    write_dicts(arb_dir / f"{pack_id}.csv", ARB_HEADER, rows)
-    shown = [{**row, "reviewer_a": reviewer_name(reviewers, row["reviewer_a"]),
-              "reviewer_b": reviewer_name(reviewers, row["reviewer_b"])} for row in rows]
-    data = page_data(pack_id, args.arbiter, shown, [], rate, out_dir / "audio", mode="arbitration")
-    page = write_page(TEMPLATE.read_text(encoding="utf-8"), out_dir, pack_id, data)
-    print(f"wrote {page} ({len(rows)} items, {page.stat().st_size / 1e6:.1f} MB) for {args.arbiter}; frozen in {arb_dir}")
+    items = [(key, {"answer_a": first["verdict"], "reviewer_a": reviewer_code(reviewers, first["reviewer"]),
+                    "answer_b": second["verdict"], "reviewer_b": reviewer_code(reviewers, second["reviewer"])})
+             for key, (first, second) in disputes]
+    write_arbitration(reviewers, arbiter_of(reviewers, args.arbiter), items, frozen, arb_packs, packs_dir, out_dir, rate)
 
 
 def frozen_items(packs):
@@ -873,7 +1028,9 @@ def main():
     parser.add_argument("--refill", action="store_true",
                         help="new packs with the items still missing answers from different people (at the end)")
     parser.add_argument("--arbitration", action="store_true", help="one page with the disagreements, for --arbiter")
-    parser.add_argument("--arbiter", default="", help="who settles the disagreements (with --arbitration)")
+    parser.add_argument("--second-look", action="store_true",
+                        help="with --arbitration: the arbiter's decisions that a later listener contests (train sites and XC)")
+    parser.add_argument("--arbiter", default="", help="who settles the disagreements: name, or code of reviewers.csv (with --arbitration)")
     parser.add_argument("--dry-run", action="store_true", help="show the packs and sizes, write nothing")
     parser.add_argument("--force", action="store_true", help="re-cut the packs (only while no answer came back), rewrite every page")
     args = parser.parse_args()
@@ -882,8 +1039,10 @@ def main():
     packs_dir, out_dir = Path(packs_cfg["dir"]), Path(packs_cfg["out"])
     rate, per_pack, context_s = int(packs_cfg["rate"]), int(packs_cfg["per_pack"]), float(cfg["review"]["context_s"])
     copies = int(packs_cfg.get("copies", 2))
+    if args.second_look and not args.arbitration:
+        raise SystemExit("--second-look goes with --arbitration")
     if args.arbitration:
-        run_arbitration(cfg, args, packs_dir, out_dir, rate)
+        (run_second_look if args.second_look else run_arbitration)(cfg, args, packs_dir, out_dir, rate)
         return
 
     queues = review_queues(cfg)
