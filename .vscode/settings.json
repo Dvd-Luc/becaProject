@@ -1,0 +1,30 @@
+{
+    // ~90,000 data files (BirdNET results, clips, audio) and the virtualenv: left out of the
+    // search, of file watching and of the code analysis, which makes VS Code faster.
+    // They stay visible in the file list.
+    "search.exclude": {
+        "**/.becavenv": true,
+        "**/__pycache__": true,
+        "code/data/survey/full": true,
+        "code/data/survey/atlas": true,
+        "code/data/survey/detections/raw": true,
+        "code/generations/**/detections/raw": true,
+        "code/outputs": true,
+        "code/results/**/*.html": true,
+        "docs/book/build": true,
+        "presentation": true
+    },
+    "files.watcherExclude": {
+        "**/.becavenv/**": true,
+        "**/__pycache__/**": true,
+        "code/data/survey/full/**": true,
+        "code/data/survey/atlas/**": true,
+        "code/data/xc_gallinago_gallinago/**": true,
+        "code/outputs/**": true,
+        "code/generations/**": true,
+        "presentation/**": true
+    },
+    "python.analysis.exclude": ["**/.becavenv", "**/__pycache__", "code/data", "code/outputs", "code/generations", "presentation"],
+    "python.analysis.extraPaths": ["code/src", "code/src/survey", "code/src/training", "code/src/tools"],
+    "python.defaultInterpreterPath": "${workspaceFolder}/.becavenv/bin/python"
+}

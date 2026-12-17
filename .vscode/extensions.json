@@ -1,0 +1,5 @@
+{
+    // Ruff: lint findings in the editor. GitLens: who changed a line, when and why.
+    // Rainbow CSV: coloured columns and queries on CSV files.
+    "recommendations": ["charliermarsh.ruff", "eamodio.gitlens", "mechatroner.rainbow-csv"]
+}
