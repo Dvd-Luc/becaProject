@@ -9,6 +9,11 @@ src = ["code/src"]
 select = ["E", "F", "W", "I", "B"]   # pycodestyle, pyflakes, warnings, import order, bugbear
 ignore = ["E501"]                    # long lines tolerated for now
 
+[tool.ruff.lint.per-file-ignores]
+# B023 false positives: the lambda or closure is used inside the same loop iteration
+"code/src/survey/sample_clips.py" = ["B023"]
+"code/src/training/make_folds.py" = ["B023"]
+
 [tool.pytest.ini_options]
 # pytest from the repo root or code/: quiet, one summary line when all pass (see code/tests/conftest.py)
 testpaths = ["code/tests"]
